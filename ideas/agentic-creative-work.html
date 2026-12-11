@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://goodpoint.nyc/media/ideas/agentic.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The three levels of agentic creative work","description":"AI will make brands either more coherent or less. A way to think about it in three levels, recipes, procedural systems, and open composition, and who in an organization should use which.","author":{"@type":"Person","name":"Conor Ellis"},"publisher":{"@type":"Organization","name":"GoodPoint"},"datePublished":"2026-12-11"}</script>
 <meta name="claude:search" content="A quiet holding site for a New York creative studio in black, white and soft grey, set in one sans. A floating pill opens a panel to ask the studio a question or start a project. Short looping films show client work; clicking one carries the film into its case study page, with a write-up, stills and a next project. Below sit client logos and an Ideas carousel of square cards with soft moving gradients.">
-<script>(function(){var d=document.documentElement;d.classList.add('js');})()</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('gpFly')){sessionStorage.removeItem('gpFly');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('fly','landed')}}catch(e){}})()</script>
 <style>
 /*
 VOICE: a hand-made early web page with one well-made machine on top of it.
@@ -465,6 +465,8 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 .cur .tag{position:absolute;left:16px;top:20px;background:#2f49d1;color:#fff;font-size:13px;line-height:1.25;padding:3px 8px;white-space:nowrap}
 .rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #2f49d1;opacity:0;pointer-events:none}
 
+.fly .idea .clede,.fly .idea .ibyl,.fly .idea .vz.hero,.fly .idea .art,.fly .idea .cnext,.fly .idea .sitefoot{opacity:0}
+.landed .mark,.landed .place,.landed .dock,.landed .top{animation:none!important}
 /* phones: the hero turns portrait, and the diagrams swap to versions drawn for a narrow screen */
 .vz .mb{display:none}
 @media (max-width:600px){
@@ -501,7 +503,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 @media (max-width:600px){.rprow{grid-template-columns:repeat(4,1fr)}.rprow>p{grid-column:1/-1}}
 </style>
 <main class="case idea" id="case"><div class="cs">
-<div class="chead"><h1 class="ctitle">The three levels of agentic creative work</h1><p class="clede g">Recipes, procedural systems, and open composition, and who in an organization should use which.</p><p class="ibyl g">Conor Ellis, December 2026</p></div>
+<div class="chead"><h1 class="ctitle">The Three Levels of Agentic Creative Work</h1><p class="clede g">Recipes, procedural systems, and open composition, and who in an organization should use which.</p><p class="ibyl g">Conor Ellis, December 2026</p></div>
 
 <figure class="vz hero" aria-label="Three deliverables in mismatched colors and layouts snap onto one brand system when an AI cursor applies it">
   <div class="cv sd" id="snap">
@@ -652,6 +654,12 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
   </footer>
 </div></main>
 <script>
+/* arriving from an Ideas card: the title is already where it landed, so everything else settles in around it */
+if(document.documentElement.classList.contains('fly')){
+  const els=[...document.querySelectorAll('.idea .clede,.idea .ibyl,.idea .vz.hero,.idea .art,.idea .cnext,.idea .sitefoot')];
+  document.documentElement.classList.remove('fly');
+  els.forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:850,delay:Math.min(i,4)*110,easing:'cubic-bezier(.22,.9,.12,1)',fill:'backwards'}));
+}
 /* ideas pages sit outside the work router: the wordmark simply goes home */
 addEventListener('click',e=>{const m=e.target.closest('.mark');if(!m)return;e.preventDefault();e.stopImmediatePropagation();location.href=new URL(location.protocol==='file:'?'index.html':'./',document.baseURI).href},true);
 

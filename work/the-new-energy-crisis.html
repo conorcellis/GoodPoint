@@ -722,6 +722,21 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
   function go(i){i=Math.max(0,Math.min(N-1,i));if(i===idx)return;idx=i;slide(i)}
   btns.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
   cards.forEach((c,i)=>c.addEventListener('click',e=>{if(i!==cur){e.preventDefault();e.stopImmediatePropagation();go(i)}},true));
+  /* opening an idea works like a case study: its title lifts out of the caption and travels to the top of the page
+     while the rest fades, then the idea's page loads with the title already in place */
+  cards.forEach((c,i)=>c.addEventListener('click',e=>{
+    if(i!==cur||c.hasAttribute('data-soon')||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;
+    const t=cap.querySelector('.ln:not(.out) .t'),tn=t&&t.firstChild;if(!tn)return;e.preventDefault();
+    const rg=document.createRange();rg.selectNodeContents(tn);const r=rg.getBoundingClientRect();
+    const tag=document.createElement('div');tag.className='ctag';tag.textContent=c.dataset.t;tag.style.whiteSpace='nowrap';
+    Object.assign(tag.style,{left:r.left+'px',top:r.top+'px'});document.body.appendChild(tag);t.style.visibility='hidden';
+    const w=tag.offsetWidth,tl=(innerWidth-w)/2,tt=innerWidth<=600?96:120;tag.style.left=tl+'px';tag.style.top=tt+'px';
+    tag.animate([{transform:`translate(${r.left-tl}px,${r.top-tt}px)`},{transform:'none'}],{duration:850,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+    document.querySelectorAll('#home').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease',fill:'forwards'}));
+    try{sessionStorage.setItem('gpFly',c.dataset.t)}catch(_){}
+    setTimeout(()=>{location.href=c.href},860);
+    addEventListener('pageshow',ev=>{if(ev.persisted){tag.remove();t.style.visibility='';document.querySelectorAll('#home').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}},{once:true});
+  }));
   row.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&idx<N-1){e.preventDefault();go(idx+1)}if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();go(idx-1)}});
   row.addEventListener('scroll',()=>{if(!raf2)raf2=requestAnimationFrame(paint)},{passive:true});
   addEventListener('resize',()=>{slide(idx,true);paint();const ln=cap.querySelector('.ln:not(.out)');if(ln)cap.style.height=ln.offsetHeight+'px'});
