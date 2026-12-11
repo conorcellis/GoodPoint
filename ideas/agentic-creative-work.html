@@ -457,7 +457,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 .on .dv.b .ph{height:54%}
 .sbtn{position:absolute;left:50%;bottom:8%;translate:-50% 0;display:inline-flex;align-items:center;height:36px;padding:0 16px;background:var(--card);color:var(--ink);white-space:nowrap;transition:transform .18s ease,background .3s ease}
 .sbtn.press{transform:scale(.95);background:var(--wash2)}
-.sbtn .lbl{display:inline-flex;flex-direction:column;height:1.5em;overflow:hidden}
+.sbtn .lbl{display:inline-flex;flex-direction:column;align-items:center;height:1.5em;overflow:hidden}
 .sbtn .lbl span{display:block;transition:transform .5s var(--e)}
 .on .sbtn .lbl span{transform:translateY(-100%)}
 .cur{position:absolute;left:0;top:0;z-index:3;pointer-events:none;will-change:transform}
@@ -658,7 +658,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 if(document.documentElement.classList.contains('fly')){
   const els=[...document.querySelectorAll('.idea .clede,.idea .ibyl,.idea .vz.hero,.idea .art,.idea .cnext,.idea .sitefoot')];
   document.documentElement.classList.remove('fly');
-  els.forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:850,delay:Math.min(i,4)*110,easing:'cubic-bezier(.22,.9,.12,1)',fill:'backwards'}));
+  els.forEach((x,i)=>x.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:850,delay:Math.min(i,4)*110,easing:'cubic-bezier(.22,.9,.12,1)',fill:'backwards'}));
 }
 /* ideas pages sit outside the work router: the wordmark simply goes home */
 addEventListener('click',e=>{const m=e.target.closest('.mark');if(!m)return;e.preventDefault();e.stopImmediatePropagation();location.href=new URL(location.protocol==='file:'?'index.html':'./',document.baseURI).href},true);
