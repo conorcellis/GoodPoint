@@ -679,7 +679,7 @@ const keepPlaying=(v,want,auto)=>{if(auto){v.autoplay=true;v.setAttribute('autop
   const io2=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.dataset.on=1;if(v.src&&!reduce)v.play().catch(()=>{})}else{delete v.dataset.on;v.pause()}}),{threshold:.35});
   vs.forEach(v=>{io2.observe(v);keepPlaying(v,()=>!!v.dataset.on)});
   if(M&&!reduce){const ps=[...document.querySelectorAll('.proj')];ps.forEach(p=>{p.style.opacity=0});
-    const io3=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io3.unobserve(e.target);M.animate(e.target,{opacity:[0,1],y:[24,0]},{type:'spring',visualDuration:.7,bounce:.15});e.target.querySelectorAll('.svc li').forEach((li,i)=>M.animate(li,{opacity:[0,1],scale:[.7,1]},{type:'spring',visualDuration:.45,bounce:.35,delay:.35+i*.06}))}),{rootMargin:'0px 0px -12% 0px'});
+    const io3=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io3.unobserve(e.target);M.animate(e.target,{opacity:[0,1],y:[24,0]},{type:'spring',visualDuration:.7,bounce:.15})}),{rootMargin:'0px 0px -12% 0px'});
     ps.forEach(p=>io3.observe(p))}
 }
 
