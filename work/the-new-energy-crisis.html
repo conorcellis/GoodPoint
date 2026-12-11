@@ -572,11 +572,15 @@ const keepPlaying=(v,want,auto)=>{if(auto){v.autoplay=true;v.setAttribute('autop
   const pile=$('#pile'),cards=[...pile.querySelectorAll('.card')],hint=$('#swipeHint'),vids=cards.map(c=>c.querySelector('video')),N=cards.length;
   const REST=[{x:-14,y:8,rotate:-8},{x:10,y:-6,rotate:6},{x:-6,y:3,rotate:-3},{x:14,y:-2,rotate:9},{x:0,y:0,rotate:-1}];
   let order=cards.map((_,k)=>k),fanned=false,hk=-1,inView=false,busy=false,mob=innerWidth<=600,touched=0;
+  /* phones: a loose, hand-dropped stack. Each film keeps its own tilt and nudge, so the deck never looks squared off;
+     the top one sits nearly straight so it reads clearly */
+  const MOB=[{x:-9,r:-5},{x:8,r:4},{x:-4,r:-2.5},{x:10,r:6},{x:3,r:-3.5}];
+  const mobRest=(k,depth)=>{const m=MOB[k%MOB.length],f=depth===0?.25:1;return {x:m.x*f,y:depth*6,rotate:m.r*f}};
   function apply(o={}){
     if(mob){
       cards.forEach((c,k)=>{
         const depth=N-1-order.indexOf(k);c.style.zIndex=N-depth;
-        const t={x:0,y:depth*5,rotate:0,scale:1,opacity:depth>3?0:1};
+        const t={...mobRest(k,depth),scale:1,opacity:depth>3?0:1};
         sp(c,t,o.instant?{duration:0}:{visualDuration:.5,bounce:.25,delay:depth*.03});
       });
       return;
@@ -615,7 +619,7 @@ const keepPlaying=(v,want,auto)=>{if(auto){v.autoplay=true;v.setAttribute('autop
       if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;c.style.cursor='';
       if(!d.on)return;touched=Date.now();hint.style.opacity=0;
       if(Math.abs(d.dx)>80||Math.abs(d.v)>.5)throwTop(Math.sign(d.dx||d.v),d.v*1000);
-      else sp(c,{x:0,rotate:0,y:0},{visualDuration:.4,bounce:.45});
+      else sp(c,mobRest(k,0),{visualDuration:.4,bounce:.45});
     };
     c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   });
