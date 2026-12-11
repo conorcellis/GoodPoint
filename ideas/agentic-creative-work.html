@@ -465,6 +465,19 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 .cur .tag{position:absolute;left:16px;top:20px;background:#2f49d1;color:#fff;font-size:13px;line-height:1.25;padding:3px 8px;white-space:nowrap}
 .rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #2f49d1;opacity:0;pointer-events:none}
 
+/* phones: the hero turns portrait, and the diagrams swap to versions drawn for a narrow screen */
+.vz .mb{display:none}
+@media (max-width:600px){
+  .sd{aspect-ratio:4/5}
+  .dv.a{left:7%;top:9%;width:40%}
+  .dv.b{left:54%;top:6%;width:38%}
+  .dv.c{left:17%;top:44%;width:62%;transform:rotate(-3deg) translate(2%,3%)}
+  .on .dv.a{top:8%}.on .dv.b{top:6%}.on .dv.c{top:48%;transform:none}
+  .sbtn{bottom:5%}
+  .vz .dk{display:none}.vz .mb{display:block}
+  .vz svg{font-size:15px}
+  .art h2{margin-top:56px}
+}
 /* three levels, left to right */
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:40px 24px 32px;text-align:center}
 .lv .art3{display:block;width:100%;max-width:180px;height:auto;margin:0 auto 18px}
@@ -552,7 +565,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 <p>The creative director put it in campaign terms. When a strategy evolves over many months, the creative evolves with it. A locked tool might be great for one or two months, but in month three, when the team learns something or wants to test something else, someone has to rebuild it.</p>
 
 <figure class="vz" aria-label="A custom tool runs one way from brief to output, while an agentic brand system feeds each output back into the system">
-  <div class="cv"><svg viewBox="0 0 720 300" role="img" aria-label="Only the agentic brand system learns from feedback"><circle class="dot" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" path="M290 80H625" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="3.2s" repeatCount="indefinite"/></circle><circle class="dot" r="4"><animateMotion dur="4.2s" repeatCount="indefinite" path="M290 180H625V250H460V180"/></circle>
+  <div class="cv"><svg class="dk" viewBox="0 0 720 300" role="img" aria-label="Only the agentic brand system learns from feedback"><circle class="dot" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" path="M290 80H625" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="3.2s" repeatCount="indefinite"/></circle><circle class="dot" r="4"><animateMotion dur="4.2s" repeatCount="indefinite" path="M290 180H625V250H460V180"/></circle>
     <text class="tk" x="40" y="84">Custom tool</text>
     <g><rect class="bx" x="230" y="62" width="120" height="36"/><text class="tk" x="290" y="85" text-anchor="middle">Brief</text>
     <rect class="bx" x="400" y="62" width="120" height="36"/><text class="tk" x="460" y="85" text-anchor="middle">Locked tool</text>
@@ -566,6 +579,19 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
     <path class="ln" d="M350 180H400M520 180H570M625 198V250H460V198"/>
     <text class="tg" x="542" y="242" text-anchor="middle">feedback</text></g>
     
+  </svg><svg class="mb" viewBox="0 0 360 400" role="img" aria-label="Only the agentic brand system learns from feedback">
+    <circle class="dot" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" path="M85 82V300" keyPoints="0;1;1" keyTimes="0;.7;1" calcMode="linear"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="3.2s" repeatCount="indefinite"/></circle>
+    <circle class="dot" r="4"><animateMotion dur="4.2s" repeatCount="indefinite" path="M255 82V300H340V191H320"/></circle>
+    <text class="tk" x="85" y="34" text-anchor="middle">Custom tool</text>
+    <text class="tk" x="255" y="34" text-anchor="middle">Agentic system</text>
+    <path class="ln" d="M85 100V173M85 209V282M255 100V173M255 209V282M320 300H340V191H320"/>
+    <rect class="bx" x="20" y="64" width="130" height="36"/><text class="tk" x="85" y="87" text-anchor="middle">Brief</text>
+    <rect class="bx" x="20" y="173" width="130" height="36"/><text class="tk" x="85" y="196" text-anchor="middle">Locked tool</text>
+    <rect class="bx" x="20" y="282" width="130" height="36"/><text class="tk" x="85" y="305" text-anchor="middle">Output</text>
+    <rect class="bx" x="190" y="64" width="130" height="36"/><text class="tk" x="255" y="87" text-anchor="middle">Brief</text>
+    <rect class="bx on" x="190" y="173" width="130" height="36"/><text class="tw" x="255" y="196" text-anchor="middle">System</text>
+    <rect class="bx" x="190" y="282" width="130" height="36"/><text class="tk" x="255" y="305" text-anchor="middle">Output</text>
+    <text class="tg" x="255" y="356" text-anchor="middle">feedback flows back</text>
   </svg></div>
 </figure>
 
@@ -576,7 +602,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 <p>So the tools should live where people already work. One idea from the session was a Slack command. Drop in an outline, ask for a deck, and get it back on brand, because the AI behind the command knows to use the guidelines, the templates, and the tools. Nobody on the marketing team has to learn the system to benefit from it.</p>
 
 <figure class="vz" aria-label="Requests from Slack, email, and shared docs go through the agentic brand system and come back on brand">
-  <div class="cv"><svg viewBox="0 0 720 280" role="img" aria-label="The system meets people where they already work">
+  <div class="cv"><svg class="dk" viewBox="0 0 720 280" role="img" aria-label="The system meets people where they already work">
     <path class="ln" d="M170 70C215 70 215 125 245 125M170 140H245M170 210C215 210 215 155 245 155M485 140H540"/>
     <circle class="dot" r="4"><animateMotion dur="3.6s" repeatCount="indefinite" path="M170 70C215 70 215 125 245 125H485V140H540"/></circle>
     <circle class="dot" r="4"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M170 140H540"/></circle>
@@ -586,6 +612,16 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
     <rect class="bx" x="40" y="192" width="130" height="36"/><text class="tk" x="105" y="215" text-anchor="middle">Shared docs</text>
     <rect class="bx on" x="245" y="100" width="240" height="80"/><text class="tw" x="365" y="134" text-anchor="middle">Agentic brand system</text><text class="tw" x="365" y="157" text-anchor="middle" opacity=".6">guidelines, templates, tools</text>
     <rect class="bx" x="540" y="122" width="140" height="36"/><text class="tk" x="610" y="145" text-anchor="middle">On-brand work</text>
+  </svg><svg class="mb" viewBox="0 0 360 380" role="img" aria-label="The system meets people where they already work">
+    <path class="ln" d="M68 76C68 120 150 100 150 150M180 76V150M292 76C292 120 210 100 210 150M180 226V290"/>
+    <circle class="dot" r="4"><animateMotion dur="3.6s" repeatCount="indefinite" path="M68 76C68 120 150 100 150 150V226H180V290"/></circle>
+    <circle class="dot" r="4"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M180 76V290"/></circle>
+    <circle class="dot" r="4"><animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" path="M292 76C292 120 210 100 210 150V226H180V290"/></circle>
+    <rect class="bx" x="20" y="40" width="96" height="36"/><text class="tk" x="68" y="63" text-anchor="middle">Slack</text>
+    <rect class="bx" x="132" y="40" width="96" height="36"/><text class="tk" x="180" y="63" text-anchor="middle">Email</text>
+    <rect class="bx" x="244" y="40" width="96" height="36"/><text class="tk" x="292" y="63" text-anchor="middle">Docs</text>
+    <rect class="bx on" x="60" y="150" width="240" height="76"/><text class="tw" x="180" y="183" text-anchor="middle">Agentic brand system</text><text class="tw" x="180" y="205" text-anchor="middle" opacity=".6">guidelines, templates, tools</text>
+    <rect class="bx" x="100" y="290" width="160" height="36"/><text class="tk" x="180" y="313" text-anchor="middle">On-brand work</text>
   </svg></div>
 </figure>
 
