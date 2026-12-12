@@ -295,7 +295,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
   <section class="ideas" aria-labelledby="ideas-h">
     <div class="ipin">
     <p id="ideas-h">Ideas</p>
-    <ul class="spot" id="spot" tabindex="0" aria-label="Ideas"><li><a class="sp" href="ideas/agentic-creative-work.html" data-t="The Three Levels of Agentic Creative Work" data-d="Recipes, procedural systems, and open composition, and who should use which." data-new><figure class="icv"><video class="in" data-src="media/ideas/agentic.mp4" poster="media/ideas/agentic-loop.webp" muted loop playsinline preload="none" aria-hidden="true"></video></figure></a></li><li><a class="sp" href="#" data-soon data-t="Make Guidelines Your Team Actually Uses" data-d="Why brand guidelines work better on the web than in a PDF."><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Start With the System" data-d="How small brand tools let a small team make studio-level work."><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Find Out What Your Members Want to Hear" data-d="Turning a member survey into a year of newsletters and reports."><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a></li></ul>
+    <ul class="spot" id="spot" tabindex="0" aria-label="Ideas"><li><a class="sp" href="ideas/agentic-creative-work.html" data-t="The Three Levels of Agentic Creative Work" data-d="Recipes, procedural systems, and open composition, and who should use which." data-new><figure class="icv"><video class="in" data-src="media/ideas/agentic-teal.mp4" poster="media/ideas/agentic-teal.webp" muted loop playsinline preload="none" aria-hidden="true"></video></figure></a></li><li><a class="sp" href="#" data-soon data-t="Make Guidelines Your Team Actually Uses" data-d="Why brand guidelines work better on the web than in a PDF."><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Start With the System" data-d="How small brand tools let a small team make studio-level work."><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Find Out What Your Members Want to Hear" data-d="Turning a member survey into a year of newsletters and reports."><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a></li></ul>
     <div class="icap" id="icap" aria-live="polite"></div>
     <div id="idots"></div>
     </div>
@@ -758,10 +758,21 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
     const end=e=>{if(e.pointerId!==pid)return;pid=null;if(lock!==1)return;
       const dx=e.clientX-sx;let i=idx;
       if(dx<-60||v<-.4)i=idx+1;else if(dx>60||v>.4)i=idx-1;
-      idx=Math.max(0,Math.min(N-1,i));const to=at(idx),from=row.scrollLeft;
-      if(M&&!reduce)row._anim=M.animate(from,to,{type:'spring',visualDuration:.42,bounce:0,velocity:-v*1000,onUpdate:x=>{row.scrollLeft=x}});
+      glide(i,-v*1000)};
+    function glide(i,vel){
+      idx=Math.max(0,Math.min(N-1,i));const to=at(idx),from=row.scrollLeft;tw=null;row._anim&&row._anim.stop&&row._anim.stop();
+      if(M&&!reduce)row._anim=M.animate(from,to,{type:'spring',visualDuration:.42,bounce:0,velocity:vel,onUpdate:x=>{row.scrollLeft=x}});
       else if(reduce)row.scrollLeft=to;
-      else{const t0=performance.now(),me=tw={};const f=t=>{if(tw!==me)return;const k=Math.min(1,(t-t0)/380);row.scrollLeft=from+(to-from)*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f);else tw=null};requestAnimationFrame(f)}};
+      else{const t0=performance.now(),me=tw={};const f=t=>{if(tw!==me)return;const k=Math.min(1,(t-t0)/380);row.scrollLeft=from+(to-from)*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f);else tw=null};requestAnimationFrame(f)}}
+    /* trackpads: one sideways two-finger swipe moves one idea. The swipe's momentum tail is ignored, so a single
+       gesture never skips two; vertical scrolling passes through to the page */
+    let acc=0,quiet=0,spent=false;
+    zone.addEventListener('wheel',e=>{
+      if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+      e.preventDefault();clearTimeout(quiet);quiet=setTimeout(()=>{acc=0;spent=false},180);
+      if(spent)return;acc+=e.deltaX;
+      if(Math.abs(acc)>28){spent=true;const d=Math.sign(acc);if(idx+d>=0&&idx+d<N)glide(idx+d,d*1200)}
+    },{passive:false});
     zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
     /* a swipe that ends on a card or a dot shouldn't open or press it */
     zone.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopImmediatePropagation()}},true);
