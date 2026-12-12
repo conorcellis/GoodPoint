@@ -277,7 +277,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
   .icap span{display:block}.icap .d{color:var(--g)}
   .icap .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:6px;border-radius:0;background:var(--wash);font-size:12px;line-height:1;vertical-align:2px}
   #idots{margin:14px auto 0}
-  .icv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}.icv img.in{opacity:1}
+  .icv img,.icv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}.icv img.in,.icv video.in{opacity:1}
   /* placeholder covers: a slow drifting gradient in each square */
   .gr{position:absolute;inset:0;overflow:hidden;background:var(--b0)}
   .gr::before,.gr::after{content:"";position:absolute;inset:-40%;filter:blur(40px);will-change:transform}
@@ -295,7 +295,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
   <section class="ideas" aria-labelledby="ideas-h">
     <div class="ipin">
     <p id="ideas-h">Ideas</p>
-    <ul class="spot" id="spot" tabindex="0" aria-label="Ideas"><li><a class="sp" href="ideas/agentic-creative-work.html" data-t="The Three Levels of Agentic Creative Work" data-d="Recipes, procedural systems, and open composition, and who should use which." data-new><figure class="icv"><img alt="" data-src="media/ideas/agentic.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Make Guidelines Your Team Actually Uses" data-d="Why brand guidelines work better on the web than in a PDF."><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Start With the System" data-d="How small brand tools let a small team make studio-level work."><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Find Out What Your Members Want to Hear" data-d="Turning a member survey into a year of newsletters and reports."><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a></li></ul>
+    <ul class="spot" id="spot" tabindex="0" aria-label="Ideas"><li><a class="sp" href="ideas/agentic-creative-work.html" data-t="The Three Levels of Agentic Creative Work" data-d="Recipes, procedural systems, and open composition, and who should use which." data-new><figure class="icv"><img alt="" data-src="media/ideas/agentic.webp"><video data-src="media/ideas/agentic.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></figure></a></li><li><a class="sp" href="#" data-soon data-t="Make Guidelines Your Team Actually Uses" data-d="Why brand guidelines work better on the web than in a PDF."><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Start With the System" data-d="How small brand tools let a small team make studio-level work."><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Find Out What Your Members Want to Hear" data-d="Turning a member survey into a year of newsletters and reports."><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a></li></ul>
     <div class="icap" id="icap" aria-live="polite"></div>
     <div id="idots"></div>
     </div>
@@ -675,6 +675,18 @@ const keepPlaying=(v,want,auto)=>{if(auto){v.autoplay=true;v.setAttribute('autop
   if(M&&!reduce){const ps=[...document.querySelectorAll('.proj')];ps.forEach(p=>{p.style.opacity=0});
     const io3=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io3.unobserve(e.target);M.animate(e.target,{opacity:[0,1],y:[24,0]},{type:'spring',visualDuration:.7,bounce:.15})}),{rootMargin:'0px 0px -12% 0px'});
     ps.forEach(p=>io3.observe(p))}
+}
+/* ideas covers that move: a silent loop that loads near the row, fades in over its still and plays only while on screen */
+{const small=matchMedia('(max-width:700px)').matches;
+ const vs=[...document.querySelectorAll('.icv video[data-src]')];
+ const load=v=>{if(v.dataset.l)return;v.dataset.l=1;v.muted=true;v.defaultMuted=true;
+   const u=small?v.dataset.src.replace('.mp4','-sm.mp4'):v.dataset.src;
+   v.addEventListener('playing',()=>v.classList.add('in'),{once:true});
+   const set=x=>{v.src=x;if(v.dataset.on&&!reduce)v.play().catch(()=>{})};
+   if(location.protocol==='file:')set(u);else fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>set(URL.createObjectURL(new Blob([b],{type:'video/mp4'})))).catch(()=>set(u))};
+ const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);near.unobserve(e.target)}}),{rootMargin:'800px 0px'});
+ const vis=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.dataset.on=1;if(v.src&&!reduce)v.play().catch(()=>{})}else{delete v.dataset.on;v.pause()}}),{threshold:.2});
+ vs.forEach(v=>{near.observe(v);vis.observe(v);keepPlaying(v,()=>!!v.dataset.on)});
 }
 
 /* ideas: the full entries come later, so the links stay put for now */
