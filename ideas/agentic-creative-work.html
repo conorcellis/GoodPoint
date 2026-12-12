@@ -491,12 +491,19 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 @media (max-width:600px){.lv{grid-template-columns:1fr;gap:36px}.lvbar{display:none}}
 
 /* procedural square generator */
-.pg{padding:36px 24px 28px}
-.pg canvas{display:block;width:min(560px,100%);aspect-ratio:1;margin:0 auto;background:#e8e0ee}
-.rpfoot{display:flex;justify-content:center;margin-top:24px}
-.rpfoot button{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:0;background:var(--card);color:inherit;transition:background .3s ease}
-.rpfoot button:hover{background:var(--wash2)}
-@media (max-width:600px){.pg{padding:16px 16px 20px}}
+.vz .cv.pg{display:flex;align-items:flex-end;justify-content:center;gap:20px;background:none;overflow:visible}
+.pg canvas{display:block;width:min(560px,100%);aspect-ratio:1;background:#e8e0ee;cursor:pointer}
+.nd{flex:none;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px;border:0;border-radius:0;background:var(--wash);color:inherit;font:inherit;cursor:pointer;transition:background .3s ease}
+.nd:hover{background:var(--wash2)}
+.nd svg{width:16px;height:16px;flex:none;transition:transform .6s var(--e)}
+.nd:hover svg{transform:rotate(180deg)}
+.nd.spin svg{animation:ndspin .7s var(--e)}
+.nd.nudge{animation:ndring 1.6s ease-out}
+.nd.nudge svg{animation:ndspin 1s var(--e)}
+@keyframes ndspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes ndring{0%{box-shadow:0 0 0 0 rgba(0,0,0,.22)}70%,100%{box-shadow:0 0 0 14px rgba(0,0,0,0)}}
+@media (max-width:700px){.vz .cv.pg{flex-direction:column;align-items:flex-start;gap:14px}}
+@media (prefers-reduced-motion:reduce){.nd.nudge,.nd.nudge svg,.nd.spin svg{animation:none}}
 </style>
 <main class="case idea" id="case"><div class="cs">
 <div class="chead"><h1 class="ctitle">The Three Levels of Agentic Creative Work</h1><p class="clede g">Recipes, procedural systems, and open composition, and who in an organization should use which.</p><p class="ibyl g">Conor Ellis, December 2026</p></div>
@@ -537,8 +544,8 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 
 <figure class="vz" aria-label="A procedural square graphic: color squares grow under a liquid glass edge, and the type is laid out by rule. Shuffle everything makes a new one.">
   <div class="cv pg" id="pg">
-    <canvas id="pgc" role="img" aria-label="Procedural GoodPoint graphic"></canvas>
-    <div class="rpfoot"><button type="button" id="pggo">Shuffle everything</button></div>
+    <canvas id="pgc" role="img" aria-label="Procedural GoodPoint graphic. Click for a new design."></canvas>
+    <button type="button" class="nd" id="pggo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12.4 1.6v3h-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>New design</button>
   </div>
 </figure>
 
@@ -1045,7 +1052,13 @@ function typeL(){
   }
   new ResizeObserver(size).observe(cv);
   new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !on && !still) { on = true; last = performance.now(); requestAnimationFrame(frame); } else if (!v) on = false; }).observe(cv);
-  btn.addEventListener('click', shuffleAll);
+  let used = false, nudges = 0, nt = 0;
+  const go = () => { used = true; clearTimeout(nt); btn.classList.remove('nudge', 'spin'); void btn.offsetWidth; btn.classList.add('spin'); shuffleAll(); };
+  btn.addEventListener('click', go); cv.addEventListener('click', go);
+  btn.addEventListener('animationend', e => { if (e.target === btn || e.animationName === 'ndspin') btn.classList.remove('nudge', 'spin'); });
+  // a gentle nudge on the button, a few times, until someone tries it
+  const nudge = () => { if (used || still || nudges >= 3) return; nudges++; btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge'); nt = setTimeout(nudge, 6500); };
+  new IntersectionObserver(es => { clearTimeout(nt); if (es[0].isIntersecting && !used) nt = setTimeout(nudge, 1800); }, {threshold: .6}).observe(cv);
   document.fonts.load('400 64px GP').then(() => { relayout(); draw(); });
   size(); relayout(); draw();
   }
