@@ -738,16 +738,16 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
     addEventListener('pageshow',ev=>{if(ev.persisted){tag.remove();t.style.visibility='';document.querySelectorAll('#home').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}},{once:true});
   }));
   row.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&idx<N-1){e.preventDefault();go(idx+1)}if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();go(idx-1)}});
-  /* touch: works like the hero cards. The row follows the finger from the first few pixels, and letting go
+  /* touch: the whole Ideas area, the pictures, captions and dots, works like the hero cards. The row follows the finger from the first few pixels, and letting go
      throws it to the next or previous idea with the finger's speed, on a quick spring with no wobble.
      Vertical drags still scroll the page */
   {
     let pid=null,sx=0,sy=0,sl=0,lx=0,lt=0,v=0,lock=0,dragged=false;
-    row.style.touchAction='pan-y';
-    row.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;pid=e.pointerId;sx=lx=e.clientX;sy=e.clientY;sl=row.scrollLeft;lt=performance.now();v=0;lock=0;dragged=false});
-    row.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+    const zone=row.closest('.ipin')||row;zone.style.touchAction='pan-y';
+    zone.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;pid=e.pointerId;sx=lx=e.clientX;sy=e.clientY;sl=row.scrollLeft;lt=performance.now();v=0;lock=0;dragged=false});
+    zone.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
       if(!lock){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){lock=-1;return}if(Math.abs(dx)<6)return;
-        lock=1;tw=null;row._anim&&row._anim.stop&&row._anim.stop();sl=row.scrollLeft+dx;try{row.setPointerCapture(pid)}catch(_){}}
+        lock=1;tw=null;row._anim&&row._anim.stop&&row._anim.stop();sl=row.scrollLeft+dx;try{zone.setPointerCapture(pid)}catch(_){}}
       if(lock!==1)return;
       const now=performance.now();v=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;dragged=true;row.scrollLeft=sl-dx});
     const end=e=>{if(e.pointerId!==pid)return;pid=null;if(lock!==1)return;
@@ -757,9 +757,9 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
       if(M&&!reduce)row._anim=M.animate(from,to,{type:'spring',visualDuration:.42,bounce:0,velocity:-v*1000,onUpdate:x=>{row.scrollLeft=x}});
       else if(reduce)row.scrollLeft=to;
       else{const t0=performance.now(),me=tw={};const f=t=>{if(tw!==me)return;const k=Math.min(1,(t-t0)/380);row.scrollLeft=from+(to-from)*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f);else tw=null};requestAnimationFrame(f)}};
-    row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);
-    /* a swipe that ends on a card shouldn't open it */
-    row.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+    zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
+    /* a swipe that ends on a card or a dot shouldn't open or press it */
+    zone.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopImmediatePropagation()}},true);
   }
   row.addEventListener('scroll',()=>{if(!raf2)raf2=requestAnimationFrame(paint)},{passive:true});
   addEventListener('resize',()=>{slide(idx,true);paint();const ln=cap.querySelector('.ln:not(.out)');if(ln)cap.style.height=ln.offsetHeight+'px'});
