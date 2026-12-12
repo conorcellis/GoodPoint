@@ -892,7 +892,7 @@ void main(){ vec2 q = vec2(gl_VertexID == 2 ? 3.0 : -1.0, gl_VertexID == 0 ? -3.
     ['#f1efe4','#d7e04a','#9cc84b','#f2d33a','#e9f0a8','#6fb25a'],
     ['#17120f','#7a2b1c','#e2533c','#f0a23a','#3a1d14','#c2462a'],
     ['#ece4f0','#a35cf0','#6a4ff0','#c06ef5','#5a3fd9','#8f5ae8']];
-  const FIELDS = [{text: 'GoodPoint', size: 'hero'}, {text: 'Strategy, brand and digital', size: 'auto'}, {text: 'New York', size: 'auto'}];
+  const FIELDS = [{text: 'GoodPoint', size: 'auto'}, {text: 'Strategy, brand and digital', size: 'auto'}, {text: 'New York', size: 'auto'}];
   const S = {speed: .35, count: 9, blur: .4, spread: 1.25, drift: .35, twist: 0, shift: .06, round: .18,
     bevel: .3, refract: 2.5, chroma: 1, frost: 1, gloss: 0, sheen: .8, light: -180, grain: .05, tContrast: .6, tHue: 0,
     scale: 1, layout: 'caption', seed: 7, colors: PALS[5]};
@@ -954,7 +954,7 @@ function relayout(){
   const r0 = rng(S.seed + 1);
   const kind = S.layout === 'random' || !KINDS.includes(S.layout) ? KINDS[Math.floor(r0() * KINDS.length)] : S.layout;
   let hi = items.findIndex(f => f.size === 'hero');
-  if (hi < 0) { const c = items.map((f, i) => i).filter(i => items[i].size !== 'detail'); hi = !c.length ? 0 : r0() < .55 ? c[0] : c[Math.floor(r0() * c.length)]; }
+  if (hi < 0) { const c = items.map((f, i) => i).filter(i => items[i].size !== 'detail'); hi = !c.length ? 0 : c[Math.floor(r0() * c.length)]; }
   const o = {
     heroSpan: .62 + r0() * .38, heroTop: r0() < .5, heroRight: r0() < .3, capOwn: r0() < .5,
     heroIndent: [0, 0, .2, .45][Math.floor(r0() * 4)], axis: [5, 6, 7, 8][Math.floor(r0() * 4)],
