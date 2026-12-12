@@ -739,6 +739,23 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
     addEventListener('pageshow',ev=>{if(ev.persisted){tag.remove();t.style.visibility='';document.querySelectorAll('#home').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}},{once:true});
   }));
   row.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&idx<N-1){e.preventDefault();go(idx+1)}if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();go(idx-1)}});
+  /* touch: the row follows a sideways drag, and letting go glides to the next or previous idea.
+     Vertical drags still scroll the page */
+  {
+    let pid=null,sx=0,sy=0,sl=0,t0=0,lock=0,dragged=false;
+    row.style.touchAction='pan-y';
+    row.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;sl=row.scrollLeft;t0=performance.now();lock=0;dragged=false});
+    row.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!lock){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){lock=1;tw=null;try{row.setPointerCapture(pid)}catch(_){}}else if(Math.abs(dy)>8)lock=-1}
+      if(lock===1){dragged=true;row.scrollLeft=sl-dx}});
+    const end=e=>{if(e.pointerId!==pid)return;pid=null;if(lock!==1)return;
+      const dx=e.clientX-sx,v=dx/Math.max(1,performance.now()-t0);let i=idx;
+      if(dx<-50||v<-.35)i=idx+1;else if(dx>50||v>.35)i=idx-1;
+      idx=Math.max(0,Math.min(N-1,i));slide(idx)};
+    row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);
+    /* a swipe that ends on a card shouldn't open it */
+    row.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+  }
   row.addEventListener('scroll',()=>{if(!raf2)raf2=requestAnimationFrame(paint)},{passive:true});
   addEventListener('resize',()=>{slide(idx,true);paint();const ln=cap.querySelector('.ln:not(.out)');if(ln)cap.style.height=ln.offsetHeight+'px'});
   document.fonts&&document.fonts.ready.then(()=>{const ln=cap.querySelector('.ln:not(.out)');if(ln)cap.style.height=ln.offsetHeight+'px';slide(idx,true);paint()});
