@@ -10,7 +10,7 @@ const CASES=eval('('+src.slice(i+12,j+1)+')'),ORDER=Object.keys(CASES);
 ORDER.forEach(k=>{const m=src.match(new RegExp('<article class="proj" data-case="'+k+'">[\\s\\S]*?<div class="pc"><p>(?:<a[^>]*>)?([^<]*)'));CASES[k].name=m[1].replace(/&amp;/g,'&')});
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const once=(s,a,b)=>{if(s.split(a).length!==2)throw new Error('anchor not unique: '+a.slice(0,60));return s.replace(a,()=>b)};
-const img={naihc:'media/work-naihc.webp',ofa:'media/work-ofa.webp',nec:'media/work-nec.webp',rafi:'media/work-rafi.webp'};
+const img={naihc:'media/work-naihc.webp',ofa:'media/work-ofa.webp',nec:'media/work-nec.webp',rafi:'media/work-rafi.webp',drape:'media/work-drape.webp'};
 fs.mkdirSync(path.join(dir,'work'),{recursive:true});
 const today=new Date().toISOString().slice(0,10);
 ORDER.forEach((k,n)=>{

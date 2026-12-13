@@ -261,6 +261,8 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
       <div class="pc"><p><a class="pl" href="work/the-new-energy-crisis.html">The New Energy Crisis</a></p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Publication Design</li></ul></div></article>
     <article class="proj" data-case="rafi"><figure class="pv"><video data-src="media/work-rafi.mp4" data-poster="media/work-rafi.webp" muted loop playsinline preload="none" aria-label="The Rafi Haikal mark with moving water and architecture inside it"></video></figure>
       <div class="pc"><p><a class="pl" href="work/rafi-haikal.html">Rafi Haikal</a></p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div></article>
+    <article class="proj" data-case="drape"><figure class="pv"><video data-src="media/work-drape.mp4" data-poster="media/work-drape.webp" muted loop playsinline preload="none" aria-label="The Drape House website, from the studio photographs to the inquiry ticket"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/drape-house.html">Drape House</a></p><ul class="svc" aria-label="Services"><li>Web Design</li><li>Interaction Design</li></ul></div></article>
   </section>
   <style>
   /* ideas: a spotlight. One large square in the middle, the others smaller and softer either side */
@@ -823,7 +825,18 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
         'We drew the mark as a frame. Its five pieces hold an image inside, and the landscape carries on around it, so his work is always what you see.',
         'The same idea runs through his films. Water and finished interiors move behind the mark and show through it.',
         'We planned the website on paper first, then kept it simple so films of his projects lead each page.',
-        'The system carries into the rest of his work, from covers for his published research to posts for social.']}
+        'The system carries into the rest of his work, from covers for his published research to posts for social.']},
+    drape:{hash:'drape-house',format:'gallery',lede:'A website for a tailoring atelier in New York’s Garment District, made from the details of the workroom.',
+      details:[['Industry','Fashion and tailoring'],['Services','Web Design<br>Interaction Design']],
+      gal:[{v:'drape-open',sm:1,ar:'16/9',c:'The homepage.'},{i:'drape-studio',ar:'3/2',c:'The studio on West 38th Street.'},{v:'drape-type',sm:1,ar:'16/9',c:'The services menu, set in words.'},{v:'drape-ticket',sm:1,ar:'16/9',c:'Filling in the inquiry ticket.'},{i:'drape-muslin',ar:'2/3',c:'Draping muslin in the studio.'},{v:'drape-service',sm:1,ar:'16/9',c:'A service page.'},{v:'drape-phone',ar:'540/1168',c:'On a phone.'},{i:'drape-team',ar:'3/2',c:'Ariel, Ethan and Giovanni.'}],
+      story:[
+        'Drape House is a tailoring and dressmaking atelier at 330 West 38th Street. Ariel Han and Ethan Geckow opened it after years with fashion houses, costume shops and stylists. They fit garments for red carpets and fashion weeks, make bespoke pieces, and produce samples for independent labels.',
+        'Most fashion sites borrow from retail, with product grids, banners and a cart. Drape House works by appointment and has nothing to put in a cart, so we left those conventions out and looked to the workroom instead.',
+        'Dotted lines stand in for stitching. One serif runs through the whole site at a single small size, with plenty of white space so the photographs of the studio carry each page.',
+        'The type is the interface. Navigation, links and buttons are plain words, and hovering an email address brings up a small paper slip that says copy.',
+        'The inquiry form is a ticket, like the ones pinned to garments in a tailor’s shop. Choices are ticked and circled as if in pen, notes appear in handwriting, and the date is stamped in the corner.',
+        'The way in stays quiet. On every page the header reads “An atelier in New York, by appointment,” and that last word opens the ticket.',
+        'Each service page and the FAQ carry structured data, so search engines and AI answers describe the studio accurately.']}
   };
   const ORDER=Object.keys(CASES),byHash={};ORDER.forEach(k=>byHash[CASES[k].hash]=k);
   const home=$('#home'),cv=$('#case'),EASE='cubic-bezier(.65,0,.35,1)';
@@ -1189,6 +1202,7 @@ WORK (id in brackets, for show_work)
 - [ofa] Open Fields Alliance (formerly Cultivating Change Foundation), a nonprofit for LGBTQ+ people in food and agriculture. We built a new website to launch with their new name, in time for their Summit in October. We cut about seventeen pages to seven around the line "You belong in agriculture", moved their email from Campaign Monitor to Mailchimp with branded templates and a welcome sequence, and connected event registrations to their list. In 2027 we stay on as their communications partner, setting strategy and planning the year with them.
 - [nec] The New Energy Crisis, for the Fauquier Times and the Prince William Times, a series on Virginia's energy crisis driven by the state's data center boom. We designed the series brand, built a microsite to hold every part as it published, and laid out a printed edition. The site drew over 30,000 unique visitors and 45,000 page views. The project was named a finalist for the 2026 Goldsmith Prize for Exploratory Reporting from the Harvard Shorenstein Center, as well as an A-Mark Foundation Award for Investigative Journalism.
 - [rafi] Rafi Haikal, an Indonesian architect who leads Urbahn International. We made his identity and website around a mark drawn as a frame, so images of his buildings show inside it and the landscape carries on around it. We also made his films, social posts, and covers for his published research.
+- [drape] Drape House, a tailoring and dressmaking atelier in New York's Garment District that works by appointment (VIP tailoring for red carpets and fashion weeks, custom and bespoke garments, sample making for labels). We designed and built their website around the details of the workroom: dotted lines for stitching, a single small serif with lots of white space, words as the interface instead of retail conventions, and an inquiry form designed as a tailor's ticket with pen marks, handwriting and a date stamp, opened from the word "appointment" in the header. We also added structured data for each service and the FAQ.
 No other clients, results, prices, people, or timelines exist for you. If asked whether we worked with someone not listed, say it isn't something you can speak to and offer a call.
 
 TOOLS
@@ -1199,7 +1213,8 @@ const SUGS=['Can you help with our annual conference?','What does a retainer inc
 const WORK={naihc:{n:'National American Indian Housing Council',l:'Brand guidelines and a design tool',img:'media/work-naihc.webp',h:'naihc'},
   ofa:{n:'Open Fields Alliance',l:'A new website for a new name',img:'media/work-ofa.webp',h:'open-fields-alliance'},
   nec:{n:'The New Energy Crisis',l:'Series brand, microsite and print edition',img:'media/work-nec.webp',h:'the-new-energy-crisis'},
-  rafi:{n:'Rafi Haikal',l:'Identity and website for an architect',img:'media/work-rafi.webp',h:'rafi-haikal'}};
+  rafi:{n:'Rafi Haikal',l:'Identity and website for an architect',img:'media/work-rafi.webp',h:'rafi-haikal'},
+  drape:{n:'Drape House',l:'A website for a New York atelier',img:'media/work-drape.webp',h:'drape-house'}};
 const wthumbs={};
 const wthumb=u=>wthumbs[u]||(wthumbs[u]=location.protocol==='file:'?Promise.resolve(u):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>u));
 function workCard(k){const w=WORK[k],el=document.createElement('a');el.className='wk';el.href='work/'+w.h+'.html';
