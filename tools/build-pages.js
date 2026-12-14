@@ -33,7 +33,7 @@ ORDER.forEach((k,n)=>{
   p=p.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>`);
   p=once(p,'<main class="col hero" id="home">','<main class="col hero" id="home" hidden>');
   const body=`<div class="cs"><div class="chead"><h1 class="ctitle">${esc(c.name)}</h1><p class="clede g">${esc(c.lede)}</p></div>
-<dl class="cmeta">${(c.details||[]).map(([a,b])=>`<div><dt class="g">${esc(a)}</dt><dd>${b}</dd></div>`).join('')}${c.awards?`<div><dt class="g">Recognition</dt><dd>${c.awards.map(([t,o])=>esc(t)+(o?', '+esc(o):'')).join('<br>')}</dd></div>`:''}</dl>
+<dl class="cmeta">${(c.details||[]).map(([a,b])=>`<div><dt class="g">${esc(a)}</dt><dd>${b}</dd></div>`).join('')}${c.awards?`<div><dt class="g">Recognition</dt><dd>${c.awards.map(([t,o])=>`<span class="aw">${esc(t)}${o?`<br><span class="g">${esc(o)}</span>`:''}</span>`).join('')}</dd></div>`:''}</dl>
 <div class="cpeek">${paras.map(t=>`<p>${esc(t)}</p>`).join('\n')}</div>
 <p class="cnext"><a href="work/${nx.hash}.html">Next project: ${esc(nx.name)}</a></p></div>`;
   p=once(p,'<main class="case" id="case" hidden aria-live="polite"></main>',`<main class="case" id="case" aria-live="polite">${body}</main>`);

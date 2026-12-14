@@ -351,7 +351,8 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 .ccap .ln.pre{opacity:0;transform:translateY(8px)}.ccap .ln.out{opacity:0;transform:translateY(-6px);transition-duration:.25s,.4s}
 .cdots{margin:14px auto 0}
 .cextra{margin-top:140px}
-.caw ul{list-style:none;margin:14px 0 0;padding:0}.caw li{text-wrap:balance}.caw li+li{margin-top:14px}.caw li span{display:block}
+.cmeta .aw{display:block}.cmeta .aw+.aw{margin-top:10px}
+.cq .im{display:flex;align-items:center;justify-content:center;background:var(--wash);padding:clamp(24px,7%,80px);box-sizing:border-box}.cq blockquote{margin:0}.cq blockquote p{margin:0;max-width:26ch;font-size:clamp(18px,2.1vw,28px);line-height:1.3;text-wrap:balance}
 @media (min-width:701px) and (hover:hover){.csl.on{cursor:zoom-in}}
 .clb{position:fixed;inset:0;z-index:90;pointer-events:none;visibility:hidden}
 .lb-open .clb{pointer-events:auto;visibility:visible;cursor:zoom-out}
@@ -414,7 +415,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 @media (max-width:600px){.case{--ht:96px}.ch{margin-top:88px}.cm{margin-top:40px}.chero{margin-top:40px;aspect-ratio:4/5}.chero,.cm .im{border-radius:0}}
 </style>
 <main class="case" id="case" aria-live="polite"><div class="cs"><div class="chead"><h1 class="ctitle">The New Energy Crisis</h1><p class="clede g">Brand, microsite, and print edition for a series on Virginia’s data center boom.</p></div>
-<dl class="cmeta"><div><dt class="g">Industry</dt><dd>Local news</dd></div><div><dt class="g">Services</dt><dd>Brand Identity<br>Web Design<br>Publication Design</dd></div><div><dt class="g">Recognition</dt><dd>Finalist, 2026 Goldsmith Prize for Explanatory Reporting, Shorenstein Center, Harvard Kennedy School<br>A-Mark Foundation Award for Investigative Journalism</dd></div></dl>
+<dl class="cmeta"><div><dt class="g">Client</dt><dd>Fauquier Times<br>Prince William Times</dd></div><div><dt class="g">Industry</dt><dd>Local news</dd></div><div><dt class="g">Services</dt><dd>Brand Identity<br>Web Design<br>Publication Design</dd></div><div><dt class="g">Recognition</dt><dd><span class="aw">Finalist, 2026 Goldsmith Prize for Explanatory Reporting<br><span class="g">Shorenstein Center, Harvard Kennedy School</span></span><span class="aw">A-Mark Foundation Award for Investigative Journalism</span></dd></div></dl>
 <div class="cpeek"><p>The Fauquier Times and the Prince William Times were reporting on Virginia’s energy crisis, driven by the state’s data center boom.</p>
 <p>They needed one place for that reporting, one that made the stakes clear to residents, advocates, and policymakers alike.</p>
 <p>We designed a brand for the series, The New Energy Crisis, and built a microsite to hold every part as it published. We also laid out a printed edition, so the series could reach readers on paper.</p>
@@ -816,7 +817,7 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
         'Along the way we moved their email from Campaign Monitor to Mailchimp, designed branded templates and a welcome sequence, and connected event registrations to their mailing list.',
         'In 2027 we stay on as their communications partner, setting strategy and planning the year with them.']},
     nec:{hash:'the-new-energy-crisis',format:'gallery',lede:'Brand, microsite, and print edition for a series on Virginia’s data center boom.',
-      details:[['Industry','Local news'],['Services','Brand Identity<br>Web Design<br>Publication Design']],
+      details:[['Client','Fauquier Times<br>Prince William Times'],['Industry','Local news'],['Services','Brand Identity<br>Web Design<br>Publication Design']],
       gal:[{v:'nec-open',sm:1,ar:'16/9',c:'Inside a data center.'},{i:'cs:nec-3',ar:'16/10',c:'The microsite.'},{v:'nec-site',sm:1,c:'Every part of the series in one place.'},{v:'nec-build',sm:1,ar:'16/9',c:'From the series’ video reporting.'},{i:'cs:nec-1',ar:'16/10',c:'The printed edition.'},{i:'bk:b5',ar:'1400/940',c:'A spread from the printed edition.'}],
       story:[
         'The Fauquier Times and the Prince William Times were reporting on Virginia’s energy crisis, driven by the state’s data center boom.',
@@ -897,6 +898,7 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
     if(m.book)return `<figure class="cm"><div class="im bk" tabindex="0" role="group" aria-roledescription="book" aria-label="The printed edition"><div class="bkb"><div class="bkp L"></div><div class="bkp R"></div><div class="leaf"><div class="fc fr"></div><div class="fc bkk"></div></div></div></div><div class="bkd"></div>${cap}</figure>`;
     if(m.pair)return `<div class="cpair">${m.pair.map(media).join('')}</div>`;
     if(m.win)return `<figure class="cm win"><div class="wn"><div class="wst"><div class="wm"><video muted loop playsinline preload="none" data-src="${srcOf(m.win,1)}.mp4" data-poster="${srcOf(m.win,1)}.webp" aria-label="Landscape seen through the mark"></video></div></div></div>${cap}</figure>`;
+    if(m.q)return `<figure class="cm cq"><div class="im"${ar}><blockquote><p>“${esc(m.q)}”</p></blockquote></div>${cap}</figure>`;
     if(m.v)return `<figure class="${cls}"><div class="im"${ar}><video muted loop playsinline preload="none" data-src="${srcOf(m.v,m.sm)}.mp4" data-poster="${srcOf(m.v,m.sm)}.webp" aria-label="${esc(m.c||'')}"></video></div>${cap}</figure>`;
     return `<figure class="${cls}"><div class="im"${ar}><img alt="${esc(m.c||'')}" data-src="${srcOf(m.i)}.webp"></div>${cap}</figure>`}
   /* the opening loop sets the scene: slow footage, or a still that drifts */
@@ -963,7 +965,7 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
     /* stay visible while the piece flies home, then hand back to the card in the same frame */
     const root=document.documentElement;root.classList.add('lb-closing');
     f.animate([{transform:'none'},{transform:`translate(${r.left-cur.left}px,${r.top-cur.top}px) scale(${sx},${sy})`}],{duration:560,easing:EASE,fill:'forwards'}).finished.then(()=>{im.style.visibility='';f.remove();if(!LB)root.classList.remove('lb-closing')})}
-  function lbStep(d){if(!LB)return;const {ctx,i}=LB,j=i+d;if(j<0||j>=ctx.cards.length)return;
+  function lbStep(d){if(!LB)return;const {ctx,i}=LB;let j=i+d;while(j>=0&&j<ctx.cards.length&&ctx.gal[j].q)j+=d;if(j<0||j>=ctx.cards.length)return;
     const old=LB.f,nf=lbClone(ctx.cards[j]),im=ctx.cards[j].querySelector('.im'),to=lbFit(im.getBoundingClientRect());
     lbPlace(nf,to);nf.style.opacity=0;lbSt.appendChild(nf);
     old.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-d*24}px)`}],{duration:reduce?0:360,easing:'ease',fill:'forwards'}).finished.then(()=>old.remove());
@@ -1000,7 +1002,7 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
     ['wheel','touchstart'].forEach(e=>row.addEventListener(e,stop,{passive:true}));
     pd.items.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
     const ctx={cards,gal,go};
-    cards.forEach((c,i)=>c.addEventListener('click',()=>{if(i!==cur)go(i);else if(desk())lbOpen(ctx,i)}));
+    cards.forEach((c,i)=>c.addEventListener('click',()=>{if(i!==cur)go(i);else if(desk()&&!gal[i].q)lbOpen(ctx,i)}));
     row.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<N-1){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'&&cur>0){e.preventDefault();go(cur-1)}});
     row.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
     /* the case view may still be hidden when this runs, so settle sizes once it can be measured, and again on resize */
@@ -1026,23 +1028,23 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
   sheet.querySelector('.cx').onclick=()=>closeStory();scrim.onclick=()=>closeStory();
   addEventListener('keydown',e=>{if(e.key==='Escape')closeStory()});
   addEventListener('popstate',()=>{if(storyOpen)closeStory(true)});
-  /* recognition: only for case studies that have it (awards:[[title, from]]) */
-  const awards=c=>c.awards?`<section class="ch rvl caw"><div class="ctx"><p class="g">Recognition</p><ul>${c.awards.map(([t,o])=>`<li>${esc(t)}${o?`<span class="g">${esc(o)}</span>`:''}</li>`).join('')}</ul></div></section>`:'';
+  /* the details column: client (when the title isn't the client), industry, services, then recognition when a project has it */
+  const meta=c=>c.details.map(([k,v])=>`<div><dt class="g">${k}</dt><dd>${v}</dd></div>`).join('')
+    +(c.awards?`<div><dt class="g">Recognition</dt><dd>${c.awards.map(([t,o])=>`<span class="aw">${esc(t)}${o?`<br><span class="g">${esc(o)}</span>`:''}</span>`).join('')}</dd></div>`:'');
   function render(k){
     const c=CASES[k],nk=ORDER[(ORDER.indexOf(k)+1)%ORDER.length],n=CASES[nk];
     const body=c.format==='gallery'
       ?`<div class="chead"><p class="ctitle">${esc(c.name)}</p><div class="rvl"><p class="clede g">${esc(c.lede)}</p></div></div>
       <div class="cgal"><ul class="cspot" tabindex="0" aria-label="Project images">${c.gal.map(m=>`<li style="--arn:${(m.ar||'16/10').split('/').reduce((x,y)=>x/y)}"><div class="csl">${media(m).replace(/<figcaption>.*?<\/figcaption>/,'')}</div></li>`).join('')}</ul>
         <div class="ccap" aria-live="polite"></div><div class="cdots"></div></div>
-      <div class="csb rvl"><dl class="cmeta">${c.details.map(([k,v])=>`<div><dt class="g">${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <div class="csb rvl"><dl class="cmeta">${meta(c)}</dl>
         <div><div class="cpeek">${c.story.slice(0,2).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
         <button class="cread" type="button">Read the full story <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5"/></svg></button></div></div>
-      ${awards(c)}
       ${c.extra?`<section class="ch rvl cextra"><div class="ctx"><p class="g">${esc(c.extra.h)}</p><p>${esc(c.extra.t)}</p></div>${media(c.extra.m)}</section>`:''}`
       :`<div class="chead"><p class="ctitle">${esc(c.name)}</p><div class="rvl"><ul class="svc" aria-label="Services">${c.svc}</ul><p class="clede g">${esc(c.lede)}</p></div></div>
       ${opener(c.open)}
       ${c.story.map(([h,t,...ms])=>`<section class="ch rvl"><div class="ctx"><p class="g">${esc(h)}</p><p>${esc(t)}</p></div>${ms.map(media).join('')}</section>`).join('')}
-      ${awards(c)}`;
+`;
     cv.innerHTML=`<div class="cs">
       ${body}
       <div class="cnext rvl"><p class="g">Next project</p><a class="nx" href="work/${n.hash}.html"><figure class="pv"><video muted loop playsinline preload="none"></video></figure><span class="nn">${esc(n.name)}</span></a></div>
