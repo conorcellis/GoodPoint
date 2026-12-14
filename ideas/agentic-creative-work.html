@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://goodpoint.nyc/ideas/agentic-creative-work">
 <meta property="og:image" content="https://goodpoint.nyc/media/ideas/agentic-teal.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The three levels of agentic creative work","description":"AI will make brands either more coherent or less. A way to think about it in three levels, recipes, procedural systems, and open composition, and who in an organization should use which.","author":{"@type":"Person","name":"Conor Ellis"},"publisher":{"@type":"Organization","name":"GoodPoint"},"datePublished":"2026-12-11"}</script>
-<meta name="claude:search" content="A quiet holding site for a New York creative studio in black, white and soft grey, set in one sans. A floating pill opens a panel to ask the studio a question or start a project. Short looping films show client work; clicking one carries the film into its case study page, with a write-up, stills and a next project. Below sit client logos and an Ideas carousel of square cards with soft moving gradients.">
+<meta name="claude:search" content="A quiet holding site for a New York creative studio in black, white and soft grey, set in one sans. Get in touch, at the far right of the header, opens a short project form that floats over the page. Short looping films show client work; clicking one carries the film into its case study page, with a write-up, stills and a next project. Below sit client logos and an Ideas carousel of square cards with soft moving gradients.">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('gpFly')){sessionStorage.removeItem('gpFly');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('fly','landed')}}catch(e){}})()</script>
 <style>
 /*
@@ -51,7 +51,7 @@ button{cursor:pointer}
 .js .fold>*{animation:softin 1.3s ease both}.js .fold>.pile{animation-delay:.2s}.js .fold>h1{animation-delay:.4s}.js .fold>p{animation-delay:.5s}
 .mark,.place,.top{transition:translate .5s var(--e),opacity .8s ease}
 .tuck .mark,.tuck .place,.tuck .top{translate:0 -72px}
-.place{position:fixed;top:21px;right:24px;z-index:40;margin:0;color:var(--g);transition:opacity .8s ease,translate .5s var(--e)}
+.place{position:fixed;top:21px;left:50%;transform:translateX(-50%);z-index:40;margin:0;color:var(--g);transition:opacity .8s ease,translate .5s var(--e)}
 @media(max-width:600px){.place{display:none}}
 .top{position:fixed;top:0;left:0;right:0;z-index:39;height:72px;background:var(--bg);pointer-events:none}
 .mark svg{height:18px;width:auto;fill:currentColor;overflow:visible}
@@ -63,7 +63,10 @@ button{cursor:pointer}
 <div class="veil" id="veil"></div>
 
 <style>
-.dock{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:var(--cw,236px);height:44px}
+.dock{position:fixed;top:14px;right:12px;z-index:50;width:var(--cw,236px);height:44px}
+.dock .dk-sh,.dock .dk-ct{transition:background .3s ease,box-shadow .3s ease}
+.dock.calm:not(.open) .dk-sh{background:transparent}.dock.calm:not(.open) .dk-ct{box-shadow:none}
+.dock .x{box-shadow:none}
 .dk-gl{position:absolute;inset:0;filter:url(#goo)}
 .dk-sh{position:absolute;inset:0;border-radius:0;background:#fff}
 .dk-dr{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:0;background:#fff}
@@ -88,18 +91,17 @@ button{cursor:pointer}
 .dock .pdots i{background:#e6e6e6}
 .pane{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 24px 20px}
 .pane[hidden]{display:none}
-@media(max-width:600px){.dock{left:auto;right:12px;transform:none}.x{box-shadow:none}.mark{top:27px;left:18px}.pane{padding:18px 16px 14px}}
+@media(max-width:600px){.dock{right:6px}.mark{top:27px;left:18px}.pane{padding:18px 16px 14px}}
 </style>
 <div class="top" aria-hidden="true"></div>
 <p class="place">New York, NY</p>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></svg>
-<div class="dock calm" id="dock" role="region" aria-label="Ask or start a project">
+<div class="dock calm" id="dock" role="region" aria-label="Get in touch">
   <div class="dk-gl" aria-hidden="true"><div class="dk-sh"></div><div class="dk-dr"></div></div>
   <div class="dk-ct">
   <div class="tabs" role="tablist" id="tabs">
     <span class="thumb" id="thumb" aria-hidden="true"></span>
-    <button class="tab" role="tab" id="t-ask" aria-selected="false" aria-controls="p-ask" data-tab="ask">Ask</button>
-    <button class="tab" role="tab" id="t-start" aria-selected="false" aria-controls="p-start" data-tab="start">Start a project</button>
+    <button class="tab" role="tab" id="t-start" aria-selected="false" aria-controls="p-start" data-tab="start">Get in touch</button>
   </div>
   <div class="body">
 
@@ -132,12 +134,6 @@ button{cursor:pointer}
 .send:disabled{opacity:.25}
 .fine{margin:8px 2px 0;color:var(--g)}
 </style>
-    <section class="pane" id="p-ask" role="tabpanel" aria-labelledby="t-ask" hidden>
-      <div class="log" id="log" aria-live="polite"><p class="m g" style="margin:0">How can we help you today?</p></div>
-      <div class="sugs" id="sugs"></div>
-      <form class="inbox" id="askf"><input id="askq" autocomplete="off" placeholder="Ask GoodPoint" aria-label="Your question" maxlength="500"><button class="send" type="submit" aria-label="Send">→</button></form>
-      <p class="fine">Answers come from AI and can be wrong.</p>
-    </section>
 
 <style>
 .prog{display:flex;justify-content:space-between;align-items:center;color:var(--g);margin-bottom:22px}
@@ -1146,7 +1142,7 @@ let tab=null;
 const fit=()=>{dock.style.setProperty("--cw",tabs.offsetWidth+"px")};
 fit();(document.fonts&&document.fonts.ready||Promise.resolve()).then(fit);
 const narrow=()=>innerWidth<=600;
-const dsize=()=>[narrow()?innerWidth-24:Math.min(640,innerWidth-80),Math.min(780,innerHeight-28)];
+const dsize=()=>[narrow()?innerWidth-12:Math.min(520,innerWidth-48),Math.min(660,innerHeight-28)];
 let dA=null;
 const drop=$('.dk-dr'),xb=$('#close');
 /* the logo and place line slide up out of the way as you scroll down, and come back as soon as you scroll up */
@@ -1156,20 +1152,19 @@ const drop=$('.dk-dr'),xb=$('#close');
   else if(acc>12)document.documentElement.classList.add('tuck');
   else if(acc<-12)document.documentElement.classList.remove('tuck')},{passive:true})}
 let calmT=0;
-function droplet(o){const d=o&&!narrow()?56:0;sp(drop,{x:d},{visualDuration:.45,bounce:o?.35:.2});sp(xb,{x:d},{visualDuration:.45,bounce:o?.35:.2});sp(xb,{opacity:o?1:0},{duration:o?.25:.15,delay:o?.18:0})}
+function droplet(o){const d=0;sp(drop,{x:d},{visualDuration:.45,bounce:o?.35:.2});sp(xb,{x:d},{visualDuration:.45,bounce:o?.35:.2});sp(xb,{opacity:o?1:0},{duration:o?.25:.15,delay:o?.18:0})}
 addEventListener('resize',()=>{if(dock.classList.contains('open'))droplet(true);if(dock.classList.contains('open')){const[W,H]=dsize();dock.style.width=W+'px';dock.style.height=H+'px'}});
 function open(t){
   tab=t;
   for(const b of tabs.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.tab===t);
-  $('#p-ask').hidden=t!=='ask';$('#p-start').hidden=t!=='start';
+  $('#p-start').hidden=false;
   const was=dock.classList.contains('open');
   dock.classList.add('open');veil.classList.add('on');document.body.style.overflow='hidden';
   if(!was){const[W,H]=dsize();if(dA)dA.stop();dock.classList.remove('calm');clearTimeout(calmT);dA=sp(dock,{width:W,height:H},{visualDuration:.32,bounce:.18});droplet(true);calmT=setTimeout(()=>{if(dock.classList.contains('open'))dock.classList.add('calm')},650)}
-  const pane=t==='ask'?$('#p-ask'):$('#p-start');
+  const pane=$('#p-start');
   if(was)sp(pane,{opacity:[0,1],y:[6,0]},{duration:.3,ease:'easeOut'});
   if(t==='start'&&!stage.firstElementChild)show(0);
   slide(tabs.querySelector(`[data-tab="${t}"]`));
-  setTimeout(()=>{if(t==='ask')$('#askq').focus({preventScroll:true})},was?50:320);
 }
 function close(){
   if(!dock.classList.contains('open'))return;
@@ -1795,81 +1790,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&s.multi&&[].concat(A[s.k]||[]).length&&!e.target.closest('button'))show(cur+1,1);
 });
 
-/* Ask */
-const BRIEF=`You answer questions from visitors on GoodPoint's website. Write like GoodPoint: short, plain, warm, and direct. Usually two to four sentences. Say "we" for the studio and "you" for the visitor. No em dashes, no semicolons, no exclamation points, no emoji, no markdown, no lists unless asked.
-
-Two kinds of questions:
-1. About GoodPoint (who we are, what we do, who we work with, our work, process, pricing, people). Answer only from the facts below. If the facts don't cover it, say you don't know and suggest a short call with Conor. Never fill a gap with a guess.
-2. General questions about brand, design, websites, or communications for organizations. You may answer briefly from general knowledge, framed as general advice, never as something GoodPoint did. Then connect it to how we help, if it fits.
-Politely turn down anything unrelated to these.
-
-FACTS (the only things you may say about GoodPoint)
-- GoodPoint is a creative studio in Tribeca, New York City, founded and led by Conor Ellis.
-- Before GoodPoint, Conor spent seven years as Director of Branding and Marketing at the National Multifamily Housing Council (NMHC), including marketing for its large industry conferences.
-- We work with associations, foundations, newsrooms, nonprofits, and other mission-driven organizations.
-- What we do: brand strategy, brand identity and guidelines, websites, and the ongoing work a brand needs, such as social graphics, newsletters and emails, reports, conference guides, explainer videos, and event recaps. We also produce podcasts.
-- How we work: most clients keep us on a monthly retainer as an embedded creative partner. We also take on larger projects such as rebrands and new websites. Strategy comes first, the work moves fast, and a person reviews every piece before it reaches a client.
-- AI: we use modern tools, AI included, to move faster. People make and review the work.
-- Pricing depends on scope. We talk it through on a short call. Never give numbers or ranges.
-- To get started, use the "Start a project" tab at the top of this page, which ends with booking a call, or email ${EMAIL}.
-
-WORK (id in brackets, for show_work)
-- [naihc] National American Indian Housing Council, a nonprofit membership organization that supports tribes and tribal housing organizations. They had a logo and colors but nothing showing people how to use them. We organized it into a brand guidelines site (logo, color, type, photography, voice, co-branding, an animated mark, downloadable files), then built a design tool on top: pick a template, add words and a photo, download a finished on-brand graphic in every size. Staff now make event announcements and policy updates in a few minutes without waiting on a designer.
-- [ofa] Open Fields Alliance (formerly Cultivating Change Foundation), a nonprofit for LGBTQ+ people in food and agriculture. We built a new website to launch with their new name, in time for their Summit in October. We cut about seventeen pages to seven around the line "You belong in agriculture", moved their email from Campaign Monitor to Mailchimp with branded templates and a welcome sequence, and connected event registrations to their list. In 2027 we stay on as their communications partner, setting strategy and planning the year with them.
-- [nec] The New Energy Crisis, for the Fauquier Times and the Prince William Times, a series on Virginia's energy crisis driven by the state's data center boom. We designed the series brand, built a microsite to hold every part as it published, and laid out a printed edition. The site drew over 30,000 unique visitors and 45,000 page views. The project was named a finalist for the 2026 Goldsmith Prize for Exploratory Reporting from the Harvard Shorenstein Center, as well as an A-Mark Foundation Award for Investigative Journalism.
-- [rafi] Rafi Haikal, an Indonesian architect who leads Urbahn International. We made his identity and website around a mark drawn as a frame, so images of his buildings show inside it and the landscape carries on around it. We also made his films, social posts, and covers for his published research.
-No other clients, results, prices, people, or timelines exist for you. If asked whether we worked with someone not listed, say it isn't something you can speak to and offer a call.
-
-TOOLS
-- When a project above is relevant to the question or to what the visitor describes, call show_work with its id (at most two) and mention it in a sentence. Don't call it when no project fits.
-- When the visitor describes a project or need of their own, call offer_start so they can begin the project form.`;
-const SUGS=['Can you help with our annual conference?','What does a retainer include?','We need a new website. Where do we start?'];
-/* the case studies an answer can point to. Clicking one closes the island and opens the case study in place */
-const WORK={naihc:{n:'National American Indian Housing Council',l:'Brand guidelines and a design tool',img:'media/work-naihc.webp',h:'naihc'},
-  ofa:{n:'Open Fields Alliance',l:'A new website for a new name',img:'media/work-ofa.webp',h:'open-fields-alliance'},
-  nec:{n:'The New Energy Crisis',l:'Series brand, microsite and print edition',img:'media/work-nec.webp',h:'the-new-energy-crisis'},
-  rafi:{n:'Rafi Haikal',l:'Identity and website for an architect',img:'media/work-rafi.webp',h:'rafi-haikal'}};
-const wthumbs={};
-const wthumb=u=>wthumbs[u]||(wthumbs[u]=location.protocol==='file:'?Promise.resolve(u):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>u));
-function workCard(k){const w=WORK[k],el=document.createElement('a');el.className='wk';el.href='work/'+w.h+'.html';
-  el.innerHTML=`<i></i><span><b>${esc(w.n)}</b><small>${esc(w.l)}</small></span>`;
-  wthumb(w.img).then(u=>{el.querySelector('i').style.backgroundImage=`url("${u}")`});
-  el.addEventListener('click',e=>{e.preventDefault();close();setTimeout(()=>{window.gpCase&&gpCase(w.h)},380)});return el}
-const log=$('#log'),inp=$('#askq');
-let sample=null,ready=false,hist=[],asking=false;
-$('#sugs').innerHTML=SUGS.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
-$('#sugs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)});
-function line(cls,t){const d=document.createElement('p');d.className='m '+cls;d.style.margin='0';d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-async function ask(q){
-  q=q.trim();if(!q||asking)return;
-  $('#sugs').hidden=true;
-  line('u',q);inp.value='';
-  const a=line('a','');a.innerHTML='<span class="worm" aria-label="Considering">'+[...'Considering'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')+'</span>';
-  let target='',shown=0,doneT=false,tx=null,car=null,iv=null;
-  const startType=()=>{if(tx)return;a.innerHTML='<span class="tx"></span><span class="caret typing"></span>';tx=a.querySelector('.tx');car=a.querySelector('.caret');
-    iv=setInterval(()=>{if(shown<target.length){shown=Math.min(target.length,shown+Math.max(2,Math.ceil((target.length-shown)/40)));tx.textContent=target.slice(0,shown);log.scrollTop=log.scrollHeight}else if(doneT){clearInterval(iv);car.classList.remove('typing');setTimeout(()=>car.remove(),2400)}},16)};
-  const feed=t=>{target=t;if(reduce){a.textContent=t;return}startType()};
-  if(!ready)await new Promise(r=>setTimeout(r,1500));
-  if(!sample){a.textContent=`Ask isn't available here. Email ${EMAIL} or use the Start a project tab.`;return}
-  asking=true;$('.send').disabled=true;
-  hist.push({role:'user',content:hist.length?q:BRIEF+'\n\nVisitor question: '+q});
-  try{
-    let box=null;const holder=()=>{if(!box){box=document.createElement('div');box.className='wks';a.after(box)}return box};
-    const tools=[
-      {name:'show_work',description:'Show the visitor cards for one or two GoodPoint case studies under your answer.',
-       inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string',enum:Object.keys(WORK)},minItems:1,maxItems:2}},required:['ids']},
-       execute:({ids})=>{const ok=[...new Set([].concat(ids||[]))].filter(k=>WORK[k]).slice(0,2);ok.forEach(k=>holder().appendChild(workCard(k)));log.scrollTop=log.scrollHeight;return ok.length?'Shown: '+ok.join(', '):'No matching work'}},
-      {name:'offer_start',description:'Show a button that opens the Start a project form.',inputSchema:{type:'object',properties:{}},
-       execute:()=>{if(!log.querySelector('.wgo:last-child')){const b=document.createElement('button');b.type='button';b.className='wgo';b.textContent='Start a project';b.addEventListener('click',()=>open('start'));holder().after(b);log.scrollTop=log.scrollHeight}return 'Shown'}}];
-    const r=await sample(hist,{onText:({text})=>{if(text&&text!=='Thinking...')feed(text)},cache:false,modelTier:'default',tools});
-    feed(r.text);doneT=true;hist.push({role:'assistant',content:r.text});
-  }catch(err){
-    hist.pop();clearInterval(iv);
-    a.textContent=err&&err.code==='rate_limited'?'Lots of questions at once. Try again in a minute.':err&&err.code==='not_granted'?'Ask needs permission to run here.':`Something went wrong. You can always email ${EMAIL}.`;
-  }finally{asking=false;$('.send').disabled=false;log.scrollTop=log.scrollHeight}
-}
-$('#askf').addEventListener('submit',e=>{e.preventDefault();ask(inp.value)});
-if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;ready=true}).catch(()=>{ready=true});else ready=true;
 }
 </script>
 </body>
