@@ -351,6 +351,7 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
 .ccap .ln.pre{opacity:0;transform:translateY(8px)}.ccap .ln.out{opacity:0;transform:translateY(-6px);transition-duration:.25s,.4s}
 .cdots{margin:14px auto 0}
 .cextra{margin-top:140px}
+.caw ul{list-style:none;margin:14px 0 0;padding:0}.caw li{text-wrap:balance}.caw li+li{margin-top:14px}.caw li span{display:block}
 @media (min-width:701px) and (hover:hover){.csl.on{cursor:zoom-in}}
 .clb{position:fixed;inset:0;z-index:90;pointer-events:none;visibility:hidden}
 .lb-open .clb{pointer-events:auto;visibility:visible;cursor:zoom-out}
@@ -815,7 +816,8 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
         'The Fauquier Times and the Prince William Times were reporting on Virginia’s energy crisis, driven by the state’s data center boom.',
         'They needed one place for that reporting, one that made the stakes clear to residents, advocates, and policymakers alike.',
         'We designed a brand for the series, The New Energy Crisis, and built a microsite to hold every part as it published. We also laid out a printed edition, so the series could reach readers on paper.',
-        'Since launch, the site has drawn over 30,000 unique visitors and 45,000 page views. The project was named a finalist for the 2026 Goldsmith Prize for Exploratory Reporting from the Harvard Shorenstein Center, as well as an A-Mark Foundation Award for Investigative Journalism.'],
+        'Since launch, the site has drawn over 30,000 unique visitors and 45,000 page views.'],
+      awards:[['Finalist, 2026 Goldsmith Prize for Explanatory Reporting','Shorenstein Center, Harvard Kennedy School'],['A-Mark Foundation Award for Investigative Journalism']],
       extra:{h:'In print',t:'A sample of the printed edition. Click a page to turn it.',m:{book:1}}},
     rafi:{hash:'rafi-haikal',format:'gallery',lede:'An identity and website for architect Rafi Haikal, built around a mark that doubles as a window.',
       details:[['Industry','Architecture'],['Services','Brand Identity<br>Web Design<br>Motion Design']],
@@ -1018,6 +1020,8 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
   sheet.querySelector('.cx').onclick=()=>closeStory();scrim.onclick=()=>closeStory();
   addEventListener('keydown',e=>{if(e.key==='Escape')closeStory()});
   addEventListener('popstate',()=>{if(storyOpen)closeStory(true)});
+  /* recognition: only for case studies that have it (awards:[[title, from]]) */
+  const awards=c=>c.awards?`<section class="ch rvl caw"><div class="ctx"><p class="g">Recognition</p><ul>${c.awards.map(([t,o])=>`<li>${esc(t)}${o?`<span class="g">${esc(o)}</span>`:''}</li>`).join('')}</ul></div></section>`:'';
   function render(k){
     const c=CASES[k],nk=ORDER[(ORDER.indexOf(k)+1)%ORDER.length],n=CASES[nk];
     const body=c.format==='gallery'
@@ -1027,10 +1031,12 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
       <div class="csb rvl"><dl class="cmeta">${c.details.map(([k,v])=>`<div><dt class="g">${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         <div><div class="cpeek">${c.story.slice(0,2).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
         <button class="cread" type="button">Read the full story <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5"/></svg></button></div></div>
+      ${awards(c)}
       ${c.extra?`<section class="ch rvl cextra"><div class="ctx"><p class="g">${esc(c.extra.h)}</p><p>${esc(c.extra.t)}</p></div>${media(c.extra.m)}</section>`:''}`
       :`<div class="chead"><p class="ctitle">${esc(c.name)}</p><div class="rvl"><ul class="svc" aria-label="Services">${c.svc}</ul><p class="clede g">${esc(c.lede)}</p></div></div>
       ${opener(c.open)}
-      ${c.story.map(([h,t,...ms])=>`<section class="ch rvl"><div class="ctx"><p class="g">${esc(h)}</p><p>${esc(t)}</p></div>${ms.map(media).join('')}</section>`).join('')}`;
+      ${c.story.map(([h,t,...ms])=>`<section class="ch rvl"><div class="ctx"><p class="g">${esc(h)}</p><p>${esc(t)}</p></div>${ms.map(media).join('')}</section>`).join('')}
+      ${awards(c)}`;
     cv.innerHTML=`<div class="cs">
       ${body}
       <div class="cnext rvl"><p class="g">Next project</p><a class="nx" href="work/${n.hash}.html"><figure class="pv"><video muted loop playsinline preload="none"></video></figure><span class="nn">${esc(n.name)}</span></a></div>
@@ -1199,7 +1205,7 @@ FACTS (the only things you may say about GoodPoint)
 WORK (id in brackets, for show_work)
 - [naihc] National American Indian Housing Council, a nonprofit membership organization that supports tribes and tribal housing organizations. They had a logo and colors but nothing showing people how to use them. We organized it into a brand guidelines site (logo, color, type, photography, voice, co-branding, an animated mark, downloadable files), then built a design tool on top: pick a template, add words and a photo, download a finished on-brand graphic in every size. Staff now make event announcements and policy updates in a few minutes without waiting on a designer.
 - [ofa] Open Fields Alliance (formerly Cultivating Change Foundation), a nonprofit for LGBTQ+ people in food and agriculture. We built a new website to launch with their new name, in time for their Summit in October. We cut about seventeen pages to seven around the line "You belong in agriculture", moved their email from Campaign Monitor to Mailchimp with branded templates and a welcome sequence, and connected event registrations to their list. In 2027 we stay on as their communications partner, setting strategy and planning the year with them.
-- [nec] The New Energy Crisis, for the Fauquier Times and the Prince William Times, a series on Virginia's energy crisis driven by the state's data center boom. We designed the series brand, built a microsite to hold every part as it published, and laid out a printed edition. The site drew over 30,000 unique visitors and 45,000 page views. The project was named a finalist for the 2026 Goldsmith Prize for Exploratory Reporting from the Harvard Shorenstein Center, as well as an A-Mark Foundation Award for Investigative Journalism.
+- [nec] The New Energy Crisis, for the Fauquier Times and the Prince William Times, a series on Virginia's energy crisis driven by the state's data center boom. We designed the series brand, built a microsite to hold every part as it published, and laid out a printed edition. The site drew over 30,000 unique visitors and 45,000 page views. The project was named a finalist for the 2026 Goldsmith Prize for Explanatory Reporting from the Harvard Shorenstein Center, as well as an A-Mark Foundation Award for Investigative Journalism.
 - [rafi] Rafi Haikal, an Indonesian architect who leads Urbahn International. We made his identity and website around a mark drawn as a frame, so images of his buildings show inside it and the landscape carries on around it. We also made his films, social posts, and covers for his published research.
 - [drape] Drape House, a tailoring and dressmaking atelier in New York's Garment District that works by appointment (VIP tailoring for red carpets and fashion weeks, custom and bespoke garments, sample making for labels). We designed and built their website around the details of the workroom: dotted lines for stitching, a single small serif with lots of white space, words as the interface, and an inquiry form designed as a tailor's ticket with pen marks, handwriting and a date stamp, opened from the word "appointment" in the header. We also added structured data for each service and the FAQ.
 No other clients, results, prices, people, or timelines exist for you. If asked whether we worked with someone not listed, say it isn't something you can speak to and offer a call.

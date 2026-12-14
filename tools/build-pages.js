@@ -20,7 +20,7 @@ ORDER.forEach((k,n)=>{
   const title=`${c.name} | GoodPoint`;
   const ld={"@context":"https://schema.org","@type":"CreativeWork","name":c.name,"headline":c.lede,"description":paras.join(' '),
     "url":url,"image":`${SITE}/${img[k]}`,"creator":{"@type":"Organization","name":"GoodPoint","url":SITE},
-    "keywords":(c.details||[]).filter(r=>r[0]==='Services').map(r=>r[1].replace(/<br>/g,', ')).join(', ')};
+    ...(c.awards?{"award":c.awards.map(([t,o])=>t+(o?', '+o:''))}:{}),"keywords":(c.details||[]).filter(r=>r[0]==='Services').map(r=>r[1].replace(/<br>/g,', ')).join(', ')};
   let p=src;
   p=once(p,'<base href="./">','<base href="../">');
   p=once(p,'<title>GoodPoint | Creative studio in New York</title>',`<title>${esc(title)}</title>`);
@@ -33,7 +33,7 @@ ORDER.forEach((k,n)=>{
   p=p.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>`);
   p=once(p,'<main class="col hero" id="home">','<main class="col hero" id="home" hidden>');
   const body=`<div class="cs"><div class="chead"><h1 class="ctitle">${esc(c.name)}</h1><p class="clede g">${esc(c.lede)}</p></div>
-<dl class="cmeta">${(c.details||[]).map(([a,b])=>`<div><dt class="g">${esc(a)}</dt><dd>${b}</dd></div>`).join('')}</dl>
+<dl class="cmeta">${(c.details||[]).map(([a,b])=>`<div><dt class="g">${esc(a)}</dt><dd>${b}</dd></div>`).join('')}${c.awards?`<div><dt class="g">Recognition</dt><dd>${c.awards.map(([t,o])=>esc(t)+(o?', '+esc(o):'')).join('<br>')}</dd></div>`:''}</dl>
 <div class="cpeek">${paras.map(t=>`<p>${esc(t)}</p>`).join('\n')}</div>
 <p class="cnext"><a href="work/${nx.hash}.html">Next project: ${esc(nx.name)}</a></p></div>`;
   p=once(p,'<main class="case" id="case" hidden aria-live="polite"></main>',`<main class="case" id="case" aria-live="polite">${body}</main>`);
