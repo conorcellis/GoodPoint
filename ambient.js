@@ -174,11 +174,11 @@ export function ambient(cv, clips, opt = {}) {
     }
   }
   const ease = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), land = x => x >= 1 ? 1 : 1 + 2.1 * (x - 1) ** 3 + 1.1 * (x - 1) ** 2, glide = x => (x = Math.max(0, Math.min(1, x)), x < .5 ? 8 * x ** 4 : 1 - 8 * (1 - x) ** 4);
-  let seated = 0, last = 0, slow = 0, seen = 0, now = 0, on = false;
+  let seated = 0, last = 0, slow = 0, seen = 0, lifts = 0, now = 0, on = false;
 
   function frame(ms) {
     if (!on) return; requestAnimationFrame(frame); if (fit()) words = opt.clear ? opt.clear() : []; if (!W) return; const dt = Math.min(.1, Math.max(0, ms / 1000 - last)); last = ms / 1000; now += dt;
-    if (!opt.fixed && seen++ > 40) { slow += ((dt > .04) - slow) * .02; if (slow > .6 && Q > .45) { Q *= .78; slow = 0; seen = 0; } }   // a machine that can't keep up gets fewer pixels, then fewer clips
+    if (seen++ > 40) { slow += ((dt > .04) - slow) * .02; if (slow > .6 && Q > .45) { Q *= .78; slow = seen = 0; } else if (Q < 1 && slow < .02 && seen > 240 && lifts < 3) { Q = Math.min(1, Q / .78); lifts++; seen = 0; } }   // a machine that can't keep up gets fewer pixels, and gets them back if it was only a slow spell
     for (let i = ready.length; i--;) if (ready[i].bad) ready.splice(i, 1); while (ready.length < 4) ready.push(load());
     const full = panes.filter(p => !p.out).length >= count();
     const q = ready.find(r => r.ok && !panes.some(p => p.clip.g && p.clip.g === r.clip.g));
