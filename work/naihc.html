@@ -214,7 +214,19 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
     .swipe-hint{display:block}
   }
   </style>
+  <style>
+  /* the field: short clips that appear, overlap and dissolve around the statement. The pile below stays for people
+     who ask for less motion and for browsers without WebGL */
+  .fold{position:relative}
+  .field{display:none}
+  .field-on .field{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);pointer-events:none}
+  .field-on .pile{visibility:hidden}
+  .field-on .fold>h1,.field-on .fold>p{position:relative;z-index:1}
+  /* the header bar is clear while the field is behind it, so it never slices a clip */
+  .field-on.field-top .top{opacity:0}
+  </style>
   <div class="fold">
+  <canvas class="field" id="field" role="img" aria-label="Short silent clips of New York and life at GoodPoint"></canvas>
   <div class="pile" id="pile" role="group" aria-label="Short silent clips of life at GoodPoint"><p class="swipe-hint" id="swipeHint" aria-hidden="true">Swipe</p><figure class="card" tabindex="0"><video data-src="media/clip1.mp4" poster="media/clip1.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip2.mp4" poster="media/clip2.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip3.mp4" poster="media/clip3.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip4.mp4" poster="media/clip4.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip5.mp4" poster="media/clip5.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure></div>
   <h1>We make work that moves people.</h1>
   <p>GoodPoint is a creative studio in New York. We build brands, websites, and the systems behind them.</p>
@@ -560,6 +572,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if
 $('#close').addEventListener('click',close);veil.addEventListener('click',close);
 
 
+/* field: the first screen's moving clips (ambient.js). It steers around the statement, the wordmark and the contact button */
+const field=!reduce&&!!document.createElement('canvas').getContext('webgl2');
+if(field){
+  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600;root.classList.add('field-on');
+  const clear=()=>{const o=cv.getBoundingClientRect(),box=(e,x,y)=>{if(!e)return;const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();return r.width?[r.left-o.left-x,r.top-o.top-y,r.width+2*x,r.height+2*y]:null};
+    const a=box($('.fold>h1'),34,26),b=box($('.fold>p'),34,26),words=a&&b&&[Math.min(a[0],b[0]),a[1],Math.max(a[0]+a[2],b[0]+b[2])-Math.min(a[0],b[0]),b[1]+b[3]-a[1]];
+    /* the header is fixed, so its place on the first screen is its place in the window */
+    const top=e=>{const q=box(e,16,0);return q&&[q[0],0,q[2],60]};return [words,top($('.mark')),top($('#t-start'))].filter(Boolean)};
+  Promise.all([import('./ambient.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
+    m.ambient(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`})),{count:innerWidth<700?7:innerWidth<1100?10:13,size:.8,floor:54,clear})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+  const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
+  new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
+}
+
 /* pile: a loose stack of silent loops that fans out when you reach for it */
 /* Safari can pause a muted loop on its own (hover, layering, power saving). If a film stops while it should
    be playing, start it again, gently and only a limited number of times in a row */
@@ -567,7 +593,7 @@ const keepPlaying=(v,want,auto)=>{if(auto){v.autoplay=true;v.setAttribute('autop
   v.addEventListener('playing',()=>{clearTimeout(v._rt);v._rt=setTimeout(()=>{v._rp=0},3000)});
   v.addEventListener('pause',()=>{if(reduce||document.hidden||!want()||(v._rp=(v._rp||0)+1)>12)return;
     setTimeout(()=>{if(v.paused&&v.src&&want()&&!document.hidden&&!v.closest('[hidden]'))v.play().catch(()=>{})},90)})};
-{
+if(!field){
   const pile=$('#pile'),cards=[...pile.querySelectorAll('.card')],hint=$('#swipeHint'),vids=cards.map(c=>c.querySelector('video')),N=cards.length;
   const REST=[{x:-14,y:8,rotate:-8},{x:10,y:-6,rotate:6},{x:-6,y:3,rotate:-3},{x:14,y:-2,rotate:9},{x:0,y:0,rotate:-1}];
   let order=cards.map((_,k)=>k),fanned=false,hk=-1,inView=false,busy=false,mob=innerWidth<=600,touched=0;
