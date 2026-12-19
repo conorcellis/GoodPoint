@@ -215,16 +215,18 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
   }
   </style>
   <style>
-  /* the field: a few short clips that float around the statement and can be pushed and thrown. The pile below stays for people
-     who ask for less motion and for browsers without WebGL */
+  /* the field: a slow carousel of short clips. The ring turns around the statement; the ribbon (?hero=ribbon) glides above it.
+     The pile below stays for people who ask for less motion and for browsers without WebGL */
   .fold{position:relative}
   .field{display:none}
-  .field-on .field{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  .field-on .fold{padding:0}
-  .field-on .pile{display:none}
+  .field-on .field{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:grab}
+  .field.held{cursor:grabbing}
+  .field-on:not(.field-ribbon) .fold{padding:0}
+  .field-on .pile{visibility:hidden}
+  .field-on:not(.field-ribbon) .pile{display:none}
   .field-on .fold>h1,.field-on .fold>p{position:relative;z-index:1}
   /* the header bar is clear while the field is behind it, so it never slices a clip */
-  .field-on.field-top .top{opacity:0}
+  .field-on.field-top .top{visibility:hidden}
   </style>
   <div class="fold">
   <canvas class="field" id="field" role="img" aria-label="Short silent clips of New York and life at GoodPoint"></canvas>
@@ -566,16 +568,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if
 $('#close').addEventListener('click',close);veil.addEventListener('click',close);
 
 
-/* field: the first screen's loose clips (ambient.js). They float around the statement and bump into it, the wordmark and the contact button */
+/* field: the first screen's carousel of clips (carousel.js) */
 const field=!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){
-  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600;root.classList.add('field-on');
-  const clear=()=>{const o=cv.getBoundingClientRect(),box=(e,x,y)=>{if(!e)return;const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();return r.width?[r.left-o.left-x,r.top-o.top-y,r.width+2*x,r.height+2*y]:null};
-    const a=box($('.fold>h1'),sm?22:40,sm?22:32),b=box($('.fold>p'),sm?22:40,sm?22:32),words=a&&b&&[Math.min(a[0],b[0]),a[1],Math.max(a[0]+a[2],b[0]+b[2])-Math.min(a[0],b[0]),b[1]+b[3]-a[1]];
-    /* the header is fixed, so its place on the first screen is its place in the window */
-    const top=e=>{const q=box(e,16,0);return q&&[q[0],0,q[2],60]};return [words,top($('.mark')),top($('#t-start'))].filter(Boolean)};
-  Promise.all([import('./ambient.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.ambient(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`})),{count:w=>w<700?4:w<1100?5:6,floor:54,clear})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,look=new URLSearchParams(location.search).get('hero')==='ribbon'?'ribbon':'ring';
+  root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');
+  const words=()=>$('.fold>p').getBoundingClientRect().bottom-$('.fold>h1').getBoundingClientRect().top;
+  const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
+  Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`})),{look,words,middle})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }

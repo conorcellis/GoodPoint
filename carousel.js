@@ -1,0 +1,156 @@
+// A carousel of short clips that turns by itself. Clips come forward clear and large, then go small, pale and soft as they move
+// away, and each one melts into another clip when it ends. A sideways drag or swipe spins it.
+// Use: carousel(canvasElement, [{ src, d, x, y, g }], { look, words, middle }). d is the length in seconds, x and y say where the
+// subject sits (0 to 1), and clips that share a g are never on screen together. look is 'ring', which circles the text, or
+// 'ribbon', a row that glides past. words() returns the height of the text in pixels; middle() the centre line of the ribbon.
+
+const VS = `#version 300 es
+in vec2 a; uniform vec4 box; uniform vec2 res; out vec2 px;
+void main(){ px = mix(box.xy, box.zw, a); gl_Position = vec4(px / res * 2. - 1., 0, 1); gl_Position.y *= -1.; }`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 px; out vec4 o;
+uniform sampler2D vid, vid2, under; uniform vec2 res, c, h, foc, foc2, rot; uniform float r, rim, show, melt, haze, ar, ar2, zoom, seed, time, dpr;
+float box(vec2 p){ vec2 q = abs(p) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y); }
+vec3 look(sampler2D v, vec2 p, float lod, float ar, vec2 foc){   // the clip, filling the pane around its subject
+  vec2 s = h * 2.; vec2 im = s.x / s.y > ar ? vec2(s.x, s.x / ar) : vec2(s.y * ar, s.y); im *= zoom;
+  vec2 org = clamp(foc * im - h, vec2(0), im - s), uv = (p + h + org) / im;
+  vec3 a = textureLod(v, uv, lod).rgb; if (lod < .05) return a;
+  float e = exp2(lod) * .6; vec2 t = e / vec2(textureSize(v, 0));
+  return (a * 2. + textureLod(v, uv + t * vec2(1,.4), lod).rgb + textureLod(v, uv + t * vec2(-.4,1), lod).rgb + textureLod(v, uv - t * vec2(1,.4), lod).rgb + textureLod(v, uv - t * vec2(-.4,1), lod).rgb) / 6.;
+}
+float turn;                                                // how far this spot has melted into the next clip
+vec3 film(vec2 p, float lod){
+  if (turn <= 0.) return look(vid, p, lod, ar, foc);
+  vec3 b = look(vid2, p, lod + (1. - melt) * 3., ar2, foc2); return turn >= 1. ? b : mix(look(vid, p, lod + melt * 3., ar, foc), b, turn);
+}
+vec3 below(vec2 p){ vec2 u = p / res; u.y = 1. - u.y; return texture(under, u).rgb; }
+void main(){
+  vec2 w = px - c, p = vec2(dot(w, rot), dot(w, vec2(-rot.y, rot.x))); mat2 out_ = mat2(rot.x, rot.y, -rot.y, rot.x); float d = box(p);
+  vec3 bg = below(px);
+  float shade = max(exp(-max(box(p - vec2(rot.y, rot.x) * 14. * dpr), 0.) / (24. * dpr)) - .07, 0.) * .10 * (1. - haze);   // the shadow it throws
+  float e = .75 * dpr; vec2 n = normalize(vec2(box(p + vec2(e,0)) - box(p - vec2(e,0)), box(p + vec2(0,e)) - box(p - vec2(0,e))) + 1e-5);
+  float t = clamp(-d / rim, 0., 1.), k = 1. - t, bend = k * k * k;                 // 0 flat middle, 1 outer lip
+  // dissolve: a slow cloud decides which part arrives first
+  float cloud = noise(p / (170. * dpr) + seed + time * .05) * .65 + noise(p / (62. * dpr) - seed) * .35;
+  float on = smoothstep(0., 1., clamp(show * 1.9 - cloud * .9, 0., 1.)), lod = (1. - smoothstep(.0, .8, show)) * 4. + haze * 2.6;
+  turn = melt <= 0. ? 0. : smoothstep(0., 1., clamp(melt * 1.9 - cloud * .9, 0., 1.));
+  vec2 q = n * bend * rim * .8, qw = out_ * q;
+  vec3 im; im.r = film(p - q * .955, lod + bend * 2.8).r; im.g = film(p - q, lod + bend * 2.8).g; im.b = film(p - q * 1.045, lod + bend * 2.8).b;
+  vec3 gl = vec3(0); for (int i = 0; i < 5; i++) { float a = float(i) * 1.2566; gl += below(px - qw * 2.4 + vec2(cos(a), sin(a)) * bend * 5. * dpr); } gl /= 5.;
+  vec3 col = mix(gl, im, mix(.30, 1., smoothstep(0., .55, t)));
+  // light on the lip: bright toward the upper left, a fainter return on the far side
+  float lip = smoothstep(0., .07, t) * (1. - smoothstep(.07, .3, t)), up = dot(out_ * n, normalize(vec2(-.55, -.83)));
+  col += lip * (pow(max(up, 0.), 3.) * .30 + pow(max(-up, 0.), 4.) * .16);
+  col *= 1. - (1. - smoothstep(0., .06, t)) * .045;
+  float in_ = clamp(.5 - d / (1.2 * dpr), 0., 1.);
+  o = vec4(mix(bg * (1. - shade * show * show * (1. - in_)), col, in_ * on * (1. - haze)), 1);
+}`;
+
+const COPY = `#version 300 es
+precision highp float; in vec2 px; out vec4 o; uniform sampler2D under; uniform vec2 res;
+void main(){ vec2 u = px / res; u.y = 1. - u.y; o = texture(under, u); }`;
+
+export function carousel(cv, clips, opt = {}) {
+  const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl || !clips.length) return false;
+  const ground = opt.ground || [.996, .996, .996];
+  const prog = f => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+  const glass = prog(FS), copy = prog(COPY);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  const tex = (min = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  let W = 0, H = 0, D = 1, Q = 1; const A = tex(), B = tex(), fb = gl.createFramebuffer();
+  function fit() {
+    D = Math.min(devicePixelRatio || 1, 2) * Q; const w = Math.round(cv.clientWidth * D), h = Math.round(cv.clientHeight * D); if (w === W && h === H || !w) return false;
+    W = cv.width = w; H = cv.height = h; for (const t of [A, B]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, A, 0); return true;
+  }
+
+  // ---- the clips
+  const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), deck = [], ready = [], slots = [];
+  const ring = opt.look !== 'ribbon', SHAPE = [.68, .8, .5625, .74, .92, .62, .8, .6], GROW = [1, .84, .95, .78, .74, 1, .78, .92], MELT = 1.7;
+  const live = () => [...ready, ...slots.flatMap(s => [s.a, s.b])].filter(Boolean);
+  function deal() {                                                           // every clip gets its turn; one that has to wait, because its twin is showing, goes to the front of the line
+    const shuffled = () => clips.filter(c => !deck.includes(c)).map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const free = c => !live().some(p => p.clip === c || (c.g && p.clip.g === c.g)); let i = deck.findIndex(free);
+    if (i < 0) { deck.push(...shuffled()); i = deck.findIndex(free); }
+    return deck.splice(Math.max(0, i), 1)[0];
+  }
+  function load() {                                                           // fetch the next clip before it is needed
+    const clip = deal(), v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', '');
+    const q = { clip, v, ok: false }; v.onloadeddata = () => { q.ok = true; }; v.onerror = () => { q.bad = true; };
+    (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); }); return q;
+  }
+  function start(first) {
+    const i = ready.findIndex(q => q.ok); if (i < 0) return null; const q = ready.splice(i, 1)[0];
+    q.t = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([240, 240, 240, 255]));
+    q.fresh = true; q.left = Math.max(1.2, Math.min(q.clip.d - MELT - .1, first ? rnd(2.4, 8) : rnd(5, 8))); q.v.play().catch(() => { });
+    if (q.v.requestVideoFrameCallback) { const tick = () => { q.fresh = true; if (!q.gone) q.v.requestVideoFrameCallback(tick); }; q.v.requestVideoFrameCallback(tick); } else q.always = true;
+    return q;
+  }
+  function stop(q) { q.gone = true; q.v.pause(); q.v.removeAttribute('src'); q.v.load(); gl.deleteTexture(q.t); }
+  function picture(q) {                                                       // the newest frame, if there is one
+    gl.bindTexture(gl.TEXTURE_2D, q.t); if (!(q.fresh || q.always) || q.v.readyState < 2) return;
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.v); gl.generateMipmap(gl.TEXTURE_2D); q.fresh = false; q.ar = q.v.videoWidth / q.v.videoHeight; } catch { }
+  }
+  const ease = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), mix = (a, b, t) => a + (b - a) * t;
+
+  // ---- where they go. spot(i) gives centre, size, haze (0 clear, 1 gone) and depth (1 nearest) for each slot
+  let far = 0;                                                                // how far it has travelled, in slots
+  const small = () => cv.clientWidth < 700, N = ring ? (small() ? 10 : 9) : (small() ? 6 : 8);
+  function spot(i) {
+    const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
+    if (ring) {
+      const room = h / 2 - word / 2, big = Math.min(room - 62, w * (small() ? .62 : .3), 430), a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
+      const rx = small() ? w * .98 : Math.min(w * .43, 860), hh = big * GROW[i % 8] * mix(.5, 1, near), up = word / 2 + 36 + big / 2;
+      return { x: w / 2 + Math.cos(a) * rx, y: h / 2 + z * up * (z < 0 ? .98 : 1) + bob, w: Math.min(hh * SHAPE[i % 8], w * .5) * mix(.86, 1, Math.abs(z)), h: hh, haze: .74 * (1 - near) ** 1.15, z, tilt: -Math.cos(a) * z * .05 };
+    }
+    const big = opt.middle?.()[1] || h * .5, gap = Math.max(big * .74, w / (N - 2.4)), x = ((i + .5 - far) % N + N) % N - N / 2, off = x * gap / (w / 2), t = Math.abs(off), hh = big * GROW[i % 8] * mix(1, .7, Math.min(1, t));
+    return { x: w / 2 + x * gap, y: (opt.middle?.()[0] || h * .4) + t * t * big * .1 + bob, w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .25) / .85) * .86, z: -t, tilt: off * .045 };
+  }
+
+  // ---- a sideways drag or swipe spins it
+  let grip = null, push = 0, spin = 0; const PACE = ring ? N / 78 : .13;       // slots a second; one turn of the ring takes 78 seconds
+  const slotsPer = dx => -dx / (ring ? (small() ? cv.clientWidth * .98 : Math.min(cv.clientWidth * .43, 860)) * Math.PI * 2 / N : Math.max((opt.middle?.()[1] || 300) * .74, cv.clientWidth / (N - 2.4)));
+  cv.addEventListener('pointerdown', e => { if (e.button) return; const b = cv.getBoundingClientRect(); grip = { x: e.clientX, t: performance.now(), back: ring && e.clientY - b.top < b.height / 2 ? -1 : 1 }; push = spin = 0; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); });
+  cv.addEventListener('pointermove', e => { if (!grip) return; const t = performance.now(), d = slotsPer(e.clientX - grip.x) * grip.back, dt = Math.max(8, t - grip.t) / 1000; far += d; push += (d / dt - push) * .4; grip.x = e.clientX; grip.t = t; });
+  const letGo = () => { if (!grip) return; spin = performance.now() - grip.t < 90 ? Math.max(-5, Math.min(5, push)) : 0; grip = null; cv.classList.remove('held'); };
+  cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+
+  let last = 0, slow = 0, seen = 0, lifts = 0, now = 0, on = false, pace = 0;
+  function frame(ms) {
+    if (!on) return; requestAnimationFrame(frame); fit(); if (!W) return; const dt = Math.min(.1, Math.max(0, ms / 1000 - last)); last = ms / 1000; now += dt;
+    if (seen++ > 40) { slow += ((dt > .04) - slow) * .02; if (slow > .6 && Q > .45) { Q *= .78; slow = seen = 0; } else if (Q < 1 && slow < .02 && seen > 240 && lifts < 3) { Q = Math.min(1, Q / .78); lifts++; seen = 0; } }   // a machine that can't keep up gets fewer pixels, and gets them back if it was only a slow spell
+    for (let i = ready.length; i--;) if (ready[i].bad) ready.splice(i, 1); while (ready.length < 3) ready.push(load());
+    spin *= Math.exp(-dt * 1.3); pace += ((grip ? 0 : PACE) - pace) * Math.min(1, dt * 1.6); far += (pace + spin) * dt;
+    while (slots.length < N) slots.push({ a: null, b: null, melt: 0, show: 0, seed: rnd(50) });
+    const spots = slots.map((s, i) => ({ s, i, ...spot(i) })).sort((a, b) => a.z - b.z), shown = p => p.x + p.w / 2 > -40 && p.x - p.w / 2 < cv.clientWidth + 40;
+    for (const p of [...spots].reverse()) {                                    // the nearest are filled first
+      const s = p.s; if (!s.a) { s.a = start(true); if (s.a) s.show = 0; continue; }
+      if (s.a.ar) s.show = Math.min(1, s.show + dt / 1.5); s.a.left -= dt;
+      if (!s.b && s.a.left < 0) s.b = start(); if (s.b?.ar && (s.melt += dt / MELT) >= 1) { stop(s.a); s.a = s.b; s.b = null; s.melt = 0; }
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, W, H);
+    gl.useProgram(glass.p); const u = glass.u; gl.uniform1i(u.vid, 0); gl.uniform1i(u.under, 1); gl.uniform1i(u.vid2, 2); gl.uniform2f(u.res, W, H); gl.uniform1f(u.time, now % 1000); gl.uniform1f(u.dpr, D);
+    for (const p of spots) {
+      const { a, b, show, melt, seed } = p.s; if (!a || (!shown(p) && a.ar && (!b || b.ar))) continue;
+      gl.activeTexture(gl.TEXTURE2); if (b) picture(b); else gl.bindTexture(gl.TEXTURE_2D, a.t); gl.activeTexture(gl.TEXTURE0); picture(a); if (!a.ar || show <= 0) continue;
+      const s = .9 + .1 * ease(show), cx = p.x * D, cy = p.y * D, hw = p.w / 2 * s * D, hh = p.h / 2 * s * D, least = Math.min(hw, hh), ca = Math.cos(p.tilt), sa = Math.sin(p.tilt), ex = hw * ca + hh * Math.abs(sa), ey = hh * ca + hw * Math.abs(sa);
+      const x0 = Math.max(0, Math.floor(cx - ex - 70 * D)), y0 = Math.max(0, Math.floor(cy - ey - 60 * D)), x1 = Math.min(W, Math.ceil(cx + ex + 70 * D)), y1 = Math.min(H, Math.ceil(cy + ey + 100 * D)); if (x1 <= x0 || y1 <= y0) continue;
+      gl.uniform4f(u.box, x0, y0, x1, y1); gl.uniform2f(u.c, cx, cy); gl.uniform2f(u.h, hw, hh); gl.uniform2f(u.rot, ca, sa); gl.uniform1f(u.r, Math.min(34 * D, least * .34)); gl.uniform1f(u.rim, Math.min(46 * D, least * .34)); gl.uniform1f(u.show, ease(show)); gl.uniform1f(u.melt, b?.ar ? ease(melt) : 0); gl.uniform1f(u.haze, p.haze); gl.uniform1f(u.ar, a.ar); gl.uniform1f(u.ar2, b?.ar || a.ar); gl.uniform1f(u.zoom, 1.06); gl.uniform2f(u.foc, a.clip.x ?? .5, a.clip.y ?? .48); gl.uniform2f(u.foc2, b?.clip.x ?? .5, b?.clip.y ?? .48); gl.uniform1f(u.seed, seed);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.activeTexture(gl.TEXTURE1); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x0, H - y1, x0, H - y1, x1 - x0, y1 - y0);   // the next pane sees this one through its glass
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(copy.p); gl.uniform1i(copy.u.under, 1); gl.uniform2f(copy.u.res, W, H); gl.uniform4f(copy.u.box, 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  // run only while it can be seen
+  const run = v => { if (v === on) return; on = v; for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; requestAnimationFrame(frame); } };
+  let near = false; const check = () => run(near && !document.hidden);
+  new IntersectionObserver(e => { near = e.at(-1).isIntersecting; check(); }).observe(cv); document.addEventListener('visibilitychange', check);
+  return true;
+}
