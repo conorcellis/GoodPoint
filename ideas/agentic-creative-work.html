@@ -189,8 +189,8 @@ button{cursor:pointer}
 .fold>p:empty{display:none}
 @media (max-width:600px){.fold>h1{font-size:clamp(30px,8.6vw,40px);line-height:1.06;letter-spacing:-.03em;width:calc(100vw - 36px)}}
 /* the changing word in the statement (morph.js): drawn from the same Saans outlines over the real, transparent word */
-.mw{display:inline-block;position:relative;white-space:nowrap}
-.mw-s{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;fill:currentColor;pointer-events:none;visibility:hidden}
+.mw{display:inline-block;position:relative;white-space:nowrap;--mw-0:#ec4a2c;--mw-1:#2a3fe0}
+.mw-s{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;visibility:hidden}
 .mw.on .mw-s{visibility:visible}.mw.on .mw-t{color:transparent}
 .mw-b{display:inline-block;width:0;height:0;vertical-align:baseline}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1226,7 +1226,7 @@ if(field){
   const scroll=()=>scrollY;
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`})),{look,words,middle,scroll})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`})),{look,words,middle,scroll,fail:()=>root.classList.remove('field-on')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }

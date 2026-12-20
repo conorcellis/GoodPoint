@@ -9,7 +9,7 @@
 const els=[...document.querySelectorAll('.mw[data-words]')];
 if(!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 
-const K=112,HOLD=2800,DUR=1500,FIRST=2600,NS='http://www.w3.org/2000/svg';
+const K=112,HOLD=1300,DUR=1050,FIRST=1900,NS='http://www.w3.org/2000/svg';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const spring=x=>x<=0?0:x>=1?1:1-Math.exp(-4.5*x)*(Math.cos(7.5*x)+.6*Math.sin(7.5*x));
@@ -76,8 +76,12 @@ function pairUp(A,B,fs){const out=[];
 function init(el,F){
   const words=el.dataset.words.split('|'),txt=el.querySelector('.mw-t');
   if(words.length<2||!txt)return;
-  const svg=document.createElementNS(NS,'svg'),path=document.createElementNS(NS,'path');
-  svg.setAttribute('class','mw-s');svg.setAttribute('aria-hidden','true');svg.appendChild(path);el.appendChild(svg);
+  const svg=document.createElementNS(NS,'svg'),paths=[];
+  svg.setAttribute('class','mw-s');svg.setAttribute('aria-hidden','true');el.appendChild(svg);
+  /* each word has its own colour (--mw-0, --mw-1… on .mw); every letter changes colour as it moves */
+  const hue=i=>getComputedStyle(el).getPropertyValue('--mw-'+i).trim()||'currentColor';
+  const mixOK=window.CSS&&CSS.supports('color','color-mix(in oklab, red 50%, blue)');
+  const tint=(a,b,k)=>k<=0?a:k>=1?b:mixOK?`color-mix(in oklab, ${b} ${(k*100).toFixed(1)}%, ${a})`:k<.5?a:b;
   const mark=document.createElement('i');mark.className='mw-b';txt.appendChild(mark);
   let cur=0,seen=true,timer=0,running=false;const cache={};
 
@@ -88,8 +92,8 @@ function init(el,F){
     return cache[key]={pairs:pairUp(shapes(La),shapes(Lb),fs),wa:La.w,wb:Lb.w,pa:La.w-edge(La),pb:Lb.w-edge(Lb),fs}}
 
   /* the box the word takes in the line never cuts into the next word: it grows ahead of the letters and shrinks behind them */
-  function draw(P,t){let d='',right=-1e9;
-    for(const p of P.pairs){const x0=clamp((t-p.nx*.3)/.7,0,1),lt=ease(x0),st=spring(x0),fa=p.fa,fb=p.fb,dx=fb.cx-fa.cx;
+  function draw(P,t,ca,cb){let right=-1e9,n=0;
+    for(const p of P.pairs){let d='';const x0=clamp((t-p.nx*.3)/.7,0,1),lt=ease(x0),st=spring(x0),fa=p.fa,fb=p.fb,dx=fb.cx-fa.cx;
       const cx=lerp(fa.cx,fb.cx,st),cy=lerp(fa.cy,fb.cy,st)-Math.sin(Math.PI*lt)*clamp(Math.abs(dx)/P.fs,0,1)*P.fs*.14;
       const th=fa.th+p.dth*st,s=Math.max(0,lerp(fa.s,fb.s,st)),co=Math.cos(th)*s,sn=Math.sin(th)*s;
       if(s<.01)continue;
@@ -98,21 +102,23 @@ function init(el,F){
       ring(fa.n,p.nb,x0);
       /* counters ride inside their letter, scaled with it; new ones open a little ahead so letters never read as solid blobs */
       for(const h of p.holes){const k=h.open>0?clamp(x0/.6,0,1):h.open<0?clamp((x0-.15)/.6,0,1):x0;
-        const ha=h.a,hb=h.b;if(!p.fa.s){ring(hb,hb,1);continue}if(!p.fb.s){ring(ha,ha,0);continue}ring(ha,hb,k)}}
-    path.setAttribute('d',d);
+        const ha=h.a,hb=h.b;if(!p.fa.s){ring(hb,hb,1);continue}if(!p.fb.s){ring(ha,ha,0);continue}ring(ha,hb,k)}
+      const path=paths[n]||svg.appendChild(paths[n]=document.createElementNS(NS,'path'));n++;
+      path.setAttribute('d',d);path.style.fill=tint(ca,cb,lt)}
+    for(let i=n;i<paths.length;i++)paths[i].setAttribute('d','');
     return Math.max(lerp(P.wa,P.wb,ease(t)),right+lerp(P.pa,P.pb,t))}
 
   function morph(){
     const next=(cur+1)%words.length,P=plan(cur,next);if(!P){return}
-    running=true;svg.style.top=mark.offsetTop+'px';
-    el.style.width=P.wa+'px';draw(P,0);
+    running=true;svg.style.top=mark.offsetTop+'px';const ca=hue(cur),cb=hue(next);
+    el.style.width=P.wa+'px';draw(P,0,ca,cb);
     const t0=performance.now();
     (function step(now){const t=clamp((now-t0)/DUR,0,1);
-      el.style.width=(t<1?draw(P,t):P.wb)+'px';
+      const w=draw(P,t,ca,cb);el.style.width=(t<1?w:P.wb)+'px';
       if(t<1){requestAnimationFrame(step);return}
       cur=next;txt.firstChild.nodeValue=words[cur];el.style.width='';running=false;queue(HOLD)})(t0)}
   /* at rest the drawn word sits exactly over the real text, which stays in place (transparent) for layout, selection and search */
-  function rest(){if(running)return;const P=plan(cur,(cur+1)%words.length);if(!P)return;svg.style.top=mark.offsetTop+'px';draw(P,0);el.classList.add('on')}
+  function rest(){if(running)return;const P=plan(cur,(cur+1)%words.length);if(!P)return;svg.style.top=mark.offsetTop+'px';const c=hue(cur);draw(P,0,c,c);el.classList.add('on')}
   rest();new ResizeObserver(rest).observe(el.parentElement);
   function queue(ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;if(seen&&!document.hidden)morph()},ms)}
 

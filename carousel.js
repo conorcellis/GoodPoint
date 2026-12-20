@@ -56,6 +56,11 @@ precision highp float; in vec2 px; out vec4 o; uniform sampler2D under; uniform 
 void main(){ vec2 u = px / res; u.y = 1. - u.y; o = texture(under, u); }`;
 
 export function carousel(cv, clips, opt = {}) {
+  /* the videos sit in a 1px, invisible bin on the page. If none can play after a while (an iPhone in Low Power Mode will not
+     play video on its own), the page gets opt.fail and shows the still pile of clips instead */
+  let everOk = false; const bin = document.createElement('div');
+  bin.setAttribute('aria-hidden', 'true'); bin.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
+  document.body.appendChild(bin); setTimeout(() => { if (!everOk) { bin.remove(); opt.fail?.(); } }, 7000);
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl || !clips.length) return false;
   const ground = opt.ground || [.996, .996, .996];
   const prog = f => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
@@ -81,9 +86,10 @@ export function carousel(cv, clips, opt = {}) {
     return deck.splice(Math.max(0, i), 1)[0];
   }
   function load() {                                                           // fetch the next clip before it is needed
-    const clip = deal(), v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', '');
-    const q = { clip, v, ok: false }; v.onloadeddata = () => { q.ok = true; }; v.onerror = () => { q.bad = true; };
-    (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); }); return q;
+    const clip = deal(), v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    const q = { clip, v, ok: false }; v.onloadeddata = () => { q.ok = everOk = true; if (!q.t) v.pause(); }; v.onerror = () => { q.bad = true; };
+    bin.appendChild(v);                                                       // iPhones only decode a video that is on the page and has been asked to play, so each one waits, unseen, in the bin
+    (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; v.play().catch(() => { }); }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); }); return q;
   }
   function start(first) {
     const i = ready.findIndex(q => q.ok); if (i < 0) return null; const q = ready.splice(i, 1)[0];
@@ -92,7 +98,7 @@ export function carousel(cv, clips, opt = {}) {
     if (q.v.requestVideoFrameCallback) { const tick = () => { q.fresh = true; if (!q.gone) q.v.requestVideoFrameCallback(tick); }; q.v.requestVideoFrameCallback(tick); } else q.always = true;
     return q;
   }
-  function stop(q) { q.gone = true; q.v.pause(); q.v.removeAttribute('src'); q.v.load(); gl.deleteTexture(q.t); }
+  function stop(q) { q.gone = true; q.v.pause(); q.v.removeAttribute('src'); q.v.load(); q.v.remove(); gl.deleteTexture(q.t); }
   function picture(q) {                                                       // the newest frame, if there is one
     gl.bindTexture(gl.TEXTURE_2D, q.t); if (!(q.fresh || q.always) || q.v.readyState < 2) return;
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.v); gl.generateMipmap(gl.TEXTURE_2D); q.fresh = false; q.ar = q.v.videoWidth / q.v.videoHeight; } catch { }
