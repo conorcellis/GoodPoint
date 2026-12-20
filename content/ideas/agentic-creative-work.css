@@ -1,0 +1,72 @@
+/* one click: three pieces drift off brand, the cursor applies the system, everything snaps into place */
+.sd{aspect-ratio:16/10}
+.dv{position:absolute;box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 30px rgb(0 0 0/.06);transition:transform 1.3s var(--e),top 1.3s var(--e),background-color 1.3s ease;transition-delay:calc(var(--i)*.06s)}
+.dv>i{position:absolute;display:block;transition:left 1.2s var(--e),top 1.2s var(--e),width 1.2s var(--e),height 1.2s var(--e),background-color 1s ease,border-radius 1s ease;transition-delay:calc(var(--i)*.06s)}
+.on .dv,.on .dv>i{transition-duration:.7s}
+.dv.a{left:7%;top:20%;width:25%;aspect-ratio:1}
+.dv.b{left:37.5%;top:12%;width:24%;aspect-ratio:4/5}
+.dv.c{left:66%;top:26%;width:28%;aspect-ratio:16/11}
+.dv.a{transform:rotate(-6deg) translate(-6%,7%);background:#dfe5ff}
+.dv.b{transform:rotate(4deg) translate(4%,-5%);background:#1b2a7a}
+.dv.c{transform:rotate(-3deg) translate(4%,10%);background:#b9c6ff}
+.on .dv{transform:none;background:#fff}
+.on .dv.a,.on .dv.c{top:23%}.on .dv.b{top:12%}
+.dv .ph{left:var(--pl);top:var(--pt);width:var(--pw);height:var(--ph);background:var(--pc)}
+.dv .hl{left:var(--hl);top:var(--ht);width:var(--hw);height:var(--hh);background:var(--hc)}
+.dv .tx{left:var(--xl);top:var(--xt);width:var(--xw);height:3%;background:var(--xc)}
+.dv .lg{left:var(--ll);top:var(--lt);width:var(--lw);aspect-ratio:1;background:var(--lc);border-radius:var(--lr,0)}
+.on .dv .ph{left:8%;top:8%;width:84%;height:50%;background:#2f49d1}
+.on .dv .hl{left:8%;top:66%;width:58%;height:6%;background:#000}
+.on .dv .tx{left:8%;top:77%;width:38%;background:#c4c4c4}
+.on .dv .lg{left:84%;top:84%;width:8%;background:#2f49d1;border-radius:0}
+.on .dv.c .ph{height:46%}.on .dv.c .hl{top:62%;height:8%}.on .dv.c .tx{top:76%}.on .dv.c .lg{top:80%;width:6%}
+.on .dv.b .ph{height:54%}
+.sbtn{position:absolute;left:50%;bottom:8%;translate:-50% 0;display:inline-flex;align-items:center;height:36px;padding:0 16px;background:var(--card);color:var(--ink);white-space:nowrap;transition:transform .18s ease,background .3s ease}
+.sbtn.press{transform:scale(.95);background:var(--wash2)}
+.sbtn .lbl{display:inline-flex;flex-direction:column;align-items:center;height:1.5em;overflow:hidden}
+.sbtn .lbl span{display:block;transition:transform .5s var(--e)}
+.on .sbtn .lbl span{transform:translateY(-100%)}
+.cur{position:absolute;left:0;top:0;z-index:3;pointer-events:none;will-change:transform}
+.cur svg{display:block;width:20px;height:auto;overflow:visible}
+.cur .tag{position:absolute;left:16px;top:20px;background:#2f49d1;color:#fff;font-size:13px;line-height:1.25;padding:3px 8px;white-space:nowrap}
+.rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #2f49d1;opacity:0;pointer-events:none}
+
+.fly .idea .clede,.fly .idea .ibyl,.fly .idea .vz.hero,.fly .idea .art,.fly .idea .cnext,.fly .idea .sitefoot{opacity:0}
+.landed .mark,.landed .place,.landed .dock,.landed .top{animation:none!important}
+/* phones: the hero turns portrait, and the diagrams swap to versions drawn for a narrow screen */
+.vz .mb{display:none}
+@media (max-width:600px){
+  .sd{aspect-ratio:4/5}
+  .dv.a{left:7%;top:9%;width:40%}
+  .dv.b{left:54%;top:6%;width:38%}
+  .dv.c{left:17%;top:44%;width:62%;transform:rotate(-3deg) translate(2%,3%)}
+  .on .dv.a{top:8%}.on .dv.b{top:6%}.on .dv.c{top:48%;transform:none}
+  .sbtn{bottom:5%}
+  .vz .dk{display:none}.vz .mb{display:block}
+  .vz svg{font-size:15px}
+  .art h2{margin-top:56px}
+}
+/* three levels, left to right */
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:40px 24px 32px;text-align:center}
+.lv .art3{display:block;width:100%;max-width:180px;height:auto;margin:0 auto 18px}
+.lv p{margin:0}.lv p+p{margin-top:6px}
+.lvbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--g);margin-bottom:12px}
+.lvbar i{flex:1;height:1px;background:var(--g2);position:relative}
+.lvbar i::after{content:"";position:absolute;right:-1px;top:-4px;border:4.5px solid transparent;border-left:7px solid var(--g2);border-right:0}
+.lv>div{display:flex;flex-direction:column}.lv .who{margin-top:auto;padding-top:14px;border-top:1px solid var(--g2)}.lv p.g{margin-bottom:16px}
+@media (max-width:600px){.lv{grid-template-columns:1fr;gap:36px}.lvbar{display:none}}
+
+/* procedural square generator */
+.vz .cv.pg{display:flex;align-items:flex-end;justify-content:center;gap:20px;background:none;overflow:visible}
+.pg canvas{display:block;width:min(560px,100%);aspect-ratio:1;background:#e8e0ee;cursor:pointer}
+.nd{flex:none;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px;border:0;border-radius:0;background:var(--wash);color:inherit;font:inherit;cursor:pointer;transition:background .3s ease}
+.nd:hover{background:var(--wash2)}
+.nd svg{width:16px;height:16px;flex:none;transition:transform .6s var(--e)}
+.nd:hover svg{transform:rotate(180deg)}
+.nd.spin svg{animation:ndspin .7s var(--e)}
+.nd.nudge{animation:ndring 1.6s ease-out}
+.nd.nudge svg{animation:ndspin 1s var(--e)}
+@keyframes ndspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes ndring{0%{box-shadow:0 0 0 0 rgba(0,0,0,.22)}70%,100%{box-shadow:0 0 0 14px rgba(0,0,0,0)}}
+@media (max-width:700px){.vz .cv.pg{flex-direction:column;align-items:flex-start;gap:14px}}
+@media (prefers-reduced-motion:reduce){.nd.nudge,.nd.nudge svg,.nd.spin svg{animation:none}}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>GoodPoint editor</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:swap;src:local("Saans Regular"),local("Saans-Regular"),url(/fonts/saans-regular.woff2) format("woff2")}
+:root{--bg:#fefefe;--ink:#000;--g:#808080;--wash:#f5f5f5;--wash2:#ebebeb;--g2:#dbdbdb;--hair:#e8e8e8;--blue:#2f49d1;--red:#c8331f;--e:cubic-bezier(.22,.9,.12,1);--side:360px}
+*{box-sizing:border-box;min-width:0;font:inherit}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 "GP",system-ui,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{cursor:pointer;color:inherit;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{color:var(--g)}
+.g{color:var(--g)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+
+/* buttons: one filled button for the thing that moves work forward, quiet ones for the rest */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;white-space:nowrap;transition:background-color .2s ease,color .2s ease,opacity .2s ease,transform .15s ease}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.btn.fill:hover:not(:disabled){background:#2a2a2a}
+.btn.line{box-shadow:inset 0 0 0 1px var(--g2)}
+.btn.line:hover:not(:disabled){background:var(--wash)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.wide{width:100%;height:40px;border-radius:20px}
+.txt{color:var(--g);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;min-height:28px}
+.txt:hover{color:var(--ink)}
+.txt.red{color:var(--red)}
+.ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;color:var(--g);transition:background-color .15s ease,color .15s ease}
+.ic:hover{background:var(--wash);color:var(--ink)}
+.ic svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* sign in */
+.signin{min-height:100%;display:grid;place-items:center;padding:40px 22px}
+.signin .in{width:min(420px,100%)}
+.signin .wm{display:block;width:120px;margin:0 0 56px}
+.signin .wm svg{width:100%;height:auto;display:block}
+.signin h1{font-size:28px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.signin p{margin:0 0 20px;text-wrap:pretty}
+.signin ol{margin:0 0 24px;padding:0 0 0 1.2em;color:var(--g)}
+.signin li{margin:0 0 6px}
+.signin .err{color:var(--red)}
+
+/* the app: one quiet sidebar, the real page beside it */
+.app{display:grid;grid-template-columns:var(--side) 1fr;height:100%}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--hair);background:var(--bg);height:100%;overflow:hidden}
+.shd{display:flex;align-items:center;gap:10px;height:56px;padding:0 20px;flex:none}
+.shd .wm{width:92px;line-height:0;color:var(--ink)}
+.shd .wm svg{width:100%;height:auto}
+.shd .who{margin-left:auto;color:var(--g)}
+.panel{flex:1;overflow:auto;padding:8px 20px 40px;scrollbar-width:thin}
+.sft{flex:none;border-top:1px solid var(--hair);padding:12px 20px;display:flex;align-items:center;gap:12px;min-height:52px}
+.sft p{margin:0;flex:1;color:var(--g);font-variant-numeric:tabular-nums}
+.sft p.dirty{color:var(--ink)}
+
+/* the list of pages */
+.grp{margin:20px 0 0}
+.grp>h2{margin:0 0 4px;color:var(--g);font-size:14px}
+.row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px;margin:0 -10px;width:calc(100% + 20px);border-radius:8px;text-align:left;transition:background-color .15s ease}
+.row:hover{background:var(--wash)}
+.row.on{background:var(--wash2)}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .st{color:var(--g);flex:none}
+.row .grip{position:absolute;left:-9px;top:50%;width:8px;height:12px;margin-top:-6px;color:var(--g);cursor:grab;opacity:0;transition:opacity .15s ease}
+.row .grip svg{display:block;width:8px;height:12px}
+.row:hover .grip{opacity:1}
+.row.drag{opacity:.4}
+.drop-above{box-shadow:inset 0 2px 0 var(--ink)}
+.drop-below{box-shadow:inset 0 -2px 0 var(--ink)}
+.add{margin:6px 0 0}
+
+/* forms */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--g);min-height:40px;margin:0 0 4px}
+.back:hover{color:var(--ink)}
+.back svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.5;fill:none}
+.ftitle{font-size:22px;line-height:1.25;margin:0 0 6px;letter-spacing:-.005em;text-wrap:balance}
+.fsub{margin:0 0 8px;color:var(--g);text-wrap:pretty}
+.sec{margin:28px 0 0;padding:20px 0 0;border-top:1px solid var(--hair)}
+.sec>h3{margin:0 0 12px;font-size:14px}
+.sec>p.hint{margin:-6px 0 14px;color:var(--g);text-wrap:pretty}
+.f{display:block;margin:0 0 14px}
+.f>span{display:block;color:var(--g);margin:0 0 5px}
+.f input,.f textarea,.f select,.in-line{display:block;width:100%;border:0;border-radius:8px;background:var(--wash);padding:8px 10px;color:var(--ink);line-height:1.45;transition:background-color .15s ease,box-shadow .15s ease;outline:0}
+.f textarea,.in-line.ta{resize:none;overflow:hidden;min-height:38px}
+.f input:hover,.f textarea:hover,.in-line:hover{background:var(--wash2)}
+.f input:focus,.f textarea:focus,.f select:focus,.in-line:focus{background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.f small{display:block;margin:5px 0 0;color:var(--g)}
+.chk{display:flex;align-items:center;gap:10px;min-height:36px;margin:0 0 6px;cursor:pointer}
+.chk input{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--g2);position:relative;flex:none;margin:0;cursor:pointer;transition:background-color .2s ease}
+.chk input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.2);transition:transform .25s var(--e)}
+.chk input:checked{background:var(--ink)}
+.chk input:checked::after{transform:translateX(14px)}
+
+/* repeated items: story paragraphs, details, awards, gallery pieces */
+.items{display:flex;flex-direction:column;gap:16px}
+.it{position:relative;display:grid;grid-template-columns:1fr 24px;gap:6px;align-items:start}
+.it .tools{display:flex;flex-direction:column;opacity:0;transition:opacity .15s ease}
+.it .tools .ic{width:24px;height:24px}
+.it .tools .ic:disabled{opacity:.3;cursor:default}
+.it:hover .tools,.it:focus-within .tools{opacity:1}
+.it .pair{display:grid;gap:6px}
+.gal .it{grid-template-columns:64px 1fr 24px}
+.thumb{width:64px;height:48px;border-radius:6px;background:var(--wash) center/cover no-repeat;position:relative}
+.thumb.v::after{content:"";position:absolute;right:5px;bottom:5px;border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;filter:drop-shadow(0 0 2px rgb(0 0 0/.5))}
+.note{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--wash);text-wrap:pretty}
+.danger{margin:36px 0 0;padding:20px 0 0;border-top:1px solid var(--hair)}
+
+/* the stage: a slim bar over the real page */
+.stage{display:flex;flex-direction:column;height:100%;background:var(--wash)}
+.bar{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px 0 20px;background:var(--bg);border-bottom:1px solid var(--hair);flex:none}
+.where{flex:1;display:flex;align-items:baseline;gap:10px;overflow:hidden;white-space:nowrap}
+.where b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.where a{color:var(--g);text-decoration:none;overflow:hidden;text-overflow:ellipsis}
+.where a:hover{color:var(--ink);text-decoration:underline}
+.seg{display:inline-flex;background:var(--wash);border-radius:17px;padding:3px;gap:2px}
+.seg button{height:28px;padding:0 12px;border-radius:14px;color:var(--g);transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.08),0 0 0 1px rgb(0 0 0/.04)}
+.seg button:hover{color:var(--ink)}
+.fmt{display:flex;align-items:center;gap:2px;padding:0 10px;border-left:1px solid var(--hair);border-right:1px solid var(--hair)}
+.fmt button{height:30px;padding:0 9px;border-radius:6px;color:var(--g)}
+.fmt button:hover{background:var(--wash);color:var(--ink)}
+.fmt button[aria-pressed=true]{color:var(--ink);background:var(--wash2)}
+.fmt .b{font-weight:700;font-synthesis:weight}.fmt .i{font-style:italic;font-synthesis:style}
+.bar:has(.fmt:not([hidden])) .where a{display:none}
+.view{flex:1;position:relative;overflow:hidden;display:flex;justify-content:center}
+.view iframe{border:0;width:100%;height:100%;background:var(--bg);display:block;transition:width .45s var(--e),border-radius .45s var(--e),margin .45s var(--e),box-shadow .45s var(--e),opacity .25s ease}
+.view.phone iframe{width:390px;height:calc(100% - 48px);margin:24px 0;border-radius:28px;box-shadow:0 0 0 1px var(--hair),0 20px 60px rgb(0 0 0/.08)}
+.view.loading iframe{opacity:.5}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--g)}
+
+/* dialog */
+dialog{border:0;border-radius:16px;padding:24px;width:min(460px,calc(100vw - 32px));box-shadow:0 0 0 1px rgb(0 0 0/.06),0 24px 80px rgb(0 0 0/.18);color:var(--ink);background:var(--bg)}
+dialog::backdrop{background:rgb(255 255 255/.6);backdrop-filter:blur(6px)}
+dialog h2{font-size:20px;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+dialog p{margin:0 0 16px;color:var(--g);text-wrap:pretty}
+dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin:20px 0 0}
+dialog[open]{animation:dlg .3s var(--e)}
+@keyframes dlg{from{opacity:0;transform:translateY(8px) scale(.98)}}
+dialog.lib{width:min(860px,calc(100vw - 32px))}
+.libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:60vh;overflow:auto;margin:0 -4px;padding:4px}
+.libg button{text-align:left;border-radius:10px;padding:6px;transition:background-color .15s ease}
+.libg button:hover{background:var(--wash)}
+.libg .thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
+.libg span{display:block;margin:6px 0 0;color:var(--g);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s var(--e);z-index:99;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--red)}
+
+.mtabs{display:none}
+@media (max-width:820px){
+  :root{--side:100%}
+  .app{grid-template-columns:1fr;grid-template-rows:1fr}
+  .side,.stage{grid-area:1/1}
+  .app[data-pane=preview] .side{display:none}
+  .app[data-pane=edit] .stage{display:none}
+  .mtabs{display:flex;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;box-shadow:0 8px 30px rgb(0 0 0/.12),0 0 0 1px rgb(0 0 0/.06);background:var(--bg)}
+  .bar{padding:0 12px;gap:8px}
+  .bar .seg.dev,.bar .opendraft{display:none}
+  .sft{padding-bottom:76px}
+  .view.phone iframe{width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
+  .fmt{position:fixed;left:12px;right:12px;bottom:68px;z-index:61;background:var(--bg);border:0;border-radius:12px;box-shadow:0 8px 30px rgb(0 0 0/.12),0 0 0 1px rgb(0 0 0/.06);height:44px;overflow-x:auto}
+  .it .tools{opacity:1}
+  .row .grip{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="signin" id="signin" hidden>
+  <div class="in">
+    <a class="wm" href="/" aria-label="GoodPoint"><svg viewBox="0 0 132 28" aria-hidden="true"><path d="M0.824693 14.947C0.768693 8.93175 5.11339 4.76285 10.989 4.76285C14.4865 4.76285 17.3682 6.35765 18.3475 9.15565L14.6541 10.3866C14.1786 7.50495 12.6398 6.41355 10.6811 6.41355C7.65949 6.41355 5.78479 9.32325 5.84079 13.9676C5.92479 19.2839 8.35889 22.6134 11.8004 22.6134C12.6118 22.6134 13.4792 22.3614 14.0666 21.914V17.829C14.0666 16.6817 13.4232 16.1503 11.8284 15.9263V14.1916H20.1938V15.9263C18.9629 16.0943 18.4035 16.6817 18.4035 17.829V20.4587C16.8647 22.7534 13.7027 24.2921 10.7371 24.2921C5.05739 24.2921 0.880693 20.3752 0.824693 14.947Z"/><path d="M21.041 16.9625C21.041 12.4017 24.0346 9.21205 28.2875 9.21205C32.5404 9.21205 34.9388 12.2061 34.9388 16.5426C34.9388 21.1034 32.4004 24.2929 28.1755 24.2929C23.9506 24.2929 21.041 21.2989 21.041 16.9625ZM31.0856 17.9418C31.0856 13.9129 29.7143 10.8909 27.84 10.8909C26.3288 10.8909 25.3499 12.7656 25.3499 15.5357C25.3499 19.5926 26.7207 22.6422 28.5954 22.6422C30.1342 22.6422 31.0856 20.7395 31.0856 17.9418Z"/><path d="M35.7207 16.9625C35.7207 12.4017 38.7143 9.21205 42.9672 9.21205C47.2201 9.21205 50.0737 12.2061 50.0737 16.5426C50.0737 21.1034 47.0801 24.2929 42.8552 24.2929C38.6303 24.2929 35.7207 21.2989 35.7207 16.9625ZM45.7648 17.9418C45.7648 13.9129 44.394 10.8909 42.5193 10.8909C41.0085 10.8909 40.0291 12.7656 40.0291 15.5357C40.0291 19.5926 41.4004 22.6422 43.2747 22.6422C44.8135 22.6422 45.7648 20.7395 45.7648 17.9418Z"/><path d="M50.8476 17.2424C50.8476 12.2901 53.6177 9.21205 57.2547 9.21205C58.3741 9.21205 59.4094 9.49205 60.2488 10.0235V8.09315C60.2488 7.30975 59.9129 6.88985 59.0735 6.69435L58.57 6.61035V4.90365L63.1024 3.86825H64.4453V20.376C64.4453 21.1874 64.7217 21.8868 65.5331 22.0828C65.6063 22.1004 65.6903 22.1164 65.7838 22.1271C65.8768 22.137 65.9621 22.14 66.0366 22.1388V23.8731H60.2488V21.7748C59.6889 23.3136 58.2901 24.293 56.5833 24.293C52.8623 24.293 50.8476 20.9635 50.8476 17.2424ZM60.2488 14.6123C60.2488 12.8496 59.5769 11.1148 57.9262 11.1148C56.2754 11.1148 55.1565 12.8776 55.1565 16.2351C55.1565 19.2847 56.1079 21.5509 58.0101 21.5509C59.1015 21.5509 59.9408 20.7115 60.2488 19.7881V14.6123Z"/><path d="M66.8594 22.1384C68.3702 21.9424 69.0416 21.4105 69.0416 20.2637V8.79225C69.0416 7.64495 68.3702 7.11345 66.8594 6.91745V5.18275H75.6446C80.1215 5.18275 83.0311 7.19745 83.0311 10.415C83.0311 13.6326 80.1215 15.6748 75.6446 15.6748H73.3784V20.2637C73.3784 21.4105 74.0499 21.9424 75.5607 22.1384V23.8727H66.8594V22.1384ZM74.8612 13.9405C77.0995 13.9405 78.4707 12.6252 78.4707 10.415C78.4707 8.20475 77.0995 6.91745 74.8612 6.91745H73.3784V13.9405H74.8612Z"/><path d="M82.7 16.9625C82.7 12.4017 85.6936 9.21205 89.9465 9.21205C94.1994 9.21205 97.053 12.2061 97.053 16.5426C97.053 21.1034 94.0594 24.2929 89.8345 24.2929C85.6096 24.2929 82.7 21.2989 82.7 16.9625ZM92.7445 17.9418C92.7445 13.9129 91.3733 10.8909 89.499 10.8909C87.9878 10.8909 87.0089 12.7656 87.0089 15.5357C87.0089 19.5926 88.3797 22.6422 90.2544 22.6422C91.7932 22.6422 92.7445 20.7395 92.7445 17.9418Z"/><path d="M97.4027 22.1381C98.9415 21.8861 99.0815 21.3822 99.0815 20.4309V13.4643C99.0815 12.6809 98.718 12.2335 97.8506 12.0375L97.4027 11.9815V10.2748L101.908 9.21135H103.25V20.4309C103.25 21.3822 103.39 21.8861 104.929 22.1381V23.8724H97.4027V22.1381ZM98.8291 5.97795C98.8291 4.76385 99.8106 3.80775 101.18 3.80775C102.55 3.80775 103.531 4.76385 103.531 5.97795C103.531 7.19195 102.549 8.19975 101.18 8.19975C99.811 8.19975 98.8291 7.24405 98.8291 5.97795Z"/><path d="M122.515 22.1387C120.976 21.8842 120.836 21.4087 120.836 20.4595V14.0244C120.836 13.4297 120.771 12.8758 120.645 12.3706C120.543 11.9654 120.403 11.5911 120.224 11.2535C119.545 9.97345 118.315 9.21205 116.611 9.21205C114.765 9.21205 113.086 10.0795 111.855 11.8142V9.21205H110.512L106.007 10.2474V11.9822L106.511 12.0382C107.294 12.2341 107.686 12.6536 107.686 13.465V20.4595C107.686 21.3829 107.546 21.8868 106.007 22.1387V23.873H113.422V22.1387C111.995 21.8868 111.855 21.3829 111.855 20.4595V13.7729C112.722 12.6816 113.673 12.0662 114.625 12.0662C115.884 12.0662 116.667 12.8775 116.667 14.3044V20.4595C116.667 21.4109 116.499 21.8868 115.072 22.1387V23.873H123.516C123.065 23.4058 122.729 22.8312 122.515 22.1387Z"/><path d="M130.392 21.3819C129.973 21.6618 129.581 21.8578 128.938 21.8578C127.986 21.8578 127.287 21.1864 127.287 19.8151V11.3938H130.812V8.87555L127.287 9.60295V5.63005H125.552C124.517 7.56025 123.37 8.81955 121.076 9.65895V11.3938H123.09V20.291C123.09 21.0701 123.228 21.7428 123.489 22.304C123.712 22.7833 124.024 23.1817 124.422 23.4913C125.099 24.0172 126.018 24.292 127.147 24.292C128.882 24.292 130.141 23.7045 131.176 22.8927L130.392 21.3819Z"/></svg>
+</a>
+    <h1>Edit goodpoint.nyc</h1>
+    <p>Sign in with a GitHub access token. It stays in this browser and is only sent to GitHub.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a fine-grained token on GitHub</a>.</li>
+      <li>Under Repository access, choose Only select repositories and pick GoodPoint.</li>
+      <li>Under Permissions, set Contents to Read and write.</li>
+    </ol>
+    <form id="tokForm">
+      <label class="f"><span>Access token</span><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <p class="err" id="tokErr" hidden></p>
+      <button class="btn fill wide" type="submit" id="tokGo">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="app" data-pane="edit" hidden>
+  <aside class="side" aria-label="Pages and fields">
+    <div class="shd"><a class="wm" href="/" target="_blank" rel="noopener" aria-label="Open the site"><svg viewBox="0 0 132 28" aria-hidden="true"><path d="M0.824693 14.947C0.768693 8.93175 5.11339 4.76285 10.989 4.76285C14.4865 4.76285 17.3682 6.35765 18.3475 9.15565L14.6541 10.3866C14.1786 7.50495 12.6398 6.41355 10.6811 6.41355C7.65949 6.41355 5.78479 9.32325 5.84079 13.9676C5.92479 19.2839 8.35889 22.6134 11.8004 22.6134C12.6118 22.6134 13.4792 22.3614 14.0666 21.914V17.829C14.0666 16.6817 13.4232 16.1503 11.8284 15.9263V14.1916H20.1938V15.9263C18.9629 16.0943 18.4035 16.6817 18.4035 17.829V20.4587C16.8647 22.7534 13.7027 24.2921 10.7371 24.2921C5.05739 24.2921 0.880693 20.3752 0.824693 14.947Z"/><path d="M21.041 16.9625C21.041 12.4017 24.0346 9.21205 28.2875 9.21205C32.5404 9.21205 34.9388 12.2061 34.9388 16.5426C34.9388 21.1034 32.4004 24.2929 28.1755 24.2929C23.9506 24.2929 21.041 21.2989 21.041 16.9625ZM31.0856 17.9418C31.0856 13.9129 29.7143 10.8909 27.84 10.8909C26.3288 10.8909 25.3499 12.7656 25.3499 15.5357C25.3499 19.5926 26.7207 22.6422 28.5954 22.6422C30.1342 22.6422 31.0856 20.7395 31.0856 17.9418Z"/><path d="M35.7207 16.9625C35.7207 12.4017 38.7143 9.21205 42.9672 9.21205C47.2201 9.21205 50.0737 12.2061 50.0737 16.5426C50.0737 21.1034 47.0801 24.2929 42.8552 24.2929C38.6303 24.2929 35.7207 21.2989 35.7207 16.9625ZM45.7648 17.9418C45.7648 13.9129 44.394 10.8909 42.5193 10.8909C41.0085 10.8909 40.0291 12.7656 40.0291 15.5357C40.0291 19.5926 41.4004 22.6422 43.2747 22.6422C44.8135 22.6422 45.7648 20.7395 45.7648 17.9418Z"/><path d="M50.8476 17.2424C50.8476 12.2901 53.6177 9.21205 57.2547 9.21205C58.3741 9.21205 59.4094 9.49205 60.2488 10.0235V8.09315C60.2488 7.30975 59.9129 6.88985 59.0735 6.69435L58.57 6.61035V4.90365L63.1024 3.86825H64.4453V20.376C64.4453 21.1874 64.7217 21.8868 65.5331 22.0828C65.6063 22.1004 65.6903 22.1164 65.7838 22.1271C65.8768 22.137 65.9621 22.14 66.0366 22.1388V23.8731H60.2488V21.7748C59.6889 23.3136 58.2901 24.293 56.5833 24.293C52.8623 24.293 50.8476 20.9635 50.8476 17.2424ZM60.2488 14.6123C60.2488 12.8496 59.5769 11.1148 57.9262 11.1148C56.2754 11.1148 55.1565 12.8776 55.1565 16.2351C55.1565 19.2847 56.1079 21.5509 58.0101 21.5509C59.1015 21.5509 59.9408 20.7115 60.2488 19.7881V14.6123Z"/><path d="M66.8594 22.1384C68.3702 21.9424 69.0416 21.4105 69.0416 20.2637V8.79225C69.0416 7.64495 68.3702 7.11345 66.8594 6.91745V5.18275H75.6446C80.1215 5.18275 83.0311 7.19745 83.0311 10.415C83.0311 13.6326 80.1215 15.6748 75.6446 15.6748H73.3784V20.2637C73.3784 21.4105 74.0499 21.9424 75.5607 22.1384V23.8727H66.8594V22.1384ZM74.8612 13.9405C77.0995 13.9405 78.4707 12.6252 78.4707 10.415C78.4707 8.20475 77.0995 6.91745 74.8612 6.91745H73.3784V13.9405H74.8612Z"/><path d="M82.7 16.9625C82.7 12.4017 85.6936 9.21205 89.9465 9.21205C94.1994 9.21205 97.053 12.2061 97.053 16.5426C97.053 21.1034 94.0594 24.2929 89.8345 24.2929C85.6096 24.2929 82.7 21.2989 82.7 16.9625ZM92.7445 17.9418C92.7445 13.9129 91.3733 10.8909 89.499 10.8909C87.9878 10.8909 87.0089 12.7656 87.0089 15.5357C87.0089 19.5926 88.3797 22.6422 90.2544 22.6422C91.7932 22.6422 92.7445 20.7395 92.7445 17.9418Z"/><path d="M97.4027 22.1381C98.9415 21.8861 99.0815 21.3822 99.0815 20.4309V13.4643C99.0815 12.6809 98.718 12.2335 97.8506 12.0375L97.4027 11.9815V10.2748L101.908 9.21135H103.25V20.4309C103.25 21.3822 103.39 21.8861 104.929 22.1381V23.8724H97.4027V22.1381ZM98.8291 5.97795C98.8291 4.76385 99.8106 3.80775 101.18 3.80775C102.55 3.80775 103.531 4.76385 103.531 5.97795C103.531 7.19195 102.549 8.19975 101.18 8.19975C99.811 8.19975 98.8291 7.24405 98.8291 5.97795Z"/><path d="M122.515 22.1387C120.976 21.8842 120.836 21.4087 120.836 20.4595V14.0244C120.836 13.4297 120.771 12.8758 120.645 12.3706C120.543 11.9654 120.403 11.5911 120.224 11.2535C119.545 9.97345 118.315 9.21205 116.611 9.21205C114.765 9.21205 113.086 10.0795 111.855 11.8142V9.21205H110.512L106.007 10.2474V11.9822L106.511 12.0382C107.294 12.2341 107.686 12.6536 107.686 13.465V20.4595C107.686 21.3829 107.546 21.8868 106.007 22.1387V23.873H113.422V22.1387C111.995 21.8868 111.855 21.3829 111.855 20.4595V13.7729C112.722 12.6816 113.673 12.0662 114.625 12.0662C115.884 12.0662 116.667 12.8775 116.667 14.3044V20.4595C116.667 21.4109 116.499 21.8868 115.072 22.1387V23.873H123.516C123.065 23.4058 122.729 22.8312 122.515 22.1387Z"/><path d="M130.392 21.3819C129.973 21.6618 129.581 21.8578 128.938 21.8578C127.986 21.8578 127.287 21.1864 127.287 19.8151V11.3938H130.812V8.87555L127.287 9.60295V5.63005H125.552C124.517 7.56025 123.37 8.81955 121.076 9.65895V11.3938H123.09V20.291C123.09 21.0701 123.228 21.7428 123.489 22.304C123.712 22.7833 124.024 23.1817 124.422 23.4913C125.099 24.0172 126.018 24.292 127.147 24.292C128.882 24.292 130.141 23.7045 131.176 22.8927L130.392 21.3819Z"/></svg>
+</a><span class="who">Editor</span></div>
+    <div class="panel" id="panel"></div>
+    <div class="sft"><p id="status" aria-live="polite">Loading</p><button class="txt" type="button" id="signout">Sign out</button></div>
+  </aside>
+  <section class="stage" aria-label="Preview">
+    <div class="bar">
+      <div class="where" id="where"></div>
+      <div class="fmt" id="fmt" hidden role="toolbar" aria-label="Text style">
+        <button type="button" data-fmt="p">Paragraph</button>
+        <button type="button" data-fmt="h2">Heading</button>
+        <button type="button" data-fmt="li">List</button>
+        <button type="button" data-fmt="bold" class="b" aria-label="Bold">B</button>
+        <button type="button" data-fmt="italic" class="i" aria-label="Italic">I</button>
+        <button type="button" data-fmt="link">Link</button>
+      </div>
+      <div class="seg mode" role="group" aria-label="Preview mode"><button type="button" data-mode="edit" aria-pressed="true">Edit</button><button type="button" data-mode="browse" aria-pressed="false">Browse</button></div>
+      <div class="seg dev" role="group" aria-label="Screen size"><button type="button" data-dev="desk" aria-pressed="true">Desktop</button><button type="button" data-dev="phone" aria-pressed="false">Phone</button></div>
+      <button class="btn line" type="button" id="publish" disabled>Publish</button>
+      <button class="btn fill" type="button" id="save" disabled>Save</button>
+    </div>
+    <div class="view" id="view"><iframe id="frame" title="Preview of the page"></iframe></div>
+  </section>
+  <div class="seg mtabs" role="group" aria-label="Show"><button type="button" data-pane="edit" aria-pressed="true">Fields</button><button type="button" data-pane="preview" aria-pressed="false">Page</button></div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="/tools/site-build.js"></script>
+<script src="/admin/editor.js"></script>
+</body>
+</html>

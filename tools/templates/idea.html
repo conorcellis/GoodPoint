@@ -1,0 +1,41 @@
+<style>
+/* ideas: a long read in the same quiet page. One column of text, figures a little wider, everything at one size */
+.idea .chead{padding-bottom:0}
+.idea .ibyl{margin:18px 0 0}
+.art{max-width:500px;margin:72px auto 0;padding:0 22px}
+.art p{margin:0 0 1.2em;text-wrap:pretty}
+.art h2{margin:72px 0 1.2em;font-weight:700;font-synthesis:weight}
+.art ul{margin:0 0 1.2em;padding:0 0 0 1.1em}.art li{margin:0 0 .5em}
+.art .src{color:var(--g)}.art .src a{color:var(--g)}.art .src a:hover{color:var(--ink)}
+.vz{width:min(880px,calc(100vw - 32px));margin:56px 0 56px 50%;transform:translateX(-50%)}
+.vz.hero{margin-top:56px;margin-bottom:0}
+.vz .cv{position:relative;background:var(--wash);overflow:hidden}
+.vz figcaption{margin-top:14px;text-align:center;color:var(--g)}
+.vz svg{display:block;width:100%;height:auto;font-family:"GP",system-ui,sans-serif;font-size:15px}
+.vz .ln{fill:none;stroke:var(--ink);stroke-width:1}
+.vz .bx{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.vz .bx.on{fill:var(--ink)}
+.vz .tw{fill:var(--bg)}.vz .tg{fill:var(--g)}.vz .tk{fill:var(--ink)}
+.vz .dot{fill:#2f49d1}
+
+{{css}}
+</style>
+<main class="case idea" id="case"><div class="cs">
+<div class="chead"><h1 class="ctitle"{{ed:title}}>{{title}}</h1><p class="clede g"{{ed:lede}}>{{lede}}</p><p class="ibyl g"{{ed:byline}}>{{byline}}</p></div>
+
+{{body}}
+<div class="cnext"><p class="g">More ideas soon</p></div>
+<footer class="sitefoot">{{footer}}</footer>
+</div></main>
+<script>
+/* arriving from an Ideas card: the title is already where it landed, so everything else settles in around it */
+if(document.documentElement.classList.contains('fly')){
+  const els=[...document.querySelectorAll('.idea .clede,.idea .ibyl,.idea .vz.hero,.idea .art,.idea .cnext,.idea .sitefoot')];
+  document.documentElement.classList.remove('fly');
+  els.forEach((x,i)=>x.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:850,delay:Math.min(i,4)*110,easing:'cubic-bezier(.22,.9,.12,1)',fill:'backwards'}));
+}
+/* ideas pages sit outside the work router: the wordmark simply goes home */
+addEventListener('click',e=>{const m=e.target.closest('.mark');if(!m)return;e.preventDefault();e.stopImmediatePropagation();location.href=new URL(location.protocol==='file:'?'index.html':'./',document.baseURI).href},true);
+
+{{js}}
+</script>

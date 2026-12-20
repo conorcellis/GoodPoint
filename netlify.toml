@@ -6,3 +6,23 @@
   for = "/media/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# the editor: never indexed, always fresh
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/tools/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# content/ is the source for the build. The editor reads it from GitHub, so it isn't served,
+# and hidden drafts stay private
+[[redirects]]
+  from = "/content/*"
+  to = "/404"
+  status = 404
+  force = true

@@ -1,0 +1,79 @@
+{
+  "key": "nec",
+  "slug": "the-new-energy-crisis",
+  "name": "The New Energy Crisis",
+  "hidden": false,
+  "services": [
+    "Brand Identity",
+    "Web Design",
+    "Publication Design"
+  ],
+  "filmLabel": "The New Energy Crisis brand, its microsite, and the printed edition",
+  "lede": "Brand, microsite, and print edition for a series on Virginia’s data center boom.",
+  "details": [
+    {
+      "label": "Client",
+      "value": "Fauquier Times\nPrince William Times"
+    },
+    {
+      "label": "Industry",
+      "value": "Local news"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Finalist, 2026 Goldsmith Prize for Explanatory Reporting",
+      "org": "Shorenstein Center, Harvard Kennedy School"
+    },
+    {
+      "title": "A-Mark Foundation Award for Investigative Journalism"
+    }
+  ],
+  "story": [
+    "The Fauquier Times and the Prince William Times were reporting on Virginia’s energy crisis, driven by the state’s data center boom.",
+    "They needed one place for that reporting, one that made the stakes clear to residents, advocates, and policymakers alike.",
+    "We designed a brand for the series, The New Energy Crisis, and built a microsite to hold every part as it published. We also laid out a printed edition, so the series could reach readers on paper.",
+    "Since launch, the site has drawn over 30,000 unique visitors and 45,000 page views."
+  ],
+  "gallery": [
+    {
+      "v": "nec-open",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "Inside a data center."
+    },
+    {
+      "i": "cs:nec-3",
+      "ar": "16/10",
+      "c": "The microsite."
+    },
+    {
+      "v": "nec-site",
+      "sm": 1,
+      "c": "Every part of the series in one place."
+    },
+    {
+      "v": "nec-build",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "From the series’ video reporting."
+    },
+    {
+      "i": "cs:nec-1",
+      "ar": "16/10",
+      "c": "The printed edition."
+    },
+    {
+      "i": "bk:b5",
+      "ar": "1400/940",
+      "c": "A spread from the printed edition."
+    }
+  ],
+  "extra": {
+    "h": "In print",
+    "t": "A sample of the printed edition. Click a page to turn it.",
+    "m": {
+      "book": 1
+    }
+  }
+}

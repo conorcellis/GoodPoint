@@ -1,0 +1,64 @@
+{
+  "key": "naihc",
+  "slug": "naihc",
+  "name": "National American Indian Housing Council",
+  "hidden": false,
+  "services": [
+    "Brand Guidelines",
+    "Custom Design Software"
+  ],
+  "filmLabel": "NAIHC brand guidelines, then their social graphics tool making a post",
+  "lede": "A guidelines site, and a tool that puts the brand to work.",
+  "details": [
+    {
+      "label": "Industry",
+      "value": "Nonprofit membership organization"
+    }
+  ],
+  "awards": [],
+  "story": [
+    "The National American Indian Housing Council supports tribes and tribal housing organizations as they work to provide safe, affordable housing for Native people. Its staff, partners, and vendors all make things with the NAIHC name on them.",
+    "They had a logo and a set of colors. There was nothing to show anyone how to use them, so each new flyer, post, or slide started from scratch and looked a little different from the last.",
+    "We organized what they had into a brand guidelines site. It covers the logo, color, type, photography, voice, and co-branding, with an animated version of the mark and files ready to download. Anyone working with NAIHC can open it and find the answer.",
+    "Guidelines help when people use them, so we built a tool on top. Pick a template, add your words and a photo, and download a finished graphic in every size, already on brand.",
+    "Now staff make an event announcement or a policy update in a few minutes, without waiting on a designer, and every piece looks like NAIHC."
+  ],
+  "gallery": [
+    {
+      "i": "naihc-open",
+      "ar": "3/2",
+      "c": "A new home."
+    },
+    {
+      "v": "naihc-guide",
+      "sm": 1,
+      "c": "The guidelines open on the logo."
+    },
+    {
+      "v": "naihc-type",
+      "sm": 1,
+      "c": "Typing a headline into the social graphics tool."
+    },
+    {
+      "v": "naihc-mark",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The animated mark."
+    },
+    {
+      "v": "naihc-photo",
+      "sm": 1,
+      "c": "Picking a photo in the tool."
+    },
+    {
+      "i": "naihc-training",
+      "ar": "3/2",
+      "c": "NAIHC members at a training."
+    },
+    {
+      "i": "naihc-capitol",
+      "ar": "3/4",
+      "c": "NAIHC members at the Capitol."
+    }
+  ]
+}

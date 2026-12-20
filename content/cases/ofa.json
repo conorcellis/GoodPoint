@@ -1,0 +1,65 @@
+{
+  "key": "ofa",
+  "slug": "open-fields-alliance",
+  "name": "Open Fields Alliance",
+  "hidden": false,
+  "services": [
+    "Website",
+    "Communications Strategy",
+    "Email Marketing"
+  ],
+  "filmLabel": "The Open Fields Alliance website, playing on a desktop and a phone",
+  "lede": "A new website for LGBTQ+ people in food and agriculture, launched with their new name.",
+  "details": [
+    {
+      "label": "Industry",
+      "value": "Nonprofit organization"
+    }
+  ],
+  "awards": [],
+  "story": [
+    "Cultivating Change Foundation supports LGBTQ+ people in food and agriculture. They were about to become Open Fields Alliance, and the new name needed a website to carry it, live in time for their Summit in October.",
+    "The old site had grown to about seventeen pages, and programs, events, and ways to join were hard to find.",
+    "We rebuilt the site around one line, “You belong in agriculture,” and folded those pages into seven. The homepage leads with the community, and each program has its own color.",
+    "Along the way we moved their email from Campaign Monitor to Mailchimp, designed branded templates and a welcome sequence, and connected event registrations to their mailing list.",
+    "In 2027 we stay on as their communications partner, setting strategy and planning the year with them."
+  ],
+  "gallery": [
+    {
+      "v": "ofa-open",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "Open fields."
+    },
+    {
+      "v": "ofa-home",
+      "sm": 1,
+      "c": "The homepage."
+    },
+    {
+      "i": "cs:ofa-1",
+      "ar": "16/10",
+      "c": "Community spotlight on the homepage."
+    },
+    {
+      "v": "ofa-event",
+      "ar": "4/5",
+      "c": "The Open Fields Alliance community."
+    },
+    {
+      "v": "ofa-programs",
+      "sm": 1,
+      "c": "Programs, each with its own color."
+    },
+    {
+      "v": "ofa-phone",
+      "ar": "540/1168",
+      "c": "On a phone."
+    },
+    {
+      "v": "ofa-conf",
+      "sm": 1,
+      "c": "The Annual Conference page."
+    }
+  ]
+}

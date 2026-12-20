@@ -1,0 +1,73 @@
+{
+  "key": "drape",
+  "slug": "drape-house",
+  "name": "Drape House",
+  "hidden": false,
+  "services": [
+    "Web Design",
+    "Interaction Design"
+  ],
+  "filmLabel": "The Drape House website, from the studio photographs to the inquiry ticket",
+  "lede": "A website for a tailoring and dressmaking atelier in New York’s Garment District.",
+  "details": [
+    {
+      "label": "Industry",
+      "value": "Fashion and tailoring"
+    }
+  ],
+  "awards": [],
+  "story": [
+    "Ariel Han and Ethan Geckow run Drape House, a tailoring and dressmaking atelier at 330 West 38th Street. They fit garments for red carpets and fashion weeks, make custom and bespoke pieces, and produce samples for designers.",
+    "They needed a website that felt like their studio and made it easy to book a fitting.",
+    "We drew from the details of the workroom. Dotted lines stand in for stitching, and one serif runs through the site at a small size, with lots of white space around the photographs.",
+    "Navigation, links, and buttons are set as plain words. Hovering over an email address brings up a small paper slip that says “copy.”",
+    "We designed the inquiry form as a tailor’s ticket. You tick a service, circle a date, and your notes appear in handwriting. The ticket opens from the word “appointment” in the header of every page.",
+    "We also added structured data to each service page and the FAQ, so search engines and AI tools describe the studio accurately."
+  ],
+  "gallery": [
+    {
+      "v": "drape-open",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The homepage."
+    },
+    {
+      "i": "drape-studio",
+      "ar": "3/2",
+      "c": "The studio on West 38th Street."
+    },
+    {
+      "v": "drape-type",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The services menu, set in words."
+    },
+    {
+      "v": "drape-ticket",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "Filling in the inquiry ticket."
+    },
+    {
+      "i": "drape-muslin",
+      "ar": "2/3",
+      "c": "Draping muslin in the studio."
+    },
+    {
+      "v": "drape-service",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "A service page."
+    },
+    {
+      "v": "drape-phone",
+      "ar": "540/1168",
+      "c": "On a phone."
+    },
+    {
+      "i": "drape-team",
+      "ar": "3/2",
+      "c": "Ariel, Ethan and Giovanni."
+    }
+  ]
+}

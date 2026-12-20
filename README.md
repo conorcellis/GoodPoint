@@ -1,10 +1,37 @@
 # GoodPoint website
 
-Static site for goodpoint.nyc. No build step: Netlify serves this folder as it is.
+Static site for goodpoint.nyc. Netlify serves this folder as it is, with no build step on Netlify.
 
-- `index.html` is the homepage, and holds the case study content.
-- `work/*.html` are generated from `index.html`. After changing the homepage, run `node tools/build-pages.js .`
-- `ideas/*.html` are long-form Ideas pages.
-- `media/`, `logos/` and `fonts/` hold assets.
+## Editing
 
-Pushes to `main` deploy to https://goodpoint-site-preview.netlify.app. Other branches get their own preview link.
+Open `/admin` on the draft preview (https://draft--goodpoint-site-preview.netlify.app/admin) and sign in with a GitHub fine-grained token that has Contents read and write on this repo.
+
+- Click text on the page to change it, or use the fields in the sidebar.
+- Case studies: add, hide, reorder (drag in the list), edit details, recognition, story and gallery captions and order.
+- Ideas essays: write on the page. Return starts a paragraph, and the bar above the page sets headings, lists, bold, italic and links.
+- Save commits to the `draft` branch, and Netlify deploys the draft preview.
+- Publish merges `draft` into `main`.
+
+New photos, films, logos and essay figures are added through chat with Claude, then arranged in the editor.
+
+## How it fits together
+
+- `content/site.json` holds the homepage copy, the order of the work, the Ideas cards and the Get in touch form.
+- `content/cases/<key>.json` is one case study. `hidden: true` keeps it off the site.
+- `content/ideas/<slug>.json` is an essay's details, `<slug>.html` its body, and optional `<slug>.css` and `<slug>.js` hold its charts and animations.
+- `index.html` is the design. The build fills its marked regions (`<!--cms:…-->` in the markup, `/*cms:…*/` in the script) from content/.
+- `tools/site-build.js` is the build. It runs in node and in the editor, so both make the same pages.
+- `tools/templates/idea.html` is the frame for an essay.
+- `admin/` is the editor.
+
+## Changing things by hand
+
+1. Change copy in `content/`, or the design in `index.html` outside the marked regions.
+2. Run `node tools/build.js` to rebuild `index.html`, `work/*.html`, `ideas/*.html`, `sitemap.xml` and `robots.txt`.
+3. Commit the content and the built pages together.
+
+Never edit `work/*.html` or `ideas/*.html` directly. They are rebuilt from content.
+
+Media naming: a case study's homepage film is `media/work-<key>.mp4` with `media/work-<key>-sm.mp4` and a `media/work-<key>.webp` poster. Gallery media lives in `media/st/` (`<name>.webp`, and for films `<name>.mp4` and `<name>-sm.mp4`).
+
+Pushes to `main` deploy to https://goodpoint-site-preview.netlify.app. `draft` deploys to https://draft--goodpoint-site-preview.netlify.app.

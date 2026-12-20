@@ -1,0 +1,78 @@
+{
+  "key": "rafi",
+  "slug": "rafi-haikal",
+  "name": "Rafi Haikal",
+  "hidden": false,
+  "services": [
+    "Brand Identity",
+    "Web Design",
+    "Motion Design"
+  ],
+  "filmLabel": "The Rafi Haikal mark with moving water and architecture inside it",
+  "lede": "An identity and website for architect Rafi Haikal, built around a mark that doubles as a window.",
+  "details": [
+    {
+      "label": "Industry",
+      "value": "Architecture"
+    }
+  ],
+  "awards": [],
+  "story": [
+    "Rafi Haikal is an Indonesian architect who leads Urbahn International. He wanted an identity that could stand next to his buildings without competing with them.",
+    "We drew the mark as a frame. Its five pieces hold an image inside, and the landscape carries on around it, so his work is always what you see.",
+    "The same idea runs through his films. Water and finished interiors move behind the mark and show through it.",
+    "We planned the website on paper first, then kept it simple so films of his projects lead each page.",
+    "The system carries into the rest of his work, from covers for his published research to posts for social."
+  ],
+  "gallery": [
+    {
+      "v": "rafi-open",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "Water moving through the mark."
+    },
+    {
+      "i": "rafi-building",
+      "ar": "3/2",
+      "c": "The mark on one of his buildings."
+    },
+    {
+      "v": "rafi-motion",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The hero film."
+    },
+    {
+      "i": "rafi-sketch-home",
+      "ar": "1700/2338",
+      "c": "The first homepage sketch."
+    },
+    {
+      "i": "rafi-sketch-map",
+      "ar": "1700/2338",
+      "c": "The sitemap."
+    },
+    {
+      "v": "rafi-home",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The homepage film."
+    },
+    {
+      "v": "rafi-about",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "From the About film."
+    },
+    {
+      "i": "rafi-journal-1",
+      "ar": "612/792",
+      "c": "A cover for his published research."
+    },
+    {
+      "i": "rafi-post-1",
+      "ar": "4/5",
+      "c": "A post for social."
+    }
+  ]
+}
