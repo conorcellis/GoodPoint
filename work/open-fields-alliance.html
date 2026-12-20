@@ -273,6 +273,8 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
       <div class="pc"><p><a class="pl" href="work/rafi-haikal.html">Rafi Haikal</a></p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div></article>
     <article class="proj" data-case="drape"><figure class="pv"><video data-src="media/work-drape.mp4" data-poster="media/work-drape.webp" muted loop playsinline preload="none" aria-label="The Drape House website, from the studio photographs to the inquiry ticket"></video></figure>
       <div class="pc"><p><a class="pl" href="work/drape-house.html">Drape House</a></p><ul class="svc" aria-label="Services"><li>Web Design</li><li>Interaction Design</li></ul></div></article>
+    <article class="proj" data-case="pp"><figure class="pv"><video data-src="media/work-pp.mp4" data-poster="media/work-pp.webp" muted loop playsinline preload="none" aria-label="Poetic Palettes capturing sixteen colors on the street, then a palette landing on the Hex Map"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/poetic-palettes.html">Poetic Palettes</a></p><ul class="svc" aria-label="Services"><li>App Design</li><li>Generative Music</li><li>Motion Design</li></ul></div></article>
   </section>
   <style>
   /* ideas: a spotlight. One large square in the middle, the others smaller and softer either side */
@@ -867,7 +869,17 @@ document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e
         'We drew from the details of the workroom. Dotted lines stand in for stitching, and one serif runs through the site at a small size, with lots of white space around the photographs.',
         'Navigation, links, and buttons are set as plain words. Hovering over an email address brings up a small paper slip that says “copy.”',
         'We designed the inquiry form as a tailor’s ticket. You tick a service, circle a date, and your notes appear in handwriting. The ticket opens from the word “appointment” in the header of every page.',
-        'We also added structured data to each service page and the FAQ, so search engines and AI tools describe the studio accurately.']}
+        'We also added structured data to each service page and the FAQ, so search engines and AI tools describe the studio accurately.']},
+    pp:{hash:'poetic-palettes',format:'gallery',lede:'An iPhone app that captures colors instead of photos, and plays each palette as music.',
+      details:[['Platform','iPhone'],['Industry','Consumer app'],['Services','App Design<br>Generative Music<br>Motion Design']],
+      gal:[{v:'pp-street',sm:1,ar:'9/16',c:'Capturing the colors on Duane Street.'},{v:'pp-hexmap',sm:1,ar:'16/9',c:'Each color you capture lights up on the Hex Map.'},{i:'pp-store',ar:'2760/1200',c:'The App Store screenshots run together as one strip.'},{v:'pp-grid',sm:1,ar:'9/16',c:'A motion study of the capture grid on Canal Street.'},{v:'pp-building',sm:1,ar:'4/5',c:'A launch carousel that reads as one picture.'},{v:'pp-red',sm:1,ar:'9/16',c:'The grid follows a stack of red crates.'},{i:'pp-header',ar:'7680/3292',c:'The App Store header.'},{v:'pp-every',sm:1,ar:'4/5',c:'A second carousel, about the Hex Map.'},{i:'pp-mark',ar:'4/5',c:'The mark is the grid itself, in white.'}],
+      story:[
+        'Poetic Palettes is an iPhone app that captures the colors around you. Point the camera at a street, a building, or a plant, and it pulls sixteen colors from what it sees.',
+        'We made it as our own project, to explore how the real world, color, and music relate. It started as a web prototype we tested on our phones and became a native iOS app.',
+        'The interface works like an instrument. Every control is outlined, nothing sits on top of the palette, and the only color on screen comes from the palette you have open. Palettes stay as flat squares, sixteen to a grid, with as little text as we could manage.',
+        'Every capture also plays as music. The Listen screen turns a palette into a slow, ambient piece. Harmonious palettes play in major keys and clashing ones in darker modes, on sampled piano, marimba, vibraphone, and soft pads. Each tile brightens as its note sounds.',
+        'The Hex Map holds every color you find. It is a field of all 16,777,216 colors, dark until you capture one, and you can pinch to zoom across it.',
+        'We designed the App Store listing and launch posts to match the app, with black backgrounds and flat squares. The screenshots run together as one continuous strip, and the carousels read as one picture as you swipe.']}
   };
   const ORDER=Object.keys(CASES),byHash={};ORDER.forEach(k=>byHash[CASES[k].hash]=k);
   const home=$('#home'),cv=$('#case'),EASE='cubic-bezier(.65,0,.35,1)';
