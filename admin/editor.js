@@ -4,7 +4,7 @@
    commit to draft. Netlify then deploys the draft preview. Publish merges draft into main. */
 (()=>{
 'use strict';
-const CFG={repo:'conorcellis/goodpoint',draft:'draft',main:'main',api:'https://api.github.com',
+const CFG={repo:'conorcellis/GoodPoint',draft:'draft',main:'main',api:'https://api.github.com',
   draftUrl:'https://draft--goodpoint-site-preview.netlify.app',liveUrl:'https://goodpoint-site-preview.netlify.app'};
 /* local testing only: point the editor at a stand-in GitHub */
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('gp-api'))CFG.api=localStorage.getItem('gp-api');
