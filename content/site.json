@@ -4,8 +4,8 @@
     "description": "GoodPoint is a creative studio in Tribeca, New York. We build brands, websites, and the systems behind them for associations, foundations, newsrooms, and nonprofits."
   },
   "hero": {
-    "headline": "We make work that moves people.",
-    "intro": "GoodPoint is a creative studio in New York. We build brands, websites, and the systems behind them."
+    "headline": "GoodPoint is a creative technology company in New York",
+    "intro": ""
   },
   "trusted": {
     "label": "Trusted by",
@@ -64,12 +64,12 @@
   "work": {
     "label": "Selected work",
     "order": [
+      "pp",
       "naihc",
       "ofa",
-      "nec",
-      "rafi",
       "drape",
-      "pp"
+      "nec",
+      "rafi"
     ]
   },
   "ideas": {
