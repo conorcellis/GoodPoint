@@ -248,71 +248,55 @@ footer.sitefoot{text-align:center;padding:180px 0 96px}
     <ul class="logos" id="logos"><li><img data-src="logos/social-driver.png" alt="Social Driver" style="--h:20.4px" width="150" height="20"></li><li><img data-src="logos/open-fields-alliance.png" alt="Open Fields Alliance" style="--h:42.6px" width="80" height="43"></li><li><img data-src="logos/fauquier-times.png" alt="Fauquier Times" style="--h:24.0px" width="142" height="24"></li><li><img data-src="logos/naihc.png" alt="National American Indian Housing Council" style="--h:38px" width="132" height="38"></li><li><img data-src="logos/the-philanthropists.png" alt="The Philanthropists" style="--h:26.0px" width="131" height="26"></li><li><img data-src="logos/drape-house.png" alt="Drape House" style="--h:35px" width="69" height="35"></li><li><img data-src="logos/rafi-haikal.svg" alt="Rafi Haikal" style="--h:34.3px" width="185" height="34"></li></ul><!--/cms:trusted-->
   </section>
   <style>
-  /* selected work: one quiet loop per client, wider than the text column */
-  .work{position:relative;left:50%;transform:translateX(-50%);width:min(880px,calc(100vw - 32px));margin:120px 0 0;text-align:center}
-  .work>p{color:var(--g);margin:0 0 40px}
-  .proj{margin:0}
-  .proj+.proj{margin-top:104px}
-  .pv{position:relative;margin:0;aspect-ratio:16/10;border-radius:0;overflow:hidden;background:#eeeeec;cursor:default}
+  /* work and ideas: one grid of different sizes. Case studies and essays sit side by side, each with its name and one plain line under it */
+  .mix{position:relative;left:50%;transform:translateX(-50%);width:min(1280px,calc(100vw - 48px));margin:120px 0 0;text-align:left}
+  .mixh{color:var(--g);margin:0 0 40px;text-align:center}
+  .mixg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:20px;row-gap:64px;align-items:start}
+  .tl{margin:0;min-width:0}
+  .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+  .a-w{--ar:16/9}.a-l{--ar:16/10}.a-q{--ar:1/1}
+  .tl .pv,.tl .icv{position:relative;margin:0;aspect-ratio:var(--ar);overflow:hidden;background:var(--wash);border-radius:0}
   .pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.008);backface-visibility:hidden}
-  .pc{max-width:500px;margin:20px auto 0}
-  .pc p{margin:0}
+  .tl .sp{display:block;color:inherit;text-decoration:none;cursor:pointer}
+  .tl .sp[data-soon],.tl .pl[data-soon]{cursor:default}
+  .tl .icv{transition:transform .7s var(--e)}
+  @media (hover:hover){.tl .sp:not([data-soon]):hover .icv{transform:scale(.992)}}
+  .icv img,.icv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}.icv img.in,.icv video.in{opacity:1}
+  .tl .pc{margin:16px 0 0;max-width:34em}
+  .tl .pc p{margin:0;text-wrap:pretty}
+  .tl .pd{color:var(--g)}
+  .tl .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;background:var(--wash);font-size:12.5px;line-height:1;vertical-align:2px}
+  .mixg .svc{display:none}
+  .proj .pc>p:first-child{width:fit-content}.proj .pc>p.pd{cursor:auto}
   .svc{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .svc li{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:0;font-size:12.5px;line-height:1;color:var(--ink);background:var(--wash);cursor:default}
-  @media (max-width:600px){.work{margin-top:88px;width:calc(100vw - 24px)}.proj+.proj{margin-top:72px}.pv{border-radius:0}.pc{padding:0 10px}}
+  @media (max-width:900px){.mixg{column-gap:14px;row-gap:52px}.s4 .pd{display:none}}
+  @media (max-width:700px){.mix{margin-top:88px;width:calc(100vw - 24px)}.mixg{grid-template-columns:1fr;row-gap:48px}.s12,.s8,.s6,.s4{grid-column:auto}.a-w,.a-l{--ar:16/10}.a-q.idea{--ar:4/3}.s4 .pd{display:block}.tl .pc{padding:0 2px}}
   </style>
-  <section class="work" aria-label="Selected work"><!--cms:work-->
-    <p>Selected work</p>
-    <article class="proj" data-case="pp"><figure class="pv"><video data-src="media/work-pp.mp4" data-poster="media/work-pp.webp" muted loop playsinline preload="none" aria-label="Poetic Palettes capturing sixteen colors on the street, then a palette landing on the Hex Map"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/poetic-palettes.html">Poetic Palettes</a></p><ul class="svc" aria-label="Services"><li>App Design</li><li>Generative Music</li><li>Motion Design</li></ul></div></article>
-    <article class="proj" data-case="naihc"><figure class="pv"><video data-src="media/work-naihc.mp4" data-poster="media/work-naihc.webp" muted loop playsinline preload="none" aria-label="NAIHC brand guidelines, then their social graphics tool making a post"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/naihc.html">National American Indian Housing Council</a></p><ul class="svc" aria-label="Services"><li>Brand Guidelines</li><li>Custom Design Software</li></ul></div></article>
-    <article class="proj" data-case="ofa"><figure class="pv"><video data-src="media/work-ofa.mp4" data-poster="media/work-ofa.webp" muted loop playsinline preload="none" aria-label="The Open Fields Alliance website, playing on a desktop and a phone"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/open-fields-alliance.html">Open Fields Alliance</a></p><ul class="svc" aria-label="Services"><li>Website</li><li>Communications Strategy</li><li>Email Marketing</li></ul></div></article>
-    <article class="proj" data-case="drape"><figure class="pv"><video data-src="media/work-drape.mp4" data-poster="media/work-drape.webp" muted loop playsinline preload="none" aria-label="The Drape House website, from the studio photographs to the inquiry ticket"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/drape-house.html">Drape House</a></p><ul class="svc" aria-label="Services"><li>Web Design</li><li>Interaction Design</li></ul></div></article>
-    <article class="proj" data-case="nec"><figure class="pv"><video data-src="media/work-nec.mp4" data-poster="media/work-nec.webp" muted loop playsinline preload="none" aria-label="The New Energy Crisis brand, its microsite, and the printed edition"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/the-new-energy-crisis.html">The New Energy Crisis</a></p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Publication Design</li></ul></div></article>
-    <article class="proj" data-case="rafi"><figure class="pv"><video data-src="media/work-rafi.mp4" data-poster="media/work-rafi.webp" muted loop playsinline preload="none" aria-label="The Rafi Haikal mark with moving water and architecture inside it"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/rafi-haikal.html">Rafi Haikal</a></p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div></article><!--/cms:work-->
-  </section>
-  <style>
-  /* ideas: a spotlight. One large square in the middle, the others smaller and softer either side */
-  .ideas{position:relative;left:50%;transform:translateX(-50%);width:100vw;margin:120px 0 0;text-align:center}
-  .ipin>p{color:var(--g);margin:0 0 40px}
-  .spot{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 calc(50vw - min(440px,76vw)/2) 6px;margin:0;list-style:none;scrollbar-width:none;outline:0}
-  .spot::-webkit-scrollbar{display:none}
-  .spot li{flex:none;scroll-snap-align:center}
-  .sp{display:block;width:min(440px,76vw);text-decoration:none;color:inherit;cursor:pointer;transform-origin:50% 50%;will-change:transform,opacity}
-  .sp .icv{position:relative;margin:0;aspect-ratio:1;width:100%;max-width:none;padding:0;border-radius:0;overflow:hidden;background:var(--wash)}
-  .icap{position:relative;width:min(440px,76vw);margin:20px auto 0;transition:height .5s var(--e)}
-  .icap .ln{position:absolute;left:0;right:0;top:0;transition:opacity .4s ease,transform .55s var(--e)}
-  .icap .ln.pre{opacity:0;transform:translateY(8px)}.icap .ln.out{opacity:0;transform:translateY(-6px);transition-duration:.25s,.4s}
-  .icap span{display:block}.icap .d{color:var(--g)}
-  .icap .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:6px;border-radius:0;background:var(--wash);font-size:12px;line-height:1;vertical-align:2px}
-  #idots{margin:14px auto 0}
-  .icv img,.icv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}.icv img.in,.icv video.in{opacity:1}
-  /* placeholder covers: a slow drifting gradient in each square */
-  .gr{position:absolute;inset:0;overflow:hidden;background:var(--b0)}
-  .gr::before,.gr::after{content:"";position:absolute;inset:-40%;filter:blur(40px);will-change:transform}
-  .gr::before{background:radial-gradient(40% 45% at 30% 35%,var(--b1),transparent 70%),radial-gradient(45% 40% at 72% 70%,var(--b2),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
-  .gr::after{background:radial-gradient(35% 35% at 65% 30%,var(--b3),transparent 70%);mix-blend-mode:soft-light;animation:drift2 28s ease-in-out infinite alternate}
-  @keyframes drift{0%{transform:translate(-6%,-4%) rotate(0deg) scale(1)}50%{transform:translate(5%,6%) rotate(25deg) scale(1.08)}100%{transform:translate(-3%,8%) rotate(-12deg) scale(1)}}
-  @keyframes drift2{0%{transform:translate(8%,4%) rotate(0deg)}100%{transform:translate(-8%,-6%) rotate(-40deg)}}
-  .g1{--b0:#dfe9f6;--b1:#7fb2f0;--b2:#c9dcf7;--b3:#fff}
-  .g2{--b0:#f2ece4;--b1:#f3b48c;--b2:#f6dcc6;--b3:#fff6ec}
-  .g3{--b0:#e6ece6;--b1:#9fc4a7;--b2:#dbe8d6;--b3:#f7fbf2}
-  /* the page scrolls straight past; a click on a side card or a dot brings the next idea to the middle */
-  .ideas .spot{overflow:hidden;scroll-snap-type:none}
-  @media (max-width:600px){.ideas{margin-top:88px}}
-  </style>
-  <section class="ideas" aria-labelledby="ideas-h">
-    <div class="ipin"><!--cms:ideas-->
-    <p id="ideas-h">Ideas</p>
-    <ul class="spot" id="spot" tabindex="0" aria-label="Ideas"><li><a class="sp" href="ideas/agentic-creative-work.html" data-t="The Three Levels of Agentic Creative Work" data-d="Recipes, procedural systems, and open composition, and who should use which." data-new><figure class="icv"><video class="in" data-src="media/ideas/agentic-teal.mp4" poster="media/ideas/agentic-teal.webp" muted loop playsinline preload="none" aria-hidden="true"></video></figure></a></li><li><a class="sp" href="#" data-soon data-t="Make Guidelines Your Team Actually Uses" data-d="Why brand guidelines work better on the web than in a PDF."><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Start With the System" data-d="How small brand tools let a small team make studio-level work."><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a></li><li><a class="sp" href="#" data-soon data-t="Find Out What Your Members Want to Hear" data-d="Turning a member survey into a year of newsletters and reports."><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a></li></ul><!--/cms:ideas-->
-    <div class="icap" id="icap" aria-live="polite"></div>
-    <div id="idots"></div>
-    </div>
+  <section class="mix" aria-label="Work and ideas"><!--cms:work-->
+    <p class="mixh">Work and ideas</p>
+    <div class="mixg">
+    <article class="proj tl s12 a-w" data-case="pp"><figure class="pv"><video data-src="media/work-pp.mp4" data-poster="media/work-pp.webp" muted loop playsinline preload="none" aria-label="Poetic Palettes capturing sixteen colors on the street, then a palette landing on the Hex Map"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/poetic-palettes.html">Poetic Palettes</a></p><p class="pd">An iPhone app that captures colors instead of photos, and plays each palette as music.</p><ul class="svc" aria-label="Services"><li>App Design</li><li>Generative Music</li><li>Motion Design</li></ul></div></article>
+    <article class="proj tl s8 a-l" data-case="naihc"><figure class="pv"><video data-src="media/work-naihc.mp4" data-poster="media/work-naihc.webp" muted loop playsinline preload="none" aria-label="NAIHC brand guidelines, then their social graphics tool making a post"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/naihc.html">National American Indian Housing Council</a></p><p class="pd">A guidelines site, and a tool that puts the brand to work.</p><ul class="svc" aria-label="Services"><li>Brand Guidelines</li><li>Custom Design Software</li></ul></div></article>
+    <article class="idea tl s4 a-q"><a class="sp" href="ideas/agentic-creative-work.html" tabindex="-1" aria-hidden="true"><figure class="icv"><video class="in" data-src="media/ideas/agentic-teal.mp4" poster="media/ideas/agentic-teal.webp" muted loop playsinline preload="none" aria-hidden="true"></video></figure></a>
+      <div class="pc"><p><a class="pl" href="ideas/agentic-creative-work.html">The Three Levels of Agentic Creative Work</a><span class="new">New</span></p><p class="pd">Recipes, procedural systems, and open composition, and who should use which.</p></div></article>
+    <article class="idea tl s4 a-q"><a class="sp" href="#" data-soon tabindex="-1" aria-hidden="true"><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a>
+      <div class="pc"><p><a class="pl" href="#" data-soon>Make Guidelines Your Team Actually Uses</a></p><p class="pd">Why brand guidelines work better on the web than in a PDF.</p></div></article>
+    <article class="proj tl s8 a-l" data-case="ofa"><figure class="pv"><video data-src="media/work-ofa.mp4" data-poster="media/work-ofa.webp" muted loop playsinline preload="none" aria-label="The Open Fields Alliance website, playing on a desktop and a phone"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/open-fields-alliance.html">Open Fields Alliance</a></p><p class="pd">A new website for LGBTQ+ people in food and agriculture, launched with their new name.</p><ul class="svc" aria-label="Services"><li>Website</li><li>Communications Strategy</li><li>Email Marketing</li></ul></div></article>
+    <article class="proj tl s6 a-l" data-case="drape"><figure class="pv"><video data-src="media/work-drape.mp4" data-poster="media/work-drape.webp" muted loop playsinline preload="none" aria-label="The Drape House website, from the studio photographs to the inquiry ticket"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/drape-house.html">Drape House</a></p><p class="pd">A website for a tailoring and dressmaking atelier in New York’s Garment District.</p><ul class="svc" aria-label="Services"><li>Web Design</li><li>Interaction Design</li></ul></div></article>
+    <article class="proj tl s6 a-l" data-case="nec"><figure class="pv"><video data-src="media/work-nec.mp4" data-poster="media/work-nec.webp" muted loop playsinline preload="none" aria-label="The New Energy Crisis brand, its microsite, and the printed edition"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/the-new-energy-crisis.html">The New Energy Crisis</a></p><p class="pd">Brand, microsite, and print edition for a series on Virginia’s data center boom.</p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Publication Design</li></ul></div></article>
+    <article class="idea tl s4 a-q"><a class="sp" href="#" data-soon tabindex="-1" aria-hidden="true"><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a>
+      <div class="pc"><p><a class="pl" href="#" data-soon>Start With the System</a></p><p class="pd">How small brand tools let a small team make studio-level work.</p></div></article>
+    <article class="proj tl s4 a-q" data-case="rafi"><figure class="pv"><video data-src="media/work-rafi.mp4" data-poster="media/work-rafi.webp" muted loop playsinline preload="none" aria-label="The Rafi Haikal mark with moving water and architecture inside it"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/rafi-haikal.html">Rafi Haikal</a></p><p class="pd">An identity and website for architect Rafi Haikal, built around a mark that doubles as a window.</p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div></article>
+    <article class="idea tl s4 a-q"><a class="sp" href="#" data-soon tabindex="-1" aria-hidden="true"><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a>
+      <div class="pc"><p><a class="pl" href="#" data-soon>Find Out What Your Members Want to Hear</a></p><p class="pd">Turning a member survey into a year of newsletters and reports.</p></div></article>
+    </div><!--/cms:work-->
   </section>
   <footer class="sitefoot">
     
@@ -694,7 +678,7 @@ if(!field){
    (location.protocol==='file:'?Promise.resolve(u):fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>u))
    .then(x=>{img.src=x;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>img.classList.add('in'))})};
  const near=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){near.disconnect();imgs.forEach(load)}},{rootMargin:'800px 0px'});
- near.observe(document.querySelector('.ideas'))}
+ near.observe(document.querySelector('.mix'))}
 
 /* selected work: load each film when it gets close, play only while it is on screen */
 {
@@ -708,7 +692,7 @@ if(!field){
   const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);near.unobserve(e.target)}}),{rootMargin:'600px 0px'});vs.forEach(v=>near.observe(v));
   const io2=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.dataset.on=1;if(v.src&&!reduce)v.play().catch(()=>{})}else{delete v.dataset.on;v.pause()}}),{threshold:.35});
   vs.forEach(v=>{io2.observe(v);keepPlaying(v,()=>!!v.dataset.on)});
-  if(M&&!reduce){const ps=[...document.querySelectorAll('.proj')];ps.forEach(p=>{p.style.opacity=0});
+  if(M&&!reduce){const ps=[...document.querySelectorAll('.mixg .tl')];ps.forEach(p=>{p.style.opacity=0});
     const io3=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io3.unobserve(e.target);M.animate(e.target,{opacity:[0,1],y:[24,0]},{type:'spring',visualDuration:.7,bounce:.15})}),{rootMargin:'0px 0px -12% 0px'});
     ps.forEach(p=>io3.observe(p))}
 }
@@ -727,97 +711,25 @@ if(!field){
 /* ideas: the full entries come later, so the links stay put for now */
 document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 
-/* ideas spotlight: the centred card is full size and its title shows below; one liquid pill tracks the scroll;
-   click a side card or a dot to glide it in */
-{
-  const row=document.getElementById('spot'),cards=[...row.querySelectorAll('.sp')],cap=document.getElementById('icap'),dots=document.getElementById('idots'),N=cards.length;
-  const pd=pillDots(dots,N,i=>`<button type="button" aria-label="Show idea ${i+1}"><i></i></button>`),btns=pd.items;
-  let cur=-1,raf2=0;
-  const step=()=>cards[0].parentNode.offsetWidth+16;
-  /* keep the caption box as tall as the live line, even if it was measured before the type or layout settled */
-  const capRO=new ResizeObserver(()=>{const ln=cap.querySelector('.ln:not(.out)');if(ln&&ln.offsetHeight)cap.style.height=ln.offsetHeight+'px'});
-  function caption(i,instant){
-    const c=cards[i],ln=document.createElement('div');ln.className='ln'+(instant||reduce?'':' pre');
-    const t=document.createElement('span');t.className='t';t.textContent=c.dataset.t;
-    if(c.hasAttribute('data-new')){const n=document.createElement('span');n.className='new';n.textContent='New';t.appendChild(n)}
-    const d=document.createElement('span');d.className='d';d.textContent=c.dataset.d;ln.append(t,d);
-    cap.querySelectorAll('.ln').forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),420)});
-    cap.appendChild(ln);cap.style.height=ln.offsetHeight+'px';capRO.disconnect();capRO.observe(ln);
-    if(!instant&&!reduce)requestAnimationFrame(()=>requestAnimationFrame(()=>ln.classList.remove('pre')));
-  }
-  function paint(){raf2=0;const mid=innerWidth/2;let best=0,bd=1e9;
-    cards.forEach((c,i)=>{const r=c.parentNode.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-mid),k=Math.min(1,d/(r.width+16));if(d<bd){bd=d;best=i}
-      if(!reduce){const e=k*k*(3-2*k);c.style.transform=`scale(${(1-.14*e).toFixed(4)})`;c.style.opacity=(1-.5*e).toFixed(3)}});
-    /* the pill: its leading edge runs ahead, its tail catches up */
-    pd.set(Math.max(0,Math.min(N-1,row.scrollLeft/step())));
-    if(best!==cur){const first=cur<0;cur=best;caption(best,first)}}
-  /* the page scrolls past the ideas normally. You move between them by clicking a side card or a dot,
-     or with the arrow keys once the row has focus */
-  const at=i=>{const li=cards[i].parentNode;return li.offsetLeft-(row.clientWidth-li.offsetWidth)/2};
-  let idx=0,tw=null;
-  function slide(i,instant){row._anim&&row._anim.stop&&row._anim.stop();const to=at(i),from=row.scrollLeft;tw=null;
-    if(instant||reduce||Math.abs(to-from)<1){row.scrollLeft=to;return}
-    const t0=performance.now(),dur=Math.abs(to-from)>step()*1.5?1000:750,ez=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,me=tw={};
-    const f=t=>{if(tw!==me)return;const k=Math.min(1,(t-t0)/dur);row.scrollLeft=from+(to-from)*ez(k);if(k<1)requestAnimationFrame(f);else tw=null};
-    requestAnimationFrame(f)}
-  function go(i){i=Math.max(0,Math.min(N-1,i));if(i===idx)return;idx=i;slide(i)}
-  btns.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
-  cards.forEach((c,i)=>c.addEventListener('click',e=>{if(i!==cur){e.preventDefault();e.stopImmediatePropagation();go(i)}},true));
-  /* opening an idea works like a case study: its title lifts out of the caption and travels to the top of the page
-     while the rest fades, then the idea's page loads with the title already in place */
-  cards.forEach((c,i)=>c.addEventListener('click',e=>{
-    if(i!==cur||c.hasAttribute('data-soon')||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;
-    const t=cap.querySelector('.ln:not(.out) .t'),tn=t&&t.firstChild;if(!tn)return;e.preventDefault();
-    const rg=document.createRange();rg.selectNodeContents(tn);const r=rg.getBoundingClientRect();
-    const tag=document.createElement('div');tag.className='ctag';tag.textContent=c.dataset.t;tag.style.whiteSpace='nowrap';
+/* opening an idea works like a case study: its title lifts out of the grid and travels to the top of the page
+   while the rest fades, then the idea's page loads with the title already in place */
+document.querySelectorAll('.mixg .idea').forEach(card=>{
+  const t=card.querySelector('.pc .pl'),cover=card.querySelector('.sp');
+  const go=e=>{
+    if(t.hasAttribute('data-soon')||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;
+    e.preventDefault();
+    const rg=document.createRange();rg.selectNodeContents(t);const r=rg.getBoundingClientRect();
+    const tag=document.createElement('div');tag.className='ctag';tag.textContent=t.textContent;tag.style.whiteSpace='nowrap';
     Object.assign(tag.style,{left:r.left+'px',top:r.top+'px'});document.body.appendChild(tag);t.style.visibility='hidden';
     const w=tag.offsetWidth,tl=(innerWidth-w)/2,tt=innerWidth<=600?96:120;tag.style.left=tl+'px';tag.style.top=tt+'px';
     tag.animate([{transform:`translate(${r.left-tl}px,${r.top-tt}px)`},{transform:'none'}],{duration:850,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
     document.querySelectorAll('#home').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease',fill:'forwards'}));
-    try{sessionStorage.setItem('gpFly',c.dataset.t)}catch(_){}
-    setTimeout(()=>{location.href=c.href},860);
+    try{sessionStorage.setItem('gpFly',t.textContent)}catch(_){}
+    setTimeout(()=>{location.href=t.href},860);
     addEventListener('pageshow',ev=>{if(ev.persisted){tag.remove();t.style.visibility='';document.querySelectorAll('#home').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}},{once:true});
-  }));
-  row.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&idx<N-1){e.preventDefault();go(idx+1)}if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();go(idx-1)}});
-  /* touch: the whole Ideas area, the pictures, captions and dots, works like the hero cards. The row follows the finger from the first few pixels, and letting go
-     throws it to the next or previous idea with the finger's speed, on a quick spring with no wobble.
-     Vertical drags still scroll the page */
-  {
-    let pid=null,sx=0,sy=0,sl=0,lx=0,lt=0,v=0,lock=0,dragged=false;
-    const zone=row.closest('.ipin')||row;zone.style.touchAction='pan-y';
-    zone.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;pid=e.pointerId;sx=lx=e.clientX;sy=e.clientY;sl=row.scrollLeft;lt=performance.now();v=0;lock=0;dragged=false});
-    zone.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
-      if(!lock){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){lock=-1;return}if(Math.abs(dx)<6)return;
-        lock=1;tw=null;row._anim&&row._anim.stop&&row._anim.stop();sl=row.scrollLeft+dx;try{zone.setPointerCapture(pid)}catch(_){}}
-      if(lock!==1)return;
-      const now=performance.now();v=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;dragged=true;row.scrollLeft=sl-dx});
-    const end=e=>{if(e.pointerId!==pid)return;pid=null;if(lock!==1)return;
-      const dx=e.clientX-sx;let i=idx;
-      if(dx<-60||v<-.4)i=idx+1;else if(dx>60||v>.4)i=idx-1;
-      glide(i,-v*1000)};
-    function glide(i,vel){
-      idx=Math.max(0,Math.min(N-1,i));const to=at(idx),from=row.scrollLeft;tw=null;row._anim&&row._anim.stop&&row._anim.stop();
-      if(M&&!reduce)row._anim=M.animate(from,to,{type:'spring',visualDuration:.42,bounce:0,velocity:vel,onUpdate:x=>{row.scrollLeft=x}});
-      else if(reduce)row.scrollLeft=to;
-      else{const t0=performance.now(),me=tw={};const f=t=>{if(tw!==me)return;const k=Math.min(1,(t-t0)/380);row.scrollLeft=from+(to-from)*(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f);else tw=null};requestAnimationFrame(f)}}
-    /* trackpads: one sideways two-finger swipe moves one idea. The swipe's momentum tail is ignored, so a single
-       gesture never skips two; vertical scrolling passes through to the page */
-    let acc=0,quiet=0,spent=false;
-    zone.addEventListener('wheel',e=>{
-      if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
-      e.preventDefault();clearTimeout(quiet);quiet=setTimeout(()=>{acc=0;spent=false},180);
-      if(spent)return;acc+=e.deltaX;
-      if(Math.abs(acc)>28){spent=true;const d=Math.sign(acc);if(idx+d>=0&&idx+d<N)glide(idx+d,d*1200)}
-    },{passive:false});
-    zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
-    /* a swipe that ends on a card or a dot shouldn't open or press it */
-    zone.addEventListener('click',e=>{if(dragged){dragged=false;e.preventDefault();e.stopImmediatePropagation()}},true);
-  }
-  row.addEventListener('scroll',()=>{if(!raf2)raf2=requestAnimationFrame(paint)},{passive:true});
-  addEventListener('resize',()=>{slide(idx,true);paint();const ln=cap.querySelector('.ln:not(.out)');if(ln)cap.style.height=ln.offsetHeight+'px'});
-  document.fonts&&document.fonts.ready.then(()=>{const ln=cap.querySelector('.ln:not(.out)');if(ln)cap.style.height=ln.offsetHeight+'px';slide(idx,true);paint()});
-  slide(0,true);paint();
-}
+  };
+  t.addEventListener('click',go);cover.addEventListener('click',go);
+});
 
 /* case studies: each opens in place and reads as a short story. The client's name lifts out of its card
    and becomes the page title while the rest of the page fades. Back reverses it; Next project does the same */

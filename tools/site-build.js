@@ -55,13 +55,27 @@ function home(src,C,o){
   src=region(src,'hero',`<h1${ed('hero.headline')}>${esc(S.hero.headline)}</h1>\n  <p${ed('hero.intro')}>${esc(S.hero.intro)}</p>`);
   src=region(src,'trusted',`\n    <p${ed('trusted.label')}>${esc(S.trusted.label)}</p>\n    <ul class="logos" id="logos">${S.trusted.logos.filter(l=>o.edit||!l.hidden).map(l=>
     `<li><img data-src="${esc(l.src)}" alt="${esc(l.name)}" style="--h:${esc(l.height)}${l.hidden?';opacity:.25':''}" width="${l.w}" height="${l.h}"></li>`).join('')}</ul>`);
-  src=region(src,'work',`\n    <p${ed('work.label')}>${esc(S.work.label)}</p>\n`+shown.map(k=>{const c=C.cases[k];
-    return `    <article class="proj" data-case="${k}"${c.hidden?' style="opacity:.35"':''}><figure class="pv"><video data-src="media/work-${k}.mp4" data-poster="media/work-${k}.webp" muted loop playsinline preload="none" aria-label="${esc(c.filmLabel)}"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/${c.slug}.html"${ed('case:'+k+':name')}>${esc(c.name)}</a></p><ul class="svc" aria-label="Services">${(c.services||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></article>`}).join('\n'));
-  src=region(src,'ideas',`\n    <p id="ideas-h"${ed('ideas.label')}>${esc(S.ideas.label)}</p>\n    <ul class="spot" id="spot" tabindex="0" aria-label="Ideas">${S.ideas.cards.filter(c=>o.edit||!c.hidden).map(c=>{
-    const e=c.essay&&C.ideas[c.essay],live=e&&(o.edit||!e.hidden),cv=c.cover||{};
+  /* work and ideas share one grid. Case studies keep the order from the list of pages and ideas keep theirs;
+     the build lays them into rows of different sizes from a repeating set of row shapes */
+  const caseTile=(k,sz)=>{const c=C.cases[k];
+    return `    <article class="proj tl ${sz}" data-case="${k}"${c.hidden?' style="opacity:.35"':''}><figure class="pv"><video data-src="media/work-${k}.mp4" data-poster="media/work-${k}.webp" muted loop playsinline preload="none" aria-label="${esc(c.filmLabel)}"></video></figure>
+      <div class="pc"><p><a class="pl" href="work/${c.slug}.html"${ed('case:'+k+':name')}>${esc(c.name)}</a></p><p class="pd">${esc(c.lede)}</p><ul class="svc" aria-label="Services">${(c.services||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></article>`};
+  const ideaTile=(c,sz)=>{const e=c.essay&&C.ideas[c.essay],live=e&&(o.edit||!e.hidden),cv=c.cover||{},href=live?`ideas/${e.slug}.html`:'#',soon=live?'':' data-soon';
     const fig=cv.video?`<video class="in" data-src="${esc(cv.video)}.mp4" poster="${esc(cv.video)}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`:cv.image?`<img alt="" data-src="${esc(cv.image)}.webp">`:'';
-    return `<li><a class="sp" href="${live?`ideas/${e.slug}.html`:'#'}"${live?'':' data-soon'} data-t="${esc(live?e.title:c.title)}" data-d="${esc(c.text)}"${c.new&&live?' data-new':''}><figure class="icv">${fig}</figure></a></li>`}).join('')}</ul>`);
+    return `    <article class="idea tl ${sz}"${c.hidden?' style="opacity:.35"':''}><a class="sp" href="${href}"${soon} tabindex="-1" aria-hidden="true"><figure class="icv">${fig}</figure></a>
+      <div class="pc"><p><a class="pl" href="${href}"${soon}>${esc(live?e.title:c.title)}</a>${c.new&&live?'<span class="new">New</span>':''}</p><p class="pd">${esc(c.text)}</p></div></article>`};
+  const cq=shown.slice(),iq=S.ideas.cards.filter(c=>o.edit||!c.hidden);
+  /* row shapes: c = case study, i = idea, then its width in twelfths and its shape */
+  const SHAPES=[[['c',12,'w']],[['c',8,'l'],['i',4,'q']],[['i',4,'q'],['c',8,'l']],[['c',6,'l'],['c',6,'l']],[['i',4,'q'],['c',4,'q'],['i',4,'q']]];
+  const need=sh=>({c:sh.filter(x=>x[0]==='c').length,i:sh.filter(x=>x[0]==='i').length});
+  const tiles=[];let n=0;
+  while(cq.length||iq.length){
+    let sh=null;
+    for(let t=0;t<SHAPES.length&&!sh;t++){const cand=SHAPES[(n+t)%SHAPES.length],q=need(cand);if(q.c<=cq.length&&q.i<=iq.length&&(q.c||!cq.length||!iq.length)){sh=cand;n+=t+1}}
+    if(!sh)sh=cq.length?(cq.length>1?[['c',6,'l'],['c',6,'l']]:[['c',12,'w']]):[['i',4,'q'],['i',4,'q'],['i',4,'q']].slice(0,Math.min(3,iq.length));
+    for(const[t,w,a]of sh){const sz=`s${w} a-${a}`;if(t==='c'&&cq.length)tiles.push(caseTile(cq.shift(),sz));else if(t==='i'&&iq.length)tiles.push(ideaTile(iq.shift(),sz))}
+  }
+  src=region(src,'work',`\n    <p class="mixh"${ed('work.label')}>${esc(S.work.label)}</p>\n    <div class="mixg">\n`+tiles.join('\n')+`\n    </div>`);
   src=region(src,'place',`<p class="ft-r g ft-gap"${ed('footer.place')}>${esc(S.footer.place)}</p>`);
   src=code(src,'cases','const CASES={\n'+shown.map(k=>`    ${k}:${json(caseData(C.cases[k]))}`).join(',\n')+'\n  };');
   const Q=S.contact.steps.map(s=>{const q={k:esc(s.label),q:esc(s.question),h:esc(s.hint),o:s.options};if(s.multiple)q.multi=true;if(s.optional)q.skip=true;return q});

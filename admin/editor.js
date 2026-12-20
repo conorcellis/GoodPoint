@@ -365,8 +365,8 @@ function renderHome(){
   panel.innerHTML=`${backBtn}<h1 class="ftitle">Homepage</h1><p class="fsub">Click any text on the page to change it, or use these fields.</p>
   <div class="sec">${fld('Headline','hero.headline',{area:1})}${fld('Introduction','hero.intro',{area:1})}</div>
   <div class="sec"><h3>Trusted by</h3>${fld('Heading','trusted.label')}<div class="items">${logos}</div><p class="note">To add a logo, send the file to Claude in chat.</p></div>
-  <div class="sec"><h3>Selected work</h3>${fld('Heading','work.label')}<p class="g">Order and visibility are set in the list of pages.</p></div>
-  <div class="sec"><h3>Ideas</h3>${fld('Heading','ideas.label')}<div class="items">${cards}</div><p class="note">Cover images and films for the cards come through chat.</p></div>
+  <div class="sec"><h3>Work and ideas</h3>${fld('Heading','work.label')}<p class="g">Case studies and ideas share one grid. The order and visibility of case studies are set in the list of pages, and ideas fill in between them in the order below.</p></div>
+  <div class="sec"><h3>Ideas</h3><div class="items">${cards}</div><p class="note">Cover images and films for the cards come through chat.</p></div>
   <div class="sec"><h3>Footer</h3>${fld('Place','footer.place')}</div>
   <div class="sec"><h3>Get in touch</h3><p class="hint">The short form that opens from the top of every page.</p><div class="items">${steps}</div>
     <button class="txt add" type="button" data-act="add" data-list="contact.steps">Add a question</button>
