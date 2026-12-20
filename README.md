@@ -24,6 +24,12 @@ New photos, films, logos and essay figures are added through chat with Claude, t
 - `tools/templates/idea.html` is the frame for an essay.
 - `admin/` is the editor.
 
+## The changing word in the headline
+
+Write a word group in braces in the homepage headline, like `A {creative|technology} company`. On the site the word reshapes into the next one (`morph.js`); screen readers and search engines read "creative and technology". The editor shows the braces so the words can be changed as text.
+
+The letters are drawn from `fonts/saans-outlines.json`, made from the same Saans file the page uses. If the site's font changes, remake it with `python3 tools/saans-outlines.py <font.ttf> fonts/saans-outlines.json` (needs fonttools and uharfbuzz; decompress a woff2 to ttf first). It covers a–z, A–Z, 0–9 and a few marks; a word with any other character stays still.
+
 ## Changing things by hand
 
 1. Change copy in `content/`, or the design in `index.html` outside the marked regions.
