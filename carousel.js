@@ -2,7 +2,8 @@
 // away, and each one melts into another clip when it ends. A sideways drag or swipe spins it.
 // Use: carousel(canvasElement, [{ src, d, x, y, g }], { look, words, middle, scroll }). d is the length in seconds, x and y say where the
 // subject sits (0 to 1), and clips that share a g are never on screen together. look is 'ring', which circles the text, or
-// 'ribbon', a row that glides past. words() returns the height of the text in pixels; middle() the centre line of the ribbon.
+// 'ribbon', a row that glides past. words() returns the height of the text in pixels; middle() the centre line of the ribbon;
+// scroll() the page's scroll position, so scrolling spins it faster.
 
 const VS = `#version 300 es
 in vec2 a; uniform vec4 box; uniform vec2 res; out vec2 px;
@@ -101,7 +102,7 @@ export function carousel(cv, clips, opt = {}) {
   // ---- where they go. spot(i) gives centre, size, haze (0 clear, 1 gone) and depth (1 nearest) for each slot
   let far = 0;                                                                // how far it has travelled, in slots
   const small = () => cv.clientWidth < 700, N = ring ? (small() ? 10 : 9) : (small() ? 6 : 8);
-  function ringSpot(i) {
+  function spot(i) {
     const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
     if (ring) {
       const room = h / 2 - word / 2, big = Math.min(room - 62, w * (small() ? .62 : .3), 430), a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
@@ -112,18 +113,6 @@ export function carousel(cv, clips, opt = {}) {
     return { x: w / 2 + x * gap, y: (opt.middle?.()[0] || h * .4) + t * t * big * .1 + bob, w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .25) / .85) * .86, z: -t, tilt: off * .045 };
   }
 
-  // ---- scrolling down unravels it. opt.scroll() gives [progress 0 to 1, pixels scrolled]. The ring stops turning, cuts open at the
-  // back and straightens into one level line under the words, front clip in the middle, then the line runs off to the left. Scrolling back rewinds it
-  const unravel = () => opt.scroll?.() || [0, 0];
-  function spot(i) {
-    const r = ringSpot(i), [u] = unravel(); if (!ring || u <= 0) return r;
-    const w = cv.clientWidth, h = cv.clientHeight, k = ease(u / .45), go = ease((u - .38) / .62);
-    const a = (i + far) / N * Math.PI * 2, phi = ((a - Math.PI / 2 + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-    const word = opt.words?.() || 120, hl = Math.max(80, Math.min(small() ? Math.min(h * .26, w * .56) : Math.min(h * .32, 300), h / 2 - word / 2 - 46)), gap = Math.max(hl * .84, (w + hl * 1.6) / N), L = gap * N;
-    const lw = Math.min(hl * SHAPE[i % 8], w * .5), lx = w / 2 - phi / (Math.PI * 2) * L - go * (w / 2 + L / 2 + hl), ly = h / 2 + word / 2 + 28 + hl / 2;   // the line sits just under the words and scrolls with them
-    return { x: mix(r.x, lx, k), y: mix(r.y, ly, k), w: mix(r.w, lw, k), h: mix(r.h, hl, k), haze: r.haze * (1 - k), z: r.z * (1 - k), tilt: r.tilt * (1 - k) };
-  }
-
   // ---- a sideways drag or swipe spins it
   let grip = null, push = 0, spin = 0; const PACE = ring ? N / 78 : .13;       // slots a second; one turn of the ring takes 78 seconds
   const slotsPer = dx => -dx / (ring ? (small() ? cv.clientWidth * .98 : Math.min(cv.clientWidth * .43, 860)) * Math.PI * 2 / N : Math.max((opt.middle?.()[1] || 300) * .74, cv.clientWidth / (N - 2.4)));
@@ -132,12 +121,16 @@ export function carousel(cv, clips, opt = {}) {
   const letGo = () => { if (!grip) return; spin = performance.now() - grip.t < 90 ? Math.max(-5, Math.min(5, push)) : 0; grip = null; cv.classList.remove('held'); };
   cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
 
-  let last = 0, slow = 0, seen = 0, lifts = 0, now = 0, on = false, pace = 0;
+  let last = 0, slow = 0, seen = 0, lifts = 0, now = 0, on = false, pace = 0, rush = 0, lastY = opt.scroll?.() ?? 0;
   function frame(ms) {
     if (!on) return; requestAnimationFrame(frame); fit(); if (!W) return; const dt = Math.min(.1, Math.max(0, ms / 1000 - last)); last = ms / 1000; now += dt;
     if (seen++ > 40) { slow += ((dt > .04) - slow) * .02; if (slow > .6 && Q > .45) { Q *= .78; slow = seen = 0; } else if (Q < 1 && slow < .02 && seen > 240 && lifts < 3) { Q = Math.min(1, Q / .78); lifts++; seen = 0; } }   // a machine that can't keep up gets fewer pixels, and gets them back if it was only a slow spell
     for (let i = ready.length; i--;) if (ready[i].bad) ready.splice(i, 1); while (ready.length < 3) ready.push(load());
-    spin *= Math.exp(-dt * 1.3); const still = ring ? 1 - ease(unravel()[0] * 5) : 1; pace += ((grip ? 0 : PACE * still) - pace) * Math.min(1, dt * (still < 1 ? 6 : 1.6)); spin *= still; far += (pace + spin) * dt;
+    spin *= Math.exp(-dt * 1.3); pace += ((grip ? 0 : PACE) - pace) * Math.min(1, dt * 1.6);
+    // scrolling spins it faster, the way it is already turning when you scroll down and backward when you scroll up, then it eases back to its own pace
+    const y = opt.scroll?.() ?? 0, vy = dt > 0 && seen > 1 ? (y - lastY) / dt : 0; lastY = y;
+    rush += (Math.max(-4, Math.min(4, vy * (ring ? .0032 : .002))) - rush) * Math.min(1, dt * (Math.abs(vy) > 1 ? 7 : 1.8));
+    far += (pace + spin + rush) * dt;
     while (slots.length < N) slots.push({ a: null, b: null, melt: 0, show: 0, seed: rnd(50) });
     const spots = slots.map((s, i) => ({ s, i, ...spot(i) })).sort((a, b) => a.z - b.z), shown = p => p.x + p.w / 2 > -40 && p.x - p.w / 2 < cv.clientWidth + 40;
     for (const p of [...spots].reverse()) {                                    // the nearest are filled first
@@ -161,7 +154,7 @@ export function carousel(cv, clips, opt = {}) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(copy.p); gl.uniform1i(copy.u.under, 1); gl.uniform2f(copy.u.res, W, H); gl.uniform4f(copy.u.box, 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   // run only while it can be seen
-  const run = v => { if (v === on) return; on = v; for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; requestAnimationFrame(frame); } };
+  const run = v => { if (v === on) return; on = v; for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; lastY = opt.scroll?.() ?? 0; requestAnimationFrame(frame); } };
   let near = false; const check = () => run(near && !document.hidden);
   new IntersectionObserver(e => { near = e.at(-1).isIntersecting; check(); }).observe(cv); document.addEventListener('visibilitychange', check);
   return true;
