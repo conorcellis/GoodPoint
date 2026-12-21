@@ -645,7 +645,7 @@ if(field){
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();
     if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const t=g.getBoundingClientRect().bottom-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
     return [q.top-f.top+q.height/2,q.height*.94]};
-  Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
+  Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json',{cache:'no-cache'}).then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
     m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on','field-ribbon','field-below'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
