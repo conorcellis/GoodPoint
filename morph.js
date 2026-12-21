@@ -10,7 +10,7 @@
 const els=[...document.querySelectorAll('.mw[data-words]')];
 if(!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 
-const DUR=1350,HOLD=1500,FIRST=1700;
+const DUR=800,HOLD=1150,FIRST=1200;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const spring=(x,d=4.5,f=7.5)=>x<=0?0:x>=1?1:1-Math.exp(-d*x)*(Math.cos(f*x)+d/f*Math.sin(f*x));
@@ -44,17 +44,17 @@ function init(el,F){
     A.g.forEach((p,i)=>{if(!ua.has(i))items.push({s:spans[i],type:'out',x0:p.x,o:i})});
     B.g.forEach((q,j)=>{if(ub.has(j))return;const s=letter(q.ch,q.x,cb);s.style.opacity=0;items.push({s,type:'in',x1:q.x,o:j});keep[j]=s});
     /* each letter gets a little character of its own: travellers crouch, hop and land; leavers tumble up and away; newcomers drop in and bounce */
-    items.forEach(it=>{it.r=rnd(18,38)*(Math.random()<.5?-1:1);it.dx=rnd(-.18,.18)*fs;it.h=rnd(.75,1.15)});
-    const n=Math.max(A.g.length,B.g.length),sp=Math.min(.055,.28/(n-1)),t0=performance.now();
+    items.forEach(it=>{it.r=rnd(25,55)*(Math.random()<.5?-1:1);it.dx=rnd(-.25,.25)*fs;it.h=rnd(.8,1.2)});
+    const n=Math.max(A.g.length,B.g.length),sp=Math.min(.04,.2/(n-1)),t0=performance.now();
     (function step(now){const t=clamp((now-t0)/DUR,0,1);
-      el.style.width=lerp(A.w,B.w,B.w>A.w?ease(clamp(t/.42,0,1)):ease(clamp((t-.35)/.55,0,1)))+'px';   // makes room early for a longer word, gives it back late for a shorter one
+      el.style.width=lerp(A.w,B.w,B.w>A.w?ease(clamp(t/.3,0,1)):ease(clamp((t-.4)/.45,0,1)))+'px';   // makes room early for a longer word, gives it back late for a shorter one
       for(const it of items){const lt=clamp((t-it.o*sp)/(1-sp*(n-1)),0,1);
-        if(it.type==='move'){const e=ease(clamp((lt-.1)/.75,0,1)),land=clamp((lt-.85)/.15,0,1),dir=Math.sign(it.x1-it.x0)||1;
-          const hop=Math.sin(Math.PI*e)*fs*.42*it.h,squash=.16*bell(lt,.06,.06)+.14*bell(lt,.86,.07)-.1*Math.sin(Math.PI*e);
-          pose(it.s,lerp(it.x0,it.x1,spring(clamp((lt-.1)/.8,0,1))),-hop,Math.sin(Math.PI*e)*dir*9,1+squash*.6,1-squash);it.s.style.color=tint(ca,cb,e)}
-        else if(it.type==='out'){const k=ease(clamp(lt/.6,0,1));pose(it.s,it.x0+it.dx*k,-k*fs*.7,it.r*k,1-.25*k,1-.25*k);it.s.style.opacity=1-k}
-        else{const k=clamp((lt-.32)/.68,0,1),y=(1-spring(k,5,11))*-fs*.75,v=Math.abs(1-spring(k,5,11));
-          pose(it.s,it.x1,y,it.r*.45*(1-spring(k,5,11)),1+.12*bell(k,.3,.09),1-.16*bell(k,.3,.09));it.s.style.opacity=clamp(k*3.5,0,1)}}
+        if(it.type==='move'){const e=ease(clamp((lt-.08)/.62,0,1)),dir=Math.sign(it.x1-it.x0)||1;
+          const hop=Math.sin(Math.PI*e)*fs*.6*it.h,squash=.2*bell(lt,.05,.05)+.22*bell(lt,.72,.06)-.12*Math.sin(Math.PI*e);
+          pose(it.s,lerp(it.x0,it.x1,spring(clamp((lt-.08)/.75,0,1),4,12)),-hop,Math.sin(Math.PI*e)*dir*16,1+squash*.7,1-squash);it.s.style.color=tint(ca,cb,e)}
+        else if(it.type==='out'){const k=clamp(lt/.5,0,1),q=1-(1-k)**3;pose(it.s,it.x0+it.dx*q,-q*fs*.85,it.r*q,1-.35*q,1-.35*q);it.s.style.opacity=1-k*k}
+        else{const k=clamp((lt-.18)/.82,0,1),sk=spring(k,4,13);
+          pose(it.s,it.x1,(1-sk)*-fs*.95,it.r*.5*(1-sk),1+.2*bell(k,.22,.07),1-.24*bell(k,.22,.07));it.s.style.opacity=clamp(k*5,0,1)}}
       if(t<1)return requestAnimationFrame(step);
       items.forEach(it=>{if(it.type==='out')it.s.remove()});spans=keep;cur=next;txt.firstChild.nodeValue=words[cur];el.style.width='';busy=false;queue(HOLD)})(t0)}
 
