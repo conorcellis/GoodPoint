@@ -20,7 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"National American Indian Housing Council","headline":"A guidelines site, and a tool that puts the brand to work.","description":"The National American Indian Housing Council supports tribes and tribal housing organizations as they work to provide safe, affordable housing for Native people. Its staff, partners, and vendors all make things with the NAIHC name on them. They had a logo and a set of colors. There was nothing to show anyone how to use them, so each new flyer, post, or slide started from scratch and looked a little different from the last. We organized what they had into a brand guidelines site. It covers the logo, color, type, photography, voice, and co-branding, with an animated version of the mark and files ready to download. Anyone working with NAIHC can open it and find the answer. Guidelines help when people use them, so we built a tool on top. Pick a template, add your words and a photo, and download a finished graphic in every size, already on brand. Now staff make an event announcement or a policy update in a few minutes, without waiting on a designer, and every piece looks like NAIHC.","url":"https://goodpoint.nyc/work/naihc","image":"https://goodpoint.nyc/media/work-naihc.webp","creator":{"@type":"Organization","name":"GoodPoint","url":"https://goodpoint.nyc"},"keywords":"Brand Guidelines, Custom Design Software"}</script>
 <meta name="claude:search" content="A quiet holding site for a New York creative studio in black, white and soft grey, set in one sans. Get in touch, at the far right of the header, opens a short project form that floats over the page. Short looping films show client work; clicking one carries the film into its case study page, with a write-up, stills and a next project. Below sit client logos and an Ideas carousel of square cards with soft moving gradients.">
 <script>(function(){var d=document.documentElement;d.classList.add('js');})()</script>
-<script>/* the band's large headline from the first paint, on the homepage; the field script further down corrects this if the clips can't run */(function(){var d=document.documentElement,h=(/[?&]hero=([a-z]+)/.exec(location.search)||[])[1]||'band';if(/\/(index\.html)?$/.test(location.pathname)&&/^(band|arc|strip)$/.test(h)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('field-on','field-ribbon','field-below')})()</script>
+<script>/* the band's large headline from the first paint, on the homepage; the field script further down corrects this if the clips can't run */(function(){var d=document.documentElement,h=(/[?&]hero=([a-z]+)/.exec(location.search)||[])[1]||'band';if(/\/(index\.html)?$/.test(location.pathname)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(/^(band|arc|strip)$/.test(h))d.classList.add('field-on','field-ribbon','field-below');else if(/^(walk|sheet|slip)$/.test(h))d.classList.add('field-below','scene-on')}})()</script>
 <style>
 /*
 VOICE: a hand-made early web page with one well-made machine on top of it.
@@ -285,6 +285,23 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   .field-on .fold>h1,.field-on .fold>p{position:relative;z-index:1}
   /* the header bar is clear while the field is behind it, so it never slices a clip */
   .field-on.field-top .top{visibility:hidden}
+  /* test heroes from scenes.js, ?hero=walk, ?hero=sheet, ?hero=slip: the large headline and a scene under it, together on one stage */
+  html.scene-on .fold{padding:0;justify-content:flex-start}
+  .scene-on .pile{display:none}
+  .hs-stage{position:relative;margin-left:calc(50% - 50vw);width:100vw;height:100vh;height:100svh;display:flex;flex-direction:column;padding:calc(72px + 8svh) 24px 5svh;box-sizing:border-box}
+  .hs-stage>h1.big{position:relative;height:auto;margin:0;text-align:left;font-family:"GP Reckless",Georgia,serif;font-size:min(9.2vw,190px);line-height:.98;letter-spacing:-.03em}
+  .hs-stage>h1.big .mw{font-family:"GP",system-ui,sans-serif;letter-spacing:-.05em}
+  .hs-scene{position:relative;flex:1;min-height:0;margin-top:4svh}
+  .hs-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+  html.scene-walk .fold{height:420vh;height:420svh;min-height:0}
+  .scene-walk .hs-stage{position:sticky;top:0}
+  .scene-walk .hs-scene{margin-left:-24px;margin-right:-24px}
+  .hs-win{position:absolute;left:0;top:0;transform-origin:50% 50%;border-radius:22px;overflow:hidden;background:#eee;box-shadow:0 18px 40px rgba(0,0,0,.12);will-change:transform,opacity}
+  .hs-win img,.hs-win video,.hs-cell img,.hs-cell video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .hs-cell{position:absolute;border-radius:10px;overflow:hidden;background:#eee;transition:opacity .6s}
+  .hs-scene.hs-one .hs-cell:not(.hs-big){opacity:.22}
+  .hs-cell.hs-big{z-index:5;border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+  @media (max-width:600px){.hs-stage{padding:calc(72px + 6svh) 18px 4svh}.hs-stage>h1.big{font-size:min(14vw,64px);line-height:1}.scene-walk .hs-scene{margin-left:-18px;margin-right:-18px}}
   /* the band hero (and the test heroes ?hero=arc and ?hero=strip): the headline very large at the top in Reckless, aligned with the wordmark, and the clips in the space under it */
   @font-face{font-family:"GP Reckless";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/reckless-standard-m-regular.woff2) format("woff2")}
   .field-below .fold>h1.big{font-family:"GP Reckless",Georgia,serif;font-feature-settings:"kern"}
@@ -632,7 +649,11 @@ $('#close').addEventListener('click',close);veil.addEventListener('click',close)
 /* ?hero=film tries the first screen as a full-screen film instead (film.js) */
 const filmTest=new URLSearchParams(location.search).get('hero')==='film'&&!!document.getElementById('home')&&!document.getElementById('home').hidden;
 if(filmTest){document.documentElement.classList.add('film');const w=document.querySelector('.fold .mw[data-words]');if(w){w.dataset.swap=w.dataset.words;w.removeAttribute('data-words')}import('./film.js')}
-const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
+/* ?hero=walk, ?hero=sheet, ?hero=slip try a scene from scenes.js under the large headline instead */
+const sceneName=new URLSearchParams(location.search).get('hero'),sceneTest=['walk','sheet','slip'].includes(sceneName)&&!reduce&&!!$('#home')&&!$('#home').hidden;
+if(sceneTest){const fold=$('#home .fold'),st=document.createElement('div'),sc=document.createElement('div');st.className='hs-stage';sc.className='hs-scene';fold.prepend(st);st.append($('#home .fold>h1'),sc);
+  Promise.all([import('./scenes.js'),fetch('media/ambient/clips.json?v=3').then(r=>r.json())]).then(([m,l])=>m.scene(sceneName,st,sc,l))}
+const field=!filmTest&&!sceneTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(!field)document.documentElement.classList.remove('field-on','field-ribbon');   // no clips: the still pile shows under the headline
 if(field){
   const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero')||'band',below=['arc','band','strip'].includes(hero),look=hero==='arc'||hero==='band'?hero:hero==='ribbon'||hero==='strip'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // the band is the hero: the headline very large in Reckless, the clips drifting under it. ?hero=ring, orbit, arc and strip show the others
