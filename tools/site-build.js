@@ -48,7 +48,7 @@ function caseData(c){
 /* a word group in the headline, {creative|technology}, becomes one word that reshapes into the next (morph.js).
    Screen readers and search engines read all of them; the editor shows the braces so they can be edited as text */
 const morphWords=t=>esc(t).replace(/\{([^{}]+)\}/g,(m,g)=>{const w=g.split('|').map(x=>x.trim()).filter(Boolean);if(!w.length)return '';
-  return w.length<2?w[0]:`<span class="mw" data-words="${w.join('|')}"><span class="mw-t" aria-hidden="true">${w[0]}</span><span class="vh">${w.slice(0,-1).join(', ')} and ${w[w.length-1]}</span></span>`});
+  return w.length<2?w[0]:`<span class="mw" data-words="${w.join('|')}"><span class="mw-t" aria-hidden="true">${w[0]}</span><span class="vh">${w.slice(0,-1).join(', ')} and ${w[w.length-1]}</span></span><br class="mw-br">`});
 
 function home(src,C,o){
   const ed=p=>o.edit?` data-cms="${p}"`:'',S=C.site;
@@ -57,7 +57,7 @@ function home(src,C,o){
   src=meta(src,/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(S.meta.description)}">`);
   src=meta(src,/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(S.meta.title)}">`);
   src=meta(src,/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(S.meta.description)}">`);
-  src=region(src,'hero',`<h1${ed('hero.headline')}>${o.edit?esc(S.hero.headline):morphWords(S.hero.headline)}</h1>\n  <p${ed('hero.intro')}>${esc(S.hero.intro)}</p>`);
+  src=region(src,'hero',`<h1${!o.edit&&/\{[^{}]+\}/.test(S.hero.headline)?' class="big"':''}${ed('hero.headline')}>${o.edit?esc(S.hero.headline):morphWords(S.hero.headline)}</h1>\n  <p${ed('hero.intro')}>${esc(S.hero.intro)}</p>`);
   src=region(src,'trusted',`\n    <p${ed('trusted.label')}>${esc(S.trusted.label)}</p>\n    <ul class="logos" id="logos">${S.trusted.logos.filter(l=>o.edit||!l.hidden).map(l=>
     `<li><img data-src="${esc(l.src)}" alt="${esc(l.name)}" style="--h:${esc(l.height)}${l.hidden?';opacity:.25':''}" width="${l.w}" height="${l.h}"></li>`).join('')}</ul>`);
   /* work and ideas share one grid. Case studies keep the order from the list of pages and ideas keep theirs;
