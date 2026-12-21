@@ -1,4 +1,4 @@
-/* The hero: the first screen as a full-screen film (?hero=ring or ?hero=ribbon shows the old ring or strip).
+/* Test hero: the first screen as a full-screen film (index.html?hero=film).
    Clips fill the screen edge to edge (three side by side on wide screens) and cut every 2.3 seconds. Both words of the
    statement are on screen: the one in use sits in the line, the other waits, dimmed, on the line above, and on each cut
    they swap. A fine grain sits over the footage. A small switch tries colours for the words: white, each word its own

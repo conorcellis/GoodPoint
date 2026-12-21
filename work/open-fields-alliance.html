@@ -617,19 +617,20 @@ $('#close').addEventListener('click',close);veil.addEventListener('click',close)
 
 
 /* field: the first screen's carousel of clips (carousel.js) */
-/* the first screen is a full-screen film (film.js) */
-const heroQ=new URLSearchParams(location.search).get('hero'),filmTest=heroQ!=='ring'&&heroQ!=='ribbon'&&!!document.getElementById('home')&&!document.getElementById('home').hidden;   // the film is the hero; ?hero=ring or ?hero=ribbon shows the old ones
+/* ?hero=film tries the first screen as a full-screen film instead (film.js) */
+const filmTest=new URLSearchParams(location.search).get('hero')==='film'&&!!document.getElementById('home')&&!document.getElementById('home').hidden;
 if(filmTest){document.documentElement.classList.add('film');const w=document.querySelector('.fold .mw[data-words]');if(w){w.dataset.swap=w.dataset.words;w.removeAttribute('data-words')}import('./film.js')}
 const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){
   const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,look=new URLSearchParams(location.search).get('hero')==='ribbon'||sm?'ribbon':'ring';   // phones: the statement up top, the clips in one swipeable strip beneath it
   root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');
-  const words=()=>{const h=$('.fold>h1').getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top};
+  const words=()=>{const t=$('.fold>h1'),h=t.getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top+parseFloat(getComputedStyle(t).fontSize)*.26},   // with room for the descenders of g, y and p
+      span=()=>{const r=document.createRange();r.selectNodeContents($('.fold>h1'));return r.getBoundingClientRect().width};   // how wide the statement actually runs, so the ring can pass around it
   /* scrolling spins the ring faster */
   const scroll=()=>scrollY;
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,middle,scroll,fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }

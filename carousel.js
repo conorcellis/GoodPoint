@@ -119,7 +119,8 @@ export function carousel(cv, clips, opt = {}) {
     const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
     if (ring) {
       const room = h / 2 - word / 2, big = Math.min(room - 62, w * (small() ? .62 : .3), 430), a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
-      const rx = small() ? w * .98 : Math.min(w * .43, 860), hh = big * GROW[i % 8] * mix(.5, 1, near), up = word / 2 + 36 + big / 2;
+      /* the ring is always wide enough that the panes at its sides pass beside the statement, never over it */
+      const rx = small() ? w * .98 : Math.max(Math.min(w * .43, 860), (opt.span?.() || 0) / 2 + big * .3 + 40), hh = big * GROW[i % 8] * mix(.5, 1, near), up = word / 2 + 36 + big / 2;
       return { x: w / 2 + Math.cos(a) * rx, y: h / 2 + z * up * (z < 0 ? .98 : 1) + bob, w: Math.min(hh * SHAPE[i % 8], w * .5) * mix(.86, 1, Math.abs(z)), h: hh, haze: .74 * (1 - near) ** 1.15, z, tilt: -Math.cos(a) * z * .05 };
     }
     const big = opt.middle?.()[1] || h * .5, gap = Math.max(big * .74, w / (N - 2.4)), x = ((i + .5 - far) % N + N) % N - N / 2, off = x * gap / (w / 2), t = Math.abs(off), hh = big * GROW[i % 8] * mix(1, .7, Math.min(1, t));
