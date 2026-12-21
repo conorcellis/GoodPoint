@@ -64,8 +64,8 @@ function init(el,F){
 
   /* tap or hover the word to change it now */
   const poke=()=>{if(busy)return;clearTimeout(timer);timer=0;change()};
-  el.addEventListener('click',poke);el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')poke()});
-  function queue(ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;if(seen&&!document.hidden)change()},ms)}
+  el.addEventListener('click',poke);el.addEventListener('mw:next',poke);   // a page can change the word on its own beat (data-auto="off" stops the timer)el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')poke()});
+  function queue(ms){clearTimeout(timer);if(el.dataset.auto==='off')return;timer=setTimeout(()=>{timer=0;if(seen&&!document.hidden)change()},ms)}
   rest();new ResizeObserver(rest).observe(el.parentElement);
   new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen&&!timer&&!busy)queue(900)}).observe(el);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen&&!timer&&!busy)queue(900)});
