@@ -194,7 +194,7 @@ button{cursor:pointer}
 .fold>h1{margin:0}
 .fold>p:empty{display:none}
 /* the changing word in the statement (morph.js); its letters go hollow while they move and fill in as they land: letters set in Saans over the real, transparent word; c, e and t travel between the two */
-.mw{display:inline-block;position:relative;white-space:nowrap;--mw-0:outline;--mw-1:outline}
+.mw{display:inline-block;position:relative;white-space:nowrap;--mw-0:currentColor;--mw-1:currentColor}   /* the letters stay solid while they move */
 .mw-l>span.ol{color:transparent;-webkit-text-stroke:max(1.2px,.018em) var(--ink)}
 .mw.on .mw-t{color:transparent}
 .mw-l{position:absolute;left:0;top:0}
@@ -284,6 +284,13 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   .field-on .fold>h1,.field-on .fold>p{position:relative;z-index:1}
   /* the header bar is clear while the field is behind it, so it never slices a clip */
   .field-on.field-top .top{visibility:hidden}
+  /* test heroes ?hero=arc, ?hero=band, ?hero=strip: the headline very large at the top in Reckless, aligned with the wordmark, and the clips in the space under it */
+  @font-face{font-family:"GP Reckless";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/reckless-standard-m-regular.woff2) format("woff2")}
+  .field-below .fold>h1.big{font-family:"GP Reckless",Georgia,serif;font-feature-settings:"kern"}
+  .field-below .fold{justify-content:flex-start;padding:calc(72px + 8svh) 0 0;--ph:max(280px,calc(100svh - 72px - 8svh - min(9.2vw,190px) - 6svh))}
+  .field-below .fold>h1.big{order:-1;left:calc(50% - 50vw + 24px);translate:none;width:calc(100vw - 48px);margin:0;text-align:left;font-size:min(9.2vw,190px);line-height:.98;letter-spacing:-.03em}
+  .field-below .pile{margin:4svh 0 0;width:100vw}
+  @media (max-width:600px){.field-below .fold{padding-top:calc(72px + 6svh);--ph:max(300px,calc(100svh - 72px - 6svh - 2.2 * min(14vw,64px) - 5svh))}.field-below .fold>h1.big{left:0;width:auto;margin:0 18px;font-size:min(14vw,64px);line-height:1}}
   /* the flat ring (the default on wider screens): the statement small, at reading size, in the middle of the ring */
   </style>
   <div class="fold">
@@ -624,13 +631,15 @@ const filmTest=new URLSearchParams(location.search).get('hero')==='film'&&!!docu
 if(filmTest){document.documentElement.classList.add('film');const w=document.querySelector('.fold .mw[data-words]');if(w){w.dataset.swap=w.dataset.words;w.removeAttribute('data-words')}import('./film.js')}
 const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){
-  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero'),look=hero==='ribbon'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // phones: the statement up top, the clips in one swipeable strip beneath it
-  root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');root.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
+  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero'),below=['arc','band','strip'].includes(hero),look=hero==='arc'||hero==='band'?hero:hero==='ribbon'||hero==='strip'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // phones: the statement up top, the clips in one swipeable strip beneath it
+  root.classList.add('field-on');root.classList.toggle('field-ribbon',look!=='ring');root.classList.toggle('field-below',below);if(below)root.dataset.outlines='reckless-m';   // the changing word places its letters with Reckless's own spacingroot.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
   const words=()=>{const t=$('.fold>h1'),h=t.getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top+parseFloat(getComputedStyle(t).fontSize)*.26},   // with room for the descenders of g, y and p
       span=()=>{const r=document.createRange();r.selectNodeContents($('.fold>h1'));return r.getBoundingClientRect().width};   // how wide the statement actually runs, so the ring can pass around it
   /* scrolling spins the ring faster */
   const scroll=()=>scrollY;
-  const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
+  const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();
+    if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const t=g.getBoundingClientRect().bottom-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
+    return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
     m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});

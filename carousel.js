@@ -1,7 +1,8 @@
 // A carousel of short clips that turns by itself. Clips come forward clear and large, then go small, pale and soft as they move
 // away, and each one melts into another clip when it ends. A sideways drag or swipe spins it.
 // Use: carousel(canvasElement, [{ src, d, x, y, g }], { look, words, middle, scroll }). d is the length in seconds, x and y say where the
-// subject sits (0 to 1), and clips that share a g are never on screen together. look is 'ring', which circles the text, or
+// subject sits (0 to 1), and clips that share a g are never on screen together. look is 'ring', which circles the text, 'arc', a ring
+// seen from above that turns in the space under a headline, 'band', a staggered row of clips that drifts sideways, or
 // 'ribbon', a row that glides past. words() returns the height of the text in pixels; middle() the centre line of the ribbon;
 // scroll() the page's scroll position, so scrolling spins it faster.
 
@@ -34,19 +35,21 @@ void main(){
   vec3 bg = below(px);
   float shade = max(exp(-max(box(p - vec2(rot.y, rot.x) * 14. * dpr), 0.) / (24. * dpr)) - .07, 0.) * .10 * (1. - haze);   // the shadow it throws
   float e = .75 * dpr; vec2 n = normalize(vec2(box(p + vec2(e,0)) - box(p - vec2(e,0)), box(p + vec2(0,e)) - box(p - vec2(0,e))) + 1e-5);
-  float t = clamp(-d / rim, 0., 1.), k = 1. - t, bend = k * k * k;                 // 0 flat middle, 1 outer lip
+  float t = clamp(-d / rim, 0., 1.), k = 1. - t, bend = k * k;   // a rounded bevel: flat in the middle, curving toward the lip
   // dissolve: a slow cloud decides which part arrives first
   float cloud = noise(p / (170. * dpr) + seed + time * .05) * .65 + noise(p / (62. * dpr) - seed) * .35;
   float on = smoothstep(0., 1., clamp(show * 1.9 - cloud * .9, 0., 1.)), lod = (1. - smoothstep(.0, .8, show)) * 4. + haze * 2.6;
   turn = melt <= 0. ? 0. : smoothstep(0., 1., clamp(melt * 1.9 - cloud * .9, 0., 1.));
-  vec2 q = n * bend * rim * .8, qw = out_ * q;
-  vec3 im; im.r = film(p - q * .955, lod + bend * 2.8).r; im.g = film(p - q, lod + bend * 2.8).g; im.b = film(p - q * 1.045, lod + bend * 2.8).b;
-  vec3 gl = vec3(0); for (int i = 0; i < 5; i++) { float a = float(i) * 1.2566; gl += below(px - qw * 2.4 + vec2(cos(a), sin(a)) * bend * 5. * dpr); } gl /= 5.;
-  vec3 col = mix(gl, im, mix(.30, 1., smoothstep(0., .55, t)));
-  // light on the lip: bright toward the upper left, a fainter return on the far side
-  float lip = smoothstep(0., .07, t) * (1. - smoothstep(.07, .3, t)), up = dot(out_ * n, normalize(vec2(-.55, -.83)));
-  col += lip * (pow(max(up, 0.), 3.) * .30 + pow(max(-up, 0.), 4.) * .16);
-  col *= 1. - (1. - smoothstep(0., .06, t)) * .045;
+  // the lens: toward the lip the glass looks further in, so the picture stretches and curves round the edge, and the colours part
+  vec2 q = n * bend * rim * .46, qw = out_ * q; float soft = lod + bend * .5;   // .46 keeps the squeeze gentler than the slope of the bevel, so the picture never folds back on itself
+  vec3 im; im.r = film(p - q * .95, soft).r; im.g = film(p - q, soft).g; im.b = film(p - q * 1.05, soft).b;
+  vec3 gl = vec3(0); for (int i = 0; i < 5; i++) { float a = float(i) * 1.2566; gl += below(px - qw * 1.4 + vec2(cos(a), sin(a)) * bend * 4. * dpr); } gl /= 5.;
+  vec3 col = mix(gl, im, mix(.82, 1., smoothstep(0., .2, t)));
+  // light: a sharp bright line on the lip toward the upper left, a softer one opposite, a sheen across the bevel, and a dark seam inside it
+  float up = dot(out_ * n, normalize(vec2(-.55, -.83))), lip = smoothstep(0., .035, t) * (1. - smoothstep(.035, .16, t)), bev = (1. - smoothstep(.05, .9, t)) * smoothstep(0., .05, t);
+  col += lip * (pow(max(up, 0.), 2.) * .85 + pow(max(-up, 0.), 3.) * .45) + bev * (pow(max(up, 0.), 1.5) * .16 + .04);
+  col *= 1. - smoothstep(.55, .85, t) * (1. - smoothstep(.85, 1., t)) * .1 * (1. - abs(up));
+  col *= 1. - (1. - smoothstep(0., .04, t)) * .12;
   float in_ = clamp(.5 - d / (1.2 * dpr), 0., 1.);
   o = vec4(mix(bg * (1. - shade * show * show * (1. - in_)), col, in_ * on * (1. - haze)), 1);
 }`;
@@ -81,7 +84,7 @@ export function carousel(cv, clips, opt = {}) {
 
   // ---- the clips
   const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), deck = [], ready = [], slots = [];
-  const ring = opt.look !== 'ribbon', SHAPE = [.68, .8, .5625, .74, .92, .62, .8, .6], GROW = [1, .84, .95, .78, .74, 1, .78, .92], MELT = 1.7;
+  const L = opt.look || 'ring', ring = L === 'ring' || L === 'arc', arc = L === 'arc', band = L === 'band', SHAPE = [.68, .8, .5625, .74, .92, .62, .8, .6], GROW = [1, .84, .95, .78, .74, 1, .78, .92], MELT = 1.7;
   const live = () => [...ready, ...slots.flatMap(s => [s.a, s.b])].filter(Boolean);
   function deal() {                                                           // every clip gets its turn; one that has to wait, because its twin is showing, goes to the front of the line
     const shuffled = () => clips.filter(c => !deck.includes(c)).map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -115,9 +118,25 @@ export function carousel(cv, clips, opt = {}) {
 
   // ---- where they go. spot(i) gives centre, size, haze (0 clear, 1 gone) and depth (1 nearest) for each slot
   let far = 0;                                                                // how far it has travelled, in slots
-  const small = () => cv.clientWidth < 700, N = ring ? (small() ? 10 : 9) : (small() ? 6 : 8);
+  const small = () => cv.clientWidth < 700, N = arc ? (small() ? 8 : 11) : band ? (small() ? 7 : 10) : ring ? (small() ? 10 : 9) : (small() ? 6 : 8);
+  const LIFT = [-.13, .1, -.03, .15, -.1, .06, -.15, .09, -.05, .12], TALL = [.62, .5, .7, .46, .58, .66, .5, .56, .68, .52];   // the band's rise and height, clip by clip
+  const bandGap = () => { const b = opt.middle?.()[1] || 300; return Math.max(b * (small() ? .62 : .58), cv.clientWidth / (N - 2.2)); }, arcRx = () => small() ? cv.clientWidth * .58 : Math.min(cv.clientWidth * .4, 820);
   function spot(i) {
     const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
+    if (arc) {
+      /* the arc: a ring lying in the space under the headline, seen from a little above. Near panes come round low, large and
+         clear; far ones pass behind them, higher, small and pale */
+      const [cy, bh] = opt.middle?.() || [h * .65, h * .5], a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
+      const big = Math.min(bh * (small() ? .66 : .8), w * (small() ? .66 : .3)), hh = big * GROW[i % 8] * mix(.4, 1, near ** 1.2), ry = Math.max(bh * .5 - big * .46, bh * .12);
+      return { x: w / 2 + Math.cos(a) * arcRx(), y: cy + z * ry + bob, w: hh * SHAPE[i % 8], h: hh, haze: .82 * (1 - near) ** 1.05, z, tilt: -Math.cos(a) * .035 * near };
+    }
+    if (band) {
+      /* the band: clips of different heights at different rises, all clear, drifting sideways and fading only at the edges */
+      const [cy, bh] = opt.middle?.() || [h * .65, h * .5], gap = bandGap(), x = ((i + .5 - far) % N + N) % N - N / 2, t = Math.abs(x * gap) / (w / 2), k = i % 10;
+      const hh = bh * TALL[k] * (small() ? 1.4 : 1.32);
+      const y = Math.max(cy - bh / 2 + hh / 2 + 6, Math.min(cy + bh / 2 - hh / 2, cy + LIFT[k] * bh * .95 + bob * 1.4));   // never up into the headline
+      return { x: w / 2 + x * gap, y, w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .72) / .5) * .8, z: -t + (k % 3) * .01, tilt: 0 };
+    }
     if (ring) {
       const a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
       if (opt.front && !small()) {
@@ -136,8 +155,8 @@ export function carousel(cv, clips, opt = {}) {
   }
 
   // ---- a sideways drag or swipe spins it
-  let grip = null, push = 0, spin = 0; const PACE = ring ? N / 78 : .13;       // slots a second; one turn of the ring takes 78 seconds
-  const slotsPer = dx => -dx / (ring ? (small() ? cv.clientWidth * .98 : Math.min(cv.clientWidth * .43, 860)) * Math.PI * 2 / N : Math.max((opt.middle?.()[1] || 300) * .74, cv.clientWidth / (N - 2.4)));
+  let grip = null, push = 0, spin = 0; const PACE = arc ? N / 70 : band ? .16 : ring ? N / 78 : .13;       // slots a second; one turn of the ring takes 78 seconds
+  const slotsPer = dx => -dx / (arc ? arcRx() * Math.PI * 2 / N : band ? bandGap() : ring ? (small() ? cv.clientWidth * .98 : Math.min(cv.clientWidth * .43, 860)) * Math.PI * 2 / N : Math.max((opt.middle?.()[1] || 300) * .74, cv.clientWidth / (N - 2.4)));
   cv.addEventListener('pointerdown', e => { if (e.button) return; const b = cv.getBoundingClientRect(); grip = { x: e.clientX, t: performance.now(), back: ring && e.clientY - b.top < b.height / 2 ? -1 : 1 }; push = spin = 0; cv.setPointerCapture(e.pointerId); cv.classList.add('held'); });
   cv.addEventListener('pointermove', e => { if (!grip) return; const t = performance.now(), d = slotsPer(e.clientX - grip.x) * grip.back, dt = Math.max(8, t - grip.t) / 1000; far += d; push += (d / dt - push) * .4; grip.x = e.clientX; grip.t = t; });
   const letGo = () => { if (!grip) return; spin = performance.now() - grip.t < 90 ? Math.max(-5, Math.min(5, push)) : 0; grip = null; cv.classList.remove('held'); };
@@ -175,7 +194,7 @@ export function carousel(cv, clips, opt = {}) {
       gl.activeTexture(gl.TEXTURE2); if (b) picture(b); else gl.bindTexture(gl.TEXTURE_2D, a.t); gl.activeTexture(gl.TEXTURE0); picture(a); if (!a.ar || show <= 0) continue;
       const s = .9 + .1 * ease(show), cx = p.x * D, cy = p.y * D, hw = p.w / 2 * s * D, hh = p.h / 2 * s * D, least = Math.min(hw, hh), ca = Math.cos(p.tilt), sa = Math.sin(p.tilt), ex = hw * ca + hh * Math.abs(sa), ey = hh * ca + hw * Math.abs(sa);
       const x0 = Math.max(0, Math.floor(cx - ex - 70 * D)), y0 = Math.max(0, Math.floor(cy - ey - 60 * D)), x1 = Math.min(W, Math.ceil(cx + ex + 70 * D)), y1 = Math.min(H, Math.ceil(cy + ey + 100 * D)); if (x1 <= x0 || y1 <= y0) continue;
-      gl.uniform4f(u.box, x0, y0, x1, y1); gl.uniform2f(u.c, cx, cy); gl.uniform2f(u.h, hw, hh); gl.uniform2f(u.rot, ca, sa); gl.uniform1f(u.r, Math.min(34 * D, least * .34)); gl.uniform1f(u.rim, Math.min(46 * D, least * .34)); gl.uniform1f(u.show, ease(show)); gl.uniform1f(u.melt, b?.ar ? ease(melt) : 0); gl.uniform1f(u.haze, p.haze); gl.uniform1f(u.ar, a.ar); gl.uniform1f(u.ar2, b?.ar || a.ar); gl.uniform1f(u.zoom, 1.06); gl.uniform2f(u.foc, a.clip.x ?? .5, a.clip.y ?? .48); gl.uniform2f(u.foc2, b?.clip.x ?? .5, b?.clip.y ?? .48); gl.uniform1f(u.seed, seed);
+      gl.uniform4f(u.box, x0, y0, x1, y1); gl.uniform2f(u.c, cx, cy); gl.uniform2f(u.h, hw, hh); gl.uniform2f(u.rot, ca, sa); gl.uniform1f(u.r, Math.min(34 * D, least * .34)); gl.uniform1f(u.rim, Math.min(64 * D, least * .42)); gl.uniform1f(u.show, ease(show)); gl.uniform1f(u.melt, b?.ar ? ease(melt) : 0); gl.uniform1f(u.haze, p.haze); gl.uniform1f(u.ar, a.ar); gl.uniform1f(u.ar2, b?.ar || a.ar); gl.uniform1f(u.zoom, 1.06); gl.uniform2f(u.foc, a.clip.x ?? .5, a.clip.y ?? .48); gl.uniform2f(u.foc2, b?.clip.x ?? .5, b?.clip.y ?? .48); gl.uniform1f(u.seed, seed);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.activeTexture(gl.TEXTURE1); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x0, H - y1, x0, H - y1, x1 - x0, y1 - y0);   // the next pane sees this one through its glass
     }

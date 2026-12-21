@@ -1,7 +1,8 @@
 /* The headline's changing word: "A {creative|technology} company".
    Letters the two words share (c, e and t) stay on screen and step to their new places on right-angled paths,
    switching colour on the way; the others slide up and out and the new ones slide into the gaps along the line. Letters are placed with the headline's own size,
-   letter spacing and Saans kerning (fonts/saans-outlines.json, made from the page's font by tools/saans-outlines.py),
+   letter spacing and kerning of the headline's font (fonts/saans-outlines.json, or the file named by data-outlines on <html>,
+   such as fonts/reckless-m-outlines.json; each made from its font by tools/saans-outlines.py),
    so the moving word sets exactly like the type around it. The real word stays in the line, transparent, for layout,
    selection and search. The word is solid at rest; while its letters move they take the look set in --mw-0, --mw-1… on
    .mw (colours, one per letter in turn, or "outline": hollow letters), and keep it for a beat as they click into place. Tapping or hovering the word changes it
@@ -81,6 +82,6 @@ function init(el,F){
   else go();
 }
 
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>fetch('fonts/saans-outlines.json')).then(r=>r.ok?r.json():null)
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>fetch('fonts/'+(document.documentElement.dataset.outlines||'saans')+'-outlines.json')).then(r=>r.ok?r.json():null)
   .then(F=>{if(F)els.forEach(el=>init(el,F))}).catch(()=>{});
 })();
