@@ -31,7 +31,9 @@ function init(el,F){
   const hue=i=>(getComputedStyle(el).getPropertyValue('--mw-'+i).trim()||'currentColor').split(/[\s,]+/).filter(Boolean);
   const pick=(list,k)=>list[k%list.length];
   const measure=()=>{const cs=getComputedStyle(el);return{fs:parseFloat(cs.fontSize),ls:cs.letterSpacing==='normal'?0:parseFloat(cs.letterSpacing)||0}};
-  const letter=(ch,x,col)=>{const s=document.createElement('span');s.textContent=ch;s.style.color=col;s.style.transform=`translate(${x}px,0)`;box.appendChild(s);return s};
+  /* a colour of "invert" draws the letter as the inverse of whatever is behind it (white, difference blend) */
+  const tone=(s,c)=>{if(c==='invert'){s.style.color='#fff';s.style.mixBlendMode='difference'}else{s.style.color=c;s.style.mixBlendMode=''}};
+  const letter=(ch,x,col)=>{const s=document.createElement('span');s.textContent=ch;tone(s,col);s.style.transform=`translate(${x}px,0)`;box.appendChild(s);return s};
   let cur=0,spans=[],seen=true,timer=0,busy=false;
 
   function rest(){if(busy)return;const{fs,ls}=measure(),P=place(F,words[cur],fs,ls);if(!P)return;
@@ -50,7 +52,7 @@ function init(el,F){
     const n=Math.max(A.g.length,B.g.length),sp=Math.min(.035,.18/(n-1)),t0=performance.now(),lift=fs*.74;
     /* colour: letters are black at rest. A letter takes its word's colour the moment it moves (a travelling letter switches
        from the old word's colour to the new one's halfway across), keeps it for a beat once it clicks into place, then snaps back to black */
-    const span=1-sp*(n-1),FLASH=.26,paint=(it,c)=>{if(it.c!==c){it.c=c;it.s.style.color=c}};
+    const span=1-sp*(n-1),FLASH=.26,paint=(it,c)=>{if(it.c!==c){it.c=c;tone(it.s,c)}};
     (function step(now){const T=(now-t0)/DUR,t=clamp(T,0,1);
       el.style.width=lerp(A.w,B.w,B.w>A.w?sharp(clamp(t/.35,0,1)):sharp(clamp((t-.55)/.35,0,1)))+'px';
       for(const it of items){const lt=clamp((t-it.o*sp)/(1-sp*(n-1)),0,1);

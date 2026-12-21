@@ -29,6 +29,10 @@ video,img{display:block}
 .v1 .panel video.off{visibility:hidden}
 .v1 .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0) 55%),linear-gradient(to bottom,rgba(0,0,0,.25),rgba(0,0,0,0) 20%)}
 .v1 .st{position:absolute;left:18px;right:18px;bottom:calc(9svh + 24px);color:#fff;font-size:min(14vw,64px)}
+.v1 .mw{--mw-0:invert;--mw-1:invert}
+.v1 .panel video{filter:contrast(1.06) saturate(1.06)}
+/* film grain over the footage: a few noise tiles, swapped and shifted many times a second */
+.grain{position:absolute;inset:-50%;pointer-events:none;mix-blend-mode:overlay;opacity:.32;background-size:220px 220px}
 @media (min-width:700px){.v1 .st{left:48px;bottom:10svh;font-size:clamp(64px,8vw,150px)}}
 
 /* ---- 2. wall of windows ---- */
@@ -60,7 +64,7 @@ video,img{display:block}
 <body>
 
 <section class="v v1" id="v1">
-  <div class="panels"></div><div class="shade"></div>
+  <div class="panels"></div><div class="shade"></div><div class="grain"></div>
   <h1 class="st">A <span class="mw" data-words="creative|technology" data-auto="off"><span class="mw-t" aria-hidden="true">creative</span></span><br>company</h1>
   <p class="cap">1 Full-screen film</p>
 </section>
@@ -101,11 +105,15 @@ const watch=(el,on,off)=>new IntersectionObserver(es=>{const v=es[0].isIntersect
 /* ---- 1. full-screen film: cut from clip to clip, the word changes on each cut ---- */
 {
   const sec=document.getElementById('v1'),box=sec.querySelector('.panels'),word=sec.querySelector('.mw'),n=BIG?3:1,panels=[];
-  for(let i=0;i<n;i++){const p=document.createElement('div');p.className='panel';const a=vid(),b=vid('off');p.append(a,b);box.appendChild(p);put(a,deal());panels.push({a,b})}
+  const putHi=(v,c)=>{v.poster=still(c);v.src=`media/ambient/${c.f}.mp4`;play(v)};   // the full-size files on every screen
+  for(let i=0;i<n;i++){const p=document.createElement('div');p.className='panel';const a=vid(),b=vid('off');p.append(a,b);box.appendChild(p);putHi(a,deal());panels.push({a,b})}
+  const grain=sec.querySelector('.grain'),tiles=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=c.height=220;const g=c.getContext('2d'),d=g.createImageData(220,220);
+    for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*255*.9;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);return`url(${c.toDataURL()})`});
+  let gk=0;setInterval(()=>{if(!sec.classList.contains('here'))return;grain.style.backgroundImage=tiles[gk++%4];grain.style.backgroundPosition=`${Math.random()*220|0}px ${Math.random()*220|0}px`},70);
   const CUT=2300;let timer=0;
   function cut(){panels.forEach((p,i)=>setTimeout(()=>{const nx=p.b,cur=p.a,c=deal();let done=false;
       const show=()=>{if(done)return;done=true;nx.classList.remove('off');cur.classList.add('off');cur.pause();p.a=nx;p.b=cur};
-      nx.addEventListener('playing',show,{once:true});setTimeout(show,700);put(nx,c);if(i===0)setTimeout(()=>word.dispatchEvent(new Event('mw:next')),40)},i*110))}
+      nx.addEventListener('playing',show,{once:true});setTimeout(show,700);putHi(nx,c);if(i===0)setTimeout(()=>word.dispatchEvent(new Event('mw:next')),40)},i*110))}
   watch(sec,()=>{panels.forEach(p=>play(p.a));clearInterval(timer);timer=setInterval(cut,CUT)},()=>{clearInterval(timer);panels.forEach(p=>{p.a.pause();p.b.pause()})});
 }
 
