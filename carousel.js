@@ -91,6 +91,7 @@ export function carousel(cv, clips, opt = {}) {
     const shuffled = () => clips.filter(c => !deck.includes(c)).map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     const free = c => !live().some(p => p.clip === c || (c.g && p.clip.g === c.g)); let i = deck.findIndex(free);
     if (i < 0) { deck.push(...shuffled()); i = deck.findIndex(free); }
+    if (i < 0) i = deck.findIndex(c => !shown(c));                            // short of clips: at least nothing that is already on screen
     return deck.splice(Math.max(0, i), 1)[0];
   }
   function load() {                                                           // fetch the next clip before it is needed
@@ -101,8 +102,9 @@ export function carousel(cv, clips, opt = {}) {
     const get = () => (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; v.play().catch(() => { }); }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); });
     entered ? get() : later.push(get); return q;                              // until the ring is in, the stills get the whole connection
   }
+  const shown = c => slots.some(s => [s.a, s.b].some(p => p && (p.clip === c || (c.g && p.clip.g === c.g))));   // the clip, or its twin, is in a window now
   function start(first) {
-    const i = ready.findIndex(q => q.ok); if (i < 0) return null; const q = ready.splice(i, 1)[0];
+    let i = ready.findIndex(q => q.ok && !shown(q.clip)); if (i < 0) i = ready.findIndex(q => q.ok); if (i < 0) return null; const q = ready.splice(i, 1)[0];
     q.t = tex(gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([240, 240, 240, 255]));
     q.fresh = true; q.left = Math.max(1.2, Math.min(q.clip.d - MELT - .1, first ? rnd(2.4, 8) : rnd(5, 8))); q.v.play().catch(() => { });
     if (q.v.requestVideoFrameCallback) { const tick = () => { q.fresh = true; if (!q.gone) q.v.requestVideoFrameCallback(tick); }; q.v.requestVideoFrameCallback(tick); } else q.always = true;
