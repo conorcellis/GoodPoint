@@ -222,6 +222,7 @@ button{cursor:pointer}
 .film.film-top .top{visibility:hidden}
 .film.film-top .dock.calm:not(.open) .dk-dr,.film.film-top .dock.calm:not(.open) .dk-sh{background:transparent}
 .lettest{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:60;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgb(255 255 255/.92);box-shadow:0 4px 18px rgb(0 0 0/.12)}
+.lettest[hidden]{display:none}
 .lettest button{font:inherit;font-size:14px;border:0;background:none;border-radius:99px;padding:7px 12px;color:#000;cursor:pointer;white-space:nowrap}
 .lettest button[aria-pressed=true]{background:#000;color:#fff}
 /* test theme, ?theme=dark: the same site, black with white type */
@@ -609,8 +610,8 @@ $('#close').addEventListener('click',close);veil.addEventListener('click',close)
 
 
 /* field: the first screen's carousel of clips (carousel.js) */
-/* ?hero=film tries the first screen as a full-screen film instead (film.js) */
-const filmTest=new URLSearchParams(location.search).get('hero')==='film'&&!!document.getElementById('home')&&!document.getElementById('home').hidden;
+/* the first screen is a full-screen film (film.js) */
+const heroQ=new URLSearchParams(location.search).get('hero'),filmTest=heroQ!=='ring'&&heroQ!=='ribbon'&&!!document.getElementById('home')&&!document.getElementById('home').hidden;   // the film is the hero; ?hero=ring or ?hero=ribbon shows the old ones
 if(filmTest){document.documentElement.classList.add('film');const w=document.querySelector('.fold .mw[data-words]');if(w){w.dataset.swap=w.dataset.words;w.removeAttribute('data-words')}import('./film.js')}
 const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){

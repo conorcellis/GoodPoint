@@ -1,4 +1,4 @@
-/* Test hero: the first screen as a full-screen film (index.html?hero=film).
+/* The hero: the first screen as a full-screen film (?hero=ring or ?hero=ribbon shows the old ring or strip).
    Clips fill the screen edge to edge (three side by side on wide screens) and cut every 2.3 seconds. Both words of the
    statement are on screen: the one in use sits in the line, the other waits, dimmed, on the line above, and on each cut
    they swap. A fine grain sits over the footage. A small switch tries colours for the words: white, each word its own
@@ -51,7 +51,8 @@ function cut() {
   }, i * 110));
 }
 let timer = 0, seen = true;
-const go = () => { clearInterval(timer); if (seen && !document.hidden) timer = setInterval(cut, CUT); };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;   // with reduced motion: one clip, no cuts, no swapping
+const go = () => { clearInterval(timer); if (seen && !document.hidden && !still) timer = setInterval(cut, CUT); };
 new IntersectionObserver(es => { seen = es[0].isIntersecting; panels.forEach(p => seen ? play(p.a) : p.a.pause()); go(); }).observe(bg);
 document.addEventListener('visibilitychange', go);
 
@@ -91,8 +92,8 @@ async function colours(c) {                                                    /
 }
 colours(deal());
 
-// ---- the test switch
-const sw = document.createElement('div'); sw.className = 'lettest'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Colour of the words');
+// ---- the test switch, only with ?letters= or ?hero=film in the address
+const sw = document.createElement('div'); if (!(params.has('letters') || params.get('hero') === 'film')) sw.hidden = true; sw.className = 'lettest'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Colour of the words');
 [['white', 'White'], ['palette', 'Two colours'], ['clip', 'From the clip'], ['invert', 'Invert']].forEach(([k, l]) => {
   const b = document.createElement('button'); b.textContent = l; b.setAttribute('aria-pressed', k === mode);
   b.onclick = e => { e.stopPropagation(); mode = k; sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); const u = new URL(location); u.searchParams.set('letters', k); history.replaceState(null, '', u); colours(deal()); };
