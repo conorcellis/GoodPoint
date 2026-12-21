@@ -21,7 +21,7 @@ files['content/site.json']=JSON.stringify(S);
 let p=build(files,{}).files['index.html'];
 
 /* head */
-p=once(p,'<base href="./">','<base href="../">\n<meta name="robots" content="noindex, nofollow">');
+p=once(p,'<base href="./">','<base href="../">\n<meta name="robots" content="noindex, nofollow">\n<script>/* the width without the scrollbar, so the page lines up with the logo */(f=>{f();addEventListener("resize",f);document.addEventListener("DOMContentLoaded",f)})(()=>{const w=document.documentElement.clientWidth;if(w)document.documentElement.style.setProperty("--vw",w+"px")})</script>');
 p=once(p,'<link rel="modulepreload" href="carousel.js">\n','<link rel="modulepreload" href="lab/arrange.js">\n');
 p=once(p,'<link rel="preload" href="media/ambient/clips.json" as="fetch" crossorigin>\n','');
 p=once(p,'<script src="morph.js" defer></script>\n','');
@@ -71,7 +71,7 @@ p=once(p,"nav(location.protocol==='file:'?'index.html':'./')","nav('lab/home')")
 const em=t=>RK[t].em,w1=RK[H1].words,w2=RK['Tell us what you’re working on'].words.slice(3).reduce((a,b)=>a+b,.62);
 p=once(p,'<main class="case" id="case" hidden aria-live="polite"></main>',`<style>
 /* the test homepage. Black type on white; Reckless for headlines, Saans for the rest; colour comes only from the films */
-:root{--bg:#fff;--m:24px;--w:min(100vw - var(--m)*2,2200px);--nm:clamp(27px,2.35vw,38px)}
+:root{--bg:#fff;--m:24px;--w:min(var(--vw,100vw) - var(--m)*2,2200px);--nm:clamp(27px,2.35vw,38px)}
 body{font-size:17px;line-height:1.45}
 .rk{display:inline}.rk svg{display:inline-block;height:1.04em;vertical-align:-.24em;fill:currentColor;overflow:visible}
 .rk .vh{font-size:16px}

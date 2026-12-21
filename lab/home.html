@@ -6,6 +6,7 @@
 <script>if(/[?&]theme=dark(&|$)/.test(location.search))document.documentElement.classList.add('dark')</script>
 <base href="../">
 <meta name="robots" content="noindex, nofollow">
+<script>/* the width without the scrollbar, so the page lines up with the logo */(f=>{f();addEventListener("resize",f);document.addEventListener("DOMContentLoaded",f)})(()=>{const w=document.documentElement.clientWidth;if(w)document.documentElement.style.setProperty("--vw",w+"px")})</script>
 <title>GoodPoint | A creative and technology company in New York</title>
 <meta name="description" content="GoodPoint is a creative and technology company in New York. We design and build your website, then stay on as your creative team.">
 <link rel="canonical" href="https://goodpoint.nyc/">
@@ -484,7 +485,7 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
 </style>
 <style>
 /* the test homepage. Black type on white; Reckless for headlines, Saans for the rest; colour comes only from the films */
-:root{--bg:#fff;--m:24px;--w:min(100vw - var(--m)*2,2200px);--nm:clamp(27px,2.35vw,38px)}
+:root{--bg:#fff;--m:24px;--w:min(var(--vw,100vw) - var(--m)*2,2200px);--nm:clamp(27px,2.35vw,38px)}
 body{font-size:17px;line-height:1.45}
 .rk{display:inline}.rk svg{display:inline-block;height:1.04em;vertical-align:-.24em;fill:currentColor;overflow:visible}
 .rk .vh{font-size:16px}
