@@ -1,13 +1,31 @@
 /* Test hero: the first screen as a full-screen film (index.html?hero=film).
-   Clips fill the screen edge to edge (three side by side on wide screens) and cut every 2.3 seconds; the word in the
-   statement changes on each cut. A fine grain sits over the footage. A small switch at the bottom tries different
-   colours for the letters while they move: white, invert, the Poetic Palettes colours, or colours taken from the clip
-   on screen. */
+   Clips fill the screen edge to edge (three side by side on wide screens) and cut every 2.3 seconds. Both words of the
+   statement are on screen: the one in use sits in the line, the other waits, dimmed, on the line above, and on each cut
+   they swap. A fine grain sits over the footage. A small switch tries colours for the words: white, each word its own
+   colour, a colour from the clip on screen, or the inverse of the footage. */
 const root = document.documentElement, fold = document.querySelector('.fold'), word = document.querySelector('.fold .mw');
 const params = new URLSearchParams(location.search), CUT = 2300, wide = innerWidth >= 900;
 const PALETTE = { 0: '#d16e99 #466d3a #761950 #7a826a', 1: '#317fbd #0c3561 #5baadb #145ea3 #757e89' };
 
-if (word) word.dataset.auto = 'off';
+/* both words are on screen: the one in use sits in the line, the other waits, dimmed, on the line above; on every cut they swap */
+const words = (word?.dataset.swap || 'creative|technology').split('|'), txt = word?.querySelector('.mw-t');
+let cur = 0, swaps = [];
+if (word && txt) {
+  txt.style.color = 'transparent';
+  swaps = words.map((w, i) => { const s = document.createElement('span'); s.className = 'sw'; s.textContent = w; s.setAttribute('aria-hidden', 'true'); word.appendChild(s); return s; });
+  swaps.forEach((s, i) => place(s, i === cur ? 0 : 1));
+}
+function place(s, k) { s.style.transform = `translateY(${-k}em)`; s.style.opacity = k ? .34 : 1; }
+const sharp = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
+function swap() {
+  if (!swaps.length) return; const a = swaps[cur], next = (cur + 1) % words.length, b = swaps[next], wa = a.offsetWidth, wb = b.offsetWidth, t0 = performance.now(), D = 620, lag = .16;
+  (function step(now) {
+    const t = Math.min(1, (now - t0) / D), ka = sharp(Math.min(1, t / (1 - lag))), kb = sharp(Math.max(0, (t - lag) / (1 - lag)));
+    place(a, ka); place(b, 1 - kb); word.style.width = (wa + (wb - wa) * sharp(wb > wa ? Math.min(1, t / .5) : Math.max(0, (t - .4) / .6))) + 'px';
+    if (t < 1) return requestAnimationFrame(step);
+    cur = next; txt.firstChild.nodeValue = words[cur]; word.style.width = '';
+  })(t0);
+}
 const bg = document.createElement('div'); bg.className = 'film-bg'; bg.setAttribute('aria-hidden', 'true');
 bg.innerHTML = '<div class="panels"></div><div class="shade"></div><div class="grain"></div>'; fold.prepend(bg);
 
@@ -29,7 +47,7 @@ function cut() {
     const nx = p.b, cur = p.a, c = deal(); let done = false;
     const show = () => { if (done) return; done = true; nx.classList.remove('off'); cur.classList.add('off'); cur.pause(); p.a = nx; p.b = cur; };
     nx.addEventListener('playing', show, { once: true }); setTimeout(show, 700); put(nx, c);
-    if (i === 0) colours(c).then(() => word?.dispatchEvent(new Event('mw:next')));
+    if (i === 0) colours(c).then(swap);
   }, i * 110));
 }
 let timer = 0, seen = true;
@@ -40,7 +58,7 @@ document.addEventListener('visibilitychange', go);
 // ---- grain
 const grain = bg.querySelector('.grain'), tiles = [0, 1, 2, 3].map(() => {
   const c = document.createElement('canvas'); c.width = c.height = 220; const g = c.getContext('2d'), d = g.createImageData(220, 220);
-  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 230; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); return `url(${c.toDataURL()})`;
 });
 let gk = 0; setInterval(() => { if (!seen) return; grain.style.backgroundImage = tiles[gk++ % 4]; grain.style.backgroundPosition = `${Math.random() * 220 | 0}px ${Math.random() * 220 | 0}px`; }, 70);
@@ -63,19 +81,19 @@ function fromClip(c) {                                                        //
     im.onerror = () => res('#ffffff'); im.src = `media/ambient/${c.f}.jpg`;
   });
 }
-async function colours(c) {
-  if (!word) return; let a, b;
-  if (mode === 'invert') a = b = 'invert';
-  else if (mode === 'palette') { a = PALETTE[0]; b = PALETTE[1]; }
-  else if (mode === 'clip') a = b = await Promise.race([fromClip(c), new Promise(r => setTimeout(() => r('#ffffff'), 400))]);
-  else a = b = '#ffffff';
-  word.style.setProperty('--mw-0', a); word.style.setProperty('--mw-1', b);
+async function colours(c) {                                                    // the colour of each word, in the line and waiting
+  if (!swaps.length) return; const next = (cur + 1) % words.length;
+  const tint = (el, col) => { if (col === 'invert') { el.style.color = '#fff'; el.style.mixBlendMode = 'difference'; } else { el.style.color = col; el.style.mixBlendMode = ''; } };
+  if (mode === 'palette') { tint(swaps[0], '#e889b3'); tint(swaps[1], '#6db8e8'); }
+  else if (mode === 'clip') { const pick = (await Promise.race([fromClip(c), new Promise(r => setTimeout(() => r('#ffffff'), 400))])).split(' ')[0]; swaps.forEach((s, i) => tint(s, i === next ? pick : '#fff')); }
+  else if (mode === 'invert') swaps.forEach((s, i) => tint(s, i === next ? 'invert' : '#fff'));
+  else swaps.forEach(s => tint(s, '#fff'));
 }
 colours(deal());
 
 // ---- the test switch
-const sw = document.createElement('div'); sw.className = 'lettest'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Letter colour while the word changes');
-[['white', 'White'], ['invert', 'Invert'], ['palette', 'Palette'], ['clip', 'From the clip']].forEach(([k, l]) => {
+const sw = document.createElement('div'); sw.className = 'lettest'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Colour of the words');
+[['white', 'White'], ['palette', 'Two colours'], ['clip', 'From the clip'], ['invert', 'Invert']].forEach(([k, l]) => {
   const b = document.createElement('button'); b.textContent = l; b.setAttribute('aria-pressed', k === mode);
   b.onclick = e => { e.stopPropagation(); mode = k; sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); const u = new URL(location); u.searchParams.set('letters', k); history.replaceState(null, '', u); colours(deal()); };
   sw.appendChild(b);
