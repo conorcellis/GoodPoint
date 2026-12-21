@@ -3,8 +3,8 @@
    switching colour on the way; the others slide up and out and the new ones slide into the gaps along the line. Letters are placed with the headline's own size,
    letter spacing and Saans kerning (fonts/saans-outlines.json, made from the page's font by tools/saans-outlines.py),
    so the moving word sets exactly like the type around it. The real word stays in the line, transparent, for layout,
-   selection and search. The word is black at rest; each word's colours (--mw-0, --mw-1… on .mw,
-   one per letter in turn) show only while its letters move and for a beat as they click into place. Tapping or hovering the word changes it
+   selection and search. The word is solid at rest; while its letters move they take the look set in --mw-0, --mw-1… on
+   .mw (colours, one per letter in turn, or "outline": hollow letters), and keep it for a beat as they click into place. Tapping or hovering the word changes it
    straight away. */
 (function(){
 'use strict';
@@ -32,7 +32,8 @@ function init(el,F){
   const pick=(list,k)=>list[k%list.length];
   const measure=()=>{const cs=getComputedStyle(el);return{fs:parseFloat(cs.fontSize),ls:cs.letterSpacing==='normal'?0:parseFloat(cs.letterSpacing)||0}};
   /* a colour of "invert" draws the letter as the inverse of whatever is behind it (white, difference blend) */
-  const tone=(s,c)=>{if(c==='invert'){s.style.color='#fff';s.style.mixBlendMode='difference'}else{s.style.color=c;s.style.mixBlendMode=''}};
+  /* "outline" draws the letter hollow, in the headline's own colour, until it lands */
+  const tone=(s,c)=>{s.classList.toggle('ol',c==='outline');if(c==='invert'){s.style.color='#fff';s.style.mixBlendMode='difference'}else{s.style.color=c==='outline'?'':c;s.style.mixBlendMode=''}};
   const letter=(ch,x,col)=>{const s=document.createElement('span');s.textContent=ch;tone(s,col);s.style.transform=`translate(${x}px,0)`;box.appendChild(s);return s};
   let cur=0,spans=[],seen=true,timer=0,busy=false;
 
