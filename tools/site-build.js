@@ -64,11 +64,11 @@ function home(src,C,o){
      the build lays them into rows of different sizes from a repeating set of row shapes */
   const caseTile=(k,sz)=>{const c=C.cases[k];
     return `    <article class="proj tl ${sz}" data-case="${k}"${c.hidden?' style="opacity:.35"':''}><figure class="pv"><video data-src="media/work-${k}.mp4" data-poster="media/work-${k}.webp" muted loop playsinline preload="none" aria-label="${esc(c.filmLabel)}"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/${c.slug}.html"${ed('case:'+k+':name')}>${esc(c.name)}</a></p><p class="pd">${esc(c.lede)}</p><ul class="svc" aria-label="Services">${(c.services||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></article>`};
+      <div class="pc"><h3><a class="pl" href="work/${c.slug}.html"${ed('case:'+k+':name')}>${esc(c.name)}</a></h3><p class="pd">${esc(c.lede)}</p><ul class="svc" aria-label="Services">${(c.services||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></article>`};
   const ideaTile=(c,sz)=>{const e=c.essay&&C.ideas[c.essay],live=e&&(o.edit||!e.hidden),cv=c.cover||{},href=live?`ideas/${e.slug}.html`:'#',soon=live?'':' data-soon';
     const fig=cv.video?`<video class="in" data-src="${esc(cv.video)}.mp4" poster="${esc(cv.video)}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`:cv.image?`<img alt="" data-src="${esc(cv.image)}.webp">`:'';
     return `    <article class="idea tl ${sz}"${c.hidden?' style="opacity:.35"':''}><a class="sp" href="${href}"${soon} tabindex="-1" aria-hidden="true"><figure class="icv">${fig}</figure></a>
-      <div class="pc"><p><a class="pl" href="${href}"${soon}>${esc(live?e.title:c.title)}</a>${c.new&&live?'<span class="new">New</span>':''}</p><p class="pd">${esc(c.text)}</p></div></article>`};
+      <div class="pc"><h3><a class="pl" href="${href}"${soon}>${esc(live?e.title:c.title)}</a>${c.new&&live?'<span class="new">New</span>':''}</h3><p class="pd">${esc(c.text)}</p></div></article>`};
   const cq=shown.slice(),iq=S.ideas.cards.filter(c=>o.edit||!c.hidden);
   /* row shapes: c = case study, i = idea, then its width in twelfths and its shape */
   const SHAPES=[[['c',12,'w']],[['c',8,'l'],['i',4,'q']],[['i',4,'q'],['c',8,'l']],[['c',6,'l'],['c',6,'l']],[['i',4,'q'],['c',4,'q'],['i',4,'q']]];
@@ -80,7 +80,7 @@ function home(src,C,o){
     if(!sh)sh=cq.length?(cq.length>1?[['c',6,'l'],['c',6,'l']]:[['c',12,'w']]):[['i',4,'q'],['i',4,'q'],['i',4,'q']].slice(0,Math.min(3,iq.length));
     for(const[t,w,a]of sh){const sz=`s${w} a-${a}`;if(t==='c'&&cq.length)tiles.push(caseTile(cq.shift(),sz));else if(t==='i'&&iq.length)tiles.push(ideaTile(iq.shift(),sz))}
   }
-  src=region(src,'work',`\n    <p class="mixh"${ed('work.label')}>${esc(S.work.label)}</p>\n    <div class="mixg">\n`+tiles.join('\n')+`\n    </div>`);
+  src=region(src,'work',`\n    <h2 class="mixh"${ed('work.label')}>${esc(S.work.label)}</h2>\n    <div class="mixg">\n`+tiles.join('\n')+`\n    </div>`);
   src=region(src,'place',`<p class="ft-r g ft-gap"${ed('footer.place')}>${esc(S.footer.place)}</p>`);
   src=code(src,'cases','const CASES={\n'+shown.map(k=>`    ${k}:${json(caseData(C.cases[k]))}`).join(',\n')+'\n  };');
   const Q=S.contact.steps.map(s=>{const q={k:esc(s.label),q:esc(s.question),h:esc(s.hint),o:s.options};if(s.multiple)q.multi=true;if(s.optional)q.skip=true;return q});

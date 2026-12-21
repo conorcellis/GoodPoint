@@ -190,10 +190,9 @@ button{cursor:pointer}
 /* the first screen is the films and one short statement; everything else waits below the fold */
 .fold{--ph:clamp(260px,calc(100svh - 380px),560px);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:72px 0 48px;box-sizing:border-box}
 .fold>h1,.fold>p{text-align:center;text-wrap:balance}.fold>h1{margin:0 0 .45em}
-/* the statement, set large: it spans the screen, not the reading column */
-.fold>h1{position:relative;left:50%;width:min(1000px,calc(100vw - 40px));translate:-50% 0;margin:0;font-size:clamp(34px,4.4vw,68px);line-height:1.04;letter-spacing:-.035em}
+/* one text size for the whole site: h1, h2 and h3 carry the structure and are all set as body text, in black, with descriptions in grey */
+.fold>h1{margin:0}
 .fold>p:empty{display:none}
-@media (max-width:600px){.fold>h1{font-size:clamp(30px,8.6vw,40px);line-height:1.06;letter-spacing:-.03em;width:calc(100vw - 36px)}}
 /* the changing word in the statement (morph.js); its letters go hollow while they move and fill in as they land: letters set in Saans over the real, transparent word; c, e and t travel between the two */
 .mw{display:inline-block;position:relative;white-space:nowrap;--mw-0:outline;--mw-1:outline}
 .mw-l>span.ol{color:transparent;-webkit-text-stroke:max(1.2px,.018em) var(--ink)}
@@ -201,12 +200,9 @@ button{cursor:pointer}
 .mw-l{position:absolute;left:0;top:0}
 .mw-l>span{position:absolute;left:0;top:0;white-space:pre;letter-spacing:0;transform-origin:50% 78%;will-change:transform,opacity}
 .mw{cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* the statement is the focal point: much larger, and on phones the changing word gets a line of its own with "A" */
-.fold>h1.big{width:min(1400px,calc(100vw - 40px));font-size:clamp(44px,7.4vw,128px);line-height:1;letter-spacing:-.04em}
 .mw-br{display:none}
-@media (max-width:600px){.fold>h1.big{font-size:min(14vw,64px);line-height:1;letter-spacing:-.035em;width:calc(100vw - 28px)}.mw-br{display:inline}
-  .fold{justify-content:flex-start;padding-top:calc(72px + 7svh)}
-  .fold>h1.big{order:-1;left:0;translate:none;width:auto;margin:0 18px 34px;text-align:left}
+/* phones: the statement sits above the strip of clips */
+@media (max-width:600px){.fold>h1{order:-1;margin:0 0 28px}
   .field-ribbon .pile .swipe-hint{visibility:visible}}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* test hero, ?hero=film (film.js): the first screen as a full-screen film, the statement in white over it */
@@ -221,7 +217,7 @@ button{cursor:pointer}
 .film-bg .shade{position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.5),rgb(0 0 0/0) 55%),linear-gradient(to bottom,rgb(0 0 0/.3),rgb(0 0 0/0) 22%)}
 .film-bg .grain{position:absolute;inset:-50%;pointer-events:none;mix-blend-mode:overlay;opacity:.13;background-size:220px 220px}
 .film .mw .sw{position:absolute;left:0;top:0;white-space:pre;will-change:transform,opacity}
-.film .fold>h1.big{position:absolute;left:calc(50% - 50vw + 48px);right:calc(50% - 50vw + 48px);bottom:11svh;width:auto;translate:none;margin:0;text-align:left;color:#fff;font-size:clamp(64px,7.6vw,140px)}
+.film .fold>h1.big{position:absolute;left:calc(50% - 50vw + 48px);right:calc(50% - 50vw + 48px);bottom:11svh;width:auto;translate:none;margin:0;text-align:left;color:#fff;font-size:clamp(64px,7.6vw,140px);line-height:1;letter-spacing:-.04em}
 .film.film-top .mark,.film.film-top .dock.calm:not(.open) .tab{color:#fff}
 .film.film-top .top{visibility:hidden}
 .film.film-top .dock.calm:not(.open) .dk-dr,.film.film-top .dock.calm:not(.open) .dk-sh{background:transparent}
@@ -289,7 +285,6 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   /* the header bar is clear while the field is behind it, so it never slices a clip */
   .field-on.field-top .top{visibility:hidden}
   /* the flat ring (the default on wider screens): the statement small, at reading size, in the middle of the ring */
-  .field-on.field-ring .fold>h1,.field-on.field-ring .fold>h1.big{left:0;translate:none;width:auto;margin:0;font-size:inherit;line-height:1.5;letter-spacing:normal}
   </style>
   <div class="fold">
   <canvas class="field" id="field" role="img" aria-label="Short silent clips of New York and life at GoodPoint"></canvas>
@@ -313,7 +308,7 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   <style>
   /* work and ideas: one grid of different sizes. Case studies and essays sit side by side, each with its name and one plain line under it */
   .mix{position:relative;left:50%;transform:translateX(-50%);width:min(calc(var(--vw,100vw) - 48px),2200px);margin:240px 0 0;text-align:left}   /* runs from the logo's margin to the other side */
-  .mixh{margin:0 0 56px;font-size:clamp(42px,4.7vw,80px);line-height:1;letter-spacing:-.04em}
+  .mixh{margin:0 0 28px}
   .mixg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:136px;align-items:start}
   .tl{margin:0;min-width:0}
   .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
@@ -326,42 +321,39 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   @media (hover:hover){.tl .sp:not([data-soon]):hover .icv{transform:scale(.992)}}
   .icv img,.icv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}.icv img.in,.icv video.in{opacity:1}
   .tl .pc{margin:20px 0 0}
-  /* names are set large; ideas a step smaller, so they fit their narrower tiles */
-  .tl .pc>p:first-child{font-size:clamp(26px,2.25vw,36px);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
-  .tl.idea .pc>p:first-child{font-size:clamp(23px,1.65vw,27px);letter-spacing:-.025em}
-  .tl .pc p{margin:0;text-wrap:pretty}
-  .tl .pd{color:var(--g)}.tl .pc>.pd{margin-top:8px;max-width:33em;font-size:17px;line-height:1.45}
-  .tl .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;background:var(--wash);font-size:12.5px;line-height:1;letter-spacing:0;vertical-align:.28em}
+  .tl .pc>h3,.tl .pc p{margin:0;text-wrap:pretty}
+  .tl .pd{color:var(--g);max-width:34em}
+  .tl .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;background:var(--wash);font-size:12.5px;line-height:1;vertical-align:2px}
   .mixg .svc{display:none}
-  .proj .pc>p:first-child{width:fit-content}.proj .pc>p.pd{cursor:auto}
+  .proj .pc>h3{width:fit-content}
   .svc{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .svc li{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:0;font-size:12.5px;line-height:1;color:var(--ink);background:var(--wash);cursor:default}
   @media (max-width:900px){.mixg{column-gap:20px;row-gap:104px}.s4 .pd{display:none}}
-  @media (max-width:700px){.mix{margin-top:160px;width:calc(var(--vw,100vw) - 36px)}.mixh{margin-bottom:32px}.mixg{grid-template-columns:1fr;row-gap:80px}.s12,.s8,.s6,.s4{grid-column:auto}.a-w,.a-l{--ar:16/10}.a-q.idea{--ar:4/3}.s4 .pd{display:block}.tl .pc{margin-top:16px}}
+  @media (max-width:700px){.mix{margin-top:160px;width:calc(var(--vw,100vw) - 36px)}.mixh{margin-bottom:20px}.mixg{grid-template-columns:1fr;row-gap:80px}.s12,.s8,.s6,.s4{grid-column:auto}.a-w,.a-l{--ar:16/10}.a-q.idea{--ar:4/3}.s4 .pd{display:block}.tl .pc{margin-top:16px}}
   </style>
   <section class="mix" aria-label="Work and ideas"><!--cms:work-->
-    <p class="mixh">Work and ideas</p>
+    <h2 class="mixh">Work and ideas</h2>
     <div class="mixg">
     <article class="proj tl s12 a-w" data-case="pp"><figure class="pv"><video data-src="media/work-pp.mp4" data-poster="media/work-pp.webp" muted loop playsinline preload="none" aria-label="Poetic Palettes capturing sixteen colors on the street, then a palette landing on the Hex Map"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/poetic-palettes.html">Poetic Palettes</a></p><p class="pd">An iPhone app that captures colors instead of photos, and plays each palette as music.</p><ul class="svc" aria-label="Services"><li>App Design</li><li>Generative Music</li><li>Motion Design</li></ul></div></article>
+      <div class="pc"><h3><a class="pl" href="work/poetic-palettes.html">Poetic Palettes</a></h3><p class="pd">An iPhone app that captures colors instead of photos, and plays each palette as music.</p><ul class="svc" aria-label="Services"><li>App Design</li><li>Generative Music</li><li>Motion Design</li></ul></div></article>
     <article class="proj tl s8 a-l" data-case="naihc"><figure class="pv"><video data-src="media/work-naihc.mp4" data-poster="media/work-naihc.webp" muted loop playsinline preload="none" aria-label="NAIHC brand guidelines, then their social graphics tool making a post"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/naihc.html">National American Indian Housing Council</a></p><p class="pd">A guidelines site, and a tool that puts the brand to work.</p><ul class="svc" aria-label="Services"><li>Brand Guidelines</li><li>Custom Design Software</li></ul></div></article>
+      <div class="pc"><h3><a class="pl" href="work/naihc.html">National American Indian Housing Council</a></h3><p class="pd">A guidelines site, and a tool that puts the brand to work.</p><ul class="svc" aria-label="Services"><li>Brand Guidelines</li><li>Custom Design Software</li></ul></div></article>
     <article class="idea tl s4 a-q"><a class="sp" href="ideas/agentic-creative-work.html" tabindex="-1" aria-hidden="true"><figure class="icv"><video class="in" data-src="media/ideas/agentic-teal.mp4" poster="media/ideas/agentic-teal.webp" muted loop playsinline preload="none" aria-hidden="true"></video></figure></a>
-      <div class="pc"><p><a class="pl" href="ideas/agentic-creative-work.html">The Three Levels of Agentic Creative Work</a><span class="new">New</span></p><p class="pd">Recipes, procedural systems, and open composition, and who should use which.</p></div></article>
+      <div class="pc"><h3><a class="pl" href="ideas/agentic-creative-work.html">The Three Levels of Agentic Creative Work</a><span class="new">New</span></h3><p class="pd">Recipes, procedural systems, and open composition, and who should use which.</p></div></article>
     <article class="idea tl s4 a-q"><a class="sp" href="#" data-soon tabindex="-1" aria-hidden="true"><figure class="icv"><img alt="" data-src="media/ideas/guidelines.webp"></figure></a>
-      <div class="pc"><p><a class="pl" href="#" data-soon>Make Guidelines Your Team Actually Uses</a></p><p class="pd">Why brand guidelines work better on the web than in a PDF.</p></div></article>
+      <div class="pc"><h3><a class="pl" href="#" data-soon>Make Guidelines Your Team Actually Uses</a></h3><p class="pd">Why brand guidelines work better on the web than in a PDF.</p></div></article>
     <article class="proj tl s8 a-l" data-case="ofa"><figure class="pv"><video data-src="media/work-ofa.mp4" data-poster="media/work-ofa.webp" muted loop playsinline preload="none" aria-label="The Open Fields Alliance website, playing on a desktop and a phone"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/open-fields-alliance.html">Open Fields Alliance</a></p><p class="pd">A new website for LGBTQ+ people in food and agriculture, launched with their new name.</p><ul class="svc" aria-label="Services"><li>Website</li><li>Communications Strategy</li><li>Email Marketing</li></ul></div></article>
+      <div class="pc"><h3><a class="pl" href="work/open-fields-alliance.html">Open Fields Alliance</a></h3><p class="pd">A new website for LGBTQ+ people in food and agriculture, launched with their new name.</p><ul class="svc" aria-label="Services"><li>Website</li><li>Communications Strategy</li><li>Email Marketing</li></ul></div></article>
     <article class="proj tl s6 a-l" data-case="drape"><figure class="pv"><video data-src="media/work-drape.mp4" data-poster="media/work-drape.webp" muted loop playsinline preload="none" aria-label="The Drape House website, from the studio photographs to the inquiry ticket"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/drape-house.html">Drape House</a></p><p class="pd">A website for a tailoring and dressmaking atelier in New York’s Garment District.</p><ul class="svc" aria-label="Services"><li>Web Design</li><li>Interaction Design</li></ul></div></article>
+      <div class="pc"><h3><a class="pl" href="work/drape-house.html">Drape House</a></h3><p class="pd">A website for a tailoring and dressmaking atelier in New York’s Garment District.</p><ul class="svc" aria-label="Services"><li>Web Design</li><li>Interaction Design</li></ul></div></article>
     <article class="proj tl s6 a-l" data-case="nec"><figure class="pv"><video data-src="media/work-nec.mp4" data-poster="media/work-nec.webp" muted loop playsinline preload="none" aria-label="The New Energy Crisis brand, its microsite, and the printed edition"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/the-new-energy-crisis.html">The New Energy Crisis</a></p><p class="pd">Brand, microsite, and print edition for a series on Virginia’s data center boom.</p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Publication Design</li></ul></div></article>
+      <div class="pc"><h3><a class="pl" href="work/the-new-energy-crisis.html">The New Energy Crisis</a></h3><p class="pd">Brand, microsite, and print edition for a series on Virginia’s data center boom.</p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Publication Design</li></ul></div></article>
     <article class="idea tl s4 a-q"><a class="sp" href="#" data-soon tabindex="-1" aria-hidden="true"><figure class="icv"><img alt="" data-src="media/ideas/system.webp"></figure></a>
-      <div class="pc"><p><a class="pl" href="#" data-soon>Start With the System</a></p><p class="pd">How small brand tools let a small team make studio-level work.</p></div></article>
+      <div class="pc"><h3><a class="pl" href="#" data-soon>Start With the System</a></h3><p class="pd">How small brand tools let a small team make studio-level work.</p></div></article>
     <article class="proj tl s4 a-q" data-case="rafi"><figure class="pv"><video data-src="media/work-rafi.mp4" data-poster="media/work-rafi.webp" muted loop playsinline preload="none" aria-label="The Rafi Haikal mark with moving water and architecture inside it"></video></figure>
-      <div class="pc"><p><a class="pl" href="work/rafi-haikal.html">Rafi Haikal</a></p><p class="pd">An identity and website for architect Rafi Haikal, built around a mark that doubles as a window.</p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div></article>
+      <div class="pc"><h3><a class="pl" href="work/rafi-haikal.html">Rafi Haikal</a></h3><p class="pd">An identity and website for architect Rafi Haikal, built around a mark that doubles as a window.</p><ul class="svc" aria-label="Services"><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div></article>
     <article class="idea tl s4 a-q"><a class="sp" href="#" data-soon tabindex="-1" aria-hidden="true"><figure class="icv"><img alt="" data-src="media/ideas/members.webp"></figure></a>
-      <div class="pc"><p><a class="pl" href="#" data-soon>Find Out What Your Members Want to Hear</a></p><p class="pd">Turning a member survey into a year of newsletters and reports.</p></div></article>
+      <div class="pc"><h3><a class="pl" href="#" data-soon>Find Out What Your Members Want to Hear</a></h3><p class="pd">Turning a member survey into a year of newsletters and reports.</p></div></article>
     </div><!--/cms:work-->
   </section>
   <footer class="sitefoot">
@@ -373,7 +365,7 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
 
 <style>
 /* case studies: same quiet page. The film from the homepage becomes the hero */
-.proj .pv,.proj .pc>p{cursor:pointer}
+.proj .pv,.proj .pc>h3{cursor:pointer}
 .pl{color:inherit;text-decoration:none}
 .proj .pv{transition:transform .7s var(--e)}
 @media (hover:hover){.proj .pv:hover{transform:scale(.992)}}
@@ -1461,14 +1453,14 @@ document.querySelectorAll('.mixg .idea').forEach(card=>{
   };/*/cms:cases*/
   const ORDER=Object.keys(CASES),byHash={};ORDER.forEach(k=>byHash[CASES[k].hash]=k);
   const home=$('#home'),cv=$('#case'),EASE='cubic-bezier(.65,0,.35,1)';
-  const art=k=>home.querySelector(`.proj[data-case="${k}"]`),nameEl=k=>art(k).querySelector('.pc>p');
+  const art=k=>home.querySelector(`.proj[data-case="${k}"]`),nameEl=k=>art(k).querySelector('.pc>h3');
   ORDER.forEach(k=>{const a=art(k);CASES[k].name=nameEl(k).textContent;CASES[k].svc=a.querySelector('.svc').innerHTML});
   const small=matchMedia('(max-width:700px)').matches,filmUrl=k=>`media/work-${k}${small?'-sm':''}.mp4`;
   const blobs={},getBlob=u=>location.protocol==='file:'?Promise.resolve(u):(blobs[u]=blobs[u]||fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>u));
   const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let current=null,homeY=0,busy=false,pendingFrom=null;
   const titleTop=()=>innerWidth<=600?96:120;
-  /* a copy of the name that travels between its tile and the top of the page, changing size on the way.
+  /* a copy of the name that travels between its tile and the top of the page, whatever size each is set in.
      big is the element whose type it is set in; at() places it over a line of text at any size */
   const lineBox=el=>{const g=document.createRange();g.selectNodeContents(el);return g.getBoundingClientRect()};
   const oneLine=el=>lineBox(el).height<parseFloat(getComputedStyle(el).fontSize)*1.9;
@@ -1651,14 +1643,14 @@ document.querySelectorAll('.mixg .idea').forEach(card=>{
   function render(k){
     const c=CASES[k],nk=ORDER[(ORDER.indexOf(k)+1)%ORDER.length],n=CASES[nk];
     const body=c.format==='gallery'
-      ?`<div class="chead"><p class="ctitle">${esc(c.name)}</p><div class="rvl"><p class="clede g">${esc(c.lede)}</p></div></div>
+      ?`<div class="chead"><h1 class="ctitle">${esc(c.name)}</h1><div class="rvl"><p class="clede g">${esc(c.lede)}</p></div></div>
       <div class="cgal"><ul class="cspot" tabindex="0" aria-label="Project images">${c.gal.map(m=>`<li style="--arn:${(m.ar||'16/10').split('/').reduce((x,y)=>x/y)}"><div class="csl">${media(m).replace(/<figcaption>.*?<\/figcaption>/,'')}</div></li>`).join('')}</ul>
         <div class="ccap" aria-live="polite"></div><div class="cdots"></div></div>
       <div class="csb rvl"><dl class="cmeta">${meta(c)}</dl>
         <div><div class="cpeek">${c.story.slice(0,2).map(t=>`<p>${esc(t)}</p>`).join('')}</div>
         <button class="cread" type="button">Read the full story <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5"/></svg></button></div></div>
       ${c.extra?`<section class="ch rvl cextra"><div class="ctx"><p class="g">${esc(c.extra.h)}</p><p>${esc(c.extra.t)}</p></div>${media(c.extra.m)}</section>`:''}`
-      :`<div class="chead"><p class="ctitle">${esc(c.name)}</p><div class="rvl"><ul class="svc" aria-label="Services">${c.svc}</ul><p class="clede g">${esc(c.lede)}</p></div></div>
+      :`<div class="chead"><h1 class="ctitle">${esc(c.name)}</h1><div class="rvl"><ul class="svc" aria-label="Services">${c.svc}</ul><p class="clede g">${esc(c.lede)}</p></div></div>
       ${opener(c.open)}
       ${c.story.map(([h,t,...ms])=>`<section class="ch rvl"><div class="ctx"><p class="g">${esc(h)}</p><p>${esc(t)}</p></div>${ms.map(media).join('')}</section>`).join('')}
 `;
