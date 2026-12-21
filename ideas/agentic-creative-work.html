@@ -288,6 +288,7 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   /* the band hero (and the test heroes ?hero=arc and ?hero=strip): the headline very large at the top in Reckless, aligned with the wordmark, and the clips in the space under it */
   @font-face{font-family:"GP Reckless";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/reckless-standard-m-regular.woff2) format("woff2")}
   .field-below .fold>h1.big{font-family:"GP Reckless",Georgia,serif;font-feature-settings:"kern"}
+  .field-below .fold>h1.big .mw{font-family:"GP",system-ui,sans-serif;letter-spacing:-.05em}   /* the changing word in Saans, the rest in Reckless */
   .field-below .fold{justify-content:flex-start;padding:calc(72px + 8svh) 0 0;--ph:max(280px,calc(100svh - 72px - 8svh - min(9.2vw,190px) - 6svh))}
   .field-below .fold>h1.big{order:-1;left:calc(50% - 50vw + 24px);translate:none;width:calc(100vw - 48px);margin:0;text-align:left;font-size:min(9.2vw,190px);line-height:.98;letter-spacing:-.03em}
   .field-below .pile{margin:4svh 0 0;width:100vw}
@@ -1279,7 +1280,7 @@ const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('w
 if(!field)document.documentElement.classList.remove('field-on','field-ribbon');   // no clips: the still pile shows under the headline
 if(field){
   const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero')||'band',below=['arc','band','strip'].includes(hero),look=hero==='arc'||hero==='band'?hero:hero==='ribbon'||hero==='strip'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // the band is the hero: the headline very large in Reckless, the clips drifting under it. ?hero=ring, orbit, arc and strip show the others
-  root.classList.add('field-on');root.classList.toggle('field-ribbon',look!=='ring');root.classList.toggle('field-below',below);if(below)root.dataset.outlines='reckless-m';   // the changing word places its letters with Reckless's own spacingroot.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
+  root.classList.add('field-on');root.classList.toggle('field-ribbon',look!=='ring');root.classList.toggle('field-below',below);   // the changing word is set in Saans, so its letters use Saans's spacing (fonts/saans-outlines.json); fonts/reckless-m-outlines.json is there for a Reckless wordroot.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
   const words=()=>{const t=$('.fold>h1'),h=t.getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top+parseFloat(getComputedStyle(t).fontSize)*.26},   // with room for the descenders of g, y and p
       span=()=>{const r=document.createRange();r.selectNodeContents($('.fold>h1'));return r.getBoundingClientRect().width};   // how wide the statement actually runs, so the ring can pass around it
   /* scrolling spins the ring faster */
@@ -1288,7 +1289,7 @@ if(field){
     if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const t=g.getBoundingClientRect().bottom-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
     return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on','field-ribbon','field-below'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }

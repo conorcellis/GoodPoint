@@ -63,7 +63,8 @@ export function carousel(cv, clips, opt = {}) {
      play video on its own), the page gets opt.fail and shows the still pile of clips instead */
   let everOk = false, entered = false; const bin = document.createElement('div'), later = [], born = performance.now();
   bin.setAttribute('aria-hidden', 'true'); bin.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
-  document.body.appendChild(bin); setTimeout(() => { if (!everOk) { bin.remove(); opt.fail?.(); } }, 7000);
+  document.body.appendChild(bin); let armed = false;
+  const arm = () => { if (armed) return; armed = true; setTimeout(() => { if (!everOk) { bin.remove(); opt.fail?.(); } }, 7000); };   // the seven seconds count from when the clips are first on screen, so a page opened in a background tab is not given up on
   /* an iPhone in Low Power Mode won't start video by itself, but will once someone taps; the first tap anywhere starts the clips on show */
   const wake = () => { for (const q of slots.flatMap(s => [s.a, s.b])) if (q && !q.gone && q.v.paused && !q.v.ended) q.v.play().catch(() => { }); for (const q of ready) if (q.v.readyState < 2) q.v.play().then(() => { if (!q.t) q.v.pause(); }, () => { }); };
   for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wake, { passive: true });
@@ -120,7 +121,14 @@ export function carousel(cv, clips, opt = {}) {
   let far = 0;                                                                // how far it has travelled, in slots
   const small = () => cv.clientWidth < 700, N = arc ? (small() ? 8 : 11) : band ? (small() ? 7 : 10) : ring ? (small() ? 10 : 9) : (small() ? 6 : 8);
   const LIFT = [-.13, .1, -.03, .15, -.1, .06, -.15, .09, -.05, .12], TALL = [.62, .5, .7, .46, .58, .66, .5, .56, .68, .52];   // the band's rise and height, clip by clip
-  const bandGap = () => { const b = opt.middle?.()[1] || 300; return small() ? cv.clientWidth * .5 : Math.max(b * .58, cv.clientWidth / (N - 2.2)); }, arcRx = () => small() ? cv.clientWidth * .58 : Math.min(cv.clientWidth * .4, 820);
+  /* the band is one row, the same gap between every pair of windows: each slot's width is fixed, so the row's length L is too */
+  let lay = null;
+  const band_ = () => {
+    const w = cv.clientWidth, bh = opt.middle?.()[1] || 300, key = w + '|' + bh; if (lay?.key === key) return lay;
+    const G = Math.max(14, Math.min(30, w * .02)), hs = [], ws = [], at = []; let L = 0;
+    for (let i = 0; i < N; i++) { const hh = Math.min(bh * TALL[i % 10] * 1.32, small() ? w * .62 / SHAPE[i % 8] : 1e9); hs.push(hh); ws.push(hh * SHAPE[i % 8]); at.push(L + ws[i] / 2); L += ws[i] + G; }
+    return lay = { key, hs, ws, at, L };
+  }, bandGap = () => band_().L / N, arcRx = () => small() ? cv.clientWidth * .58 : Math.min(cv.clientWidth * .4, 820);
   function spot(i) {
     const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
     if (arc) {
@@ -132,10 +140,10 @@ export function carousel(cv, clips, opt = {}) {
     }
     if (band) {
       /* the band: clips of different heights at different rises, all clear, drifting sideways and fading only at the edges */
-      const [cy, bh] = opt.middle?.() || [h * .65, h * .5], gap = bandGap(), x = ((i + .5 - far) % N + N) % N - N / 2, t = Math.abs(x * gap) / (w / 2), k = i % 10;
-      const hh = Math.min(bh * TALL[k] * 1.32, small() ? w * .62 / SHAPE[i % 8] : 1e9);   // on phones, two or three clips across
+      const [cy, bh] = opt.middle?.() || [h * .65, h * .5], B = band_(), k = i % 10, hh = B.hs[i];
+      const X = (((B.at[i] - far * B.L / N) % B.L) + B.L) % B.L - B.L / 2, t = Math.abs(X) / (w / 2);
       const y = Math.max(cy - bh / 2 + hh / 2 + 6, Math.min(cy + bh / 2 - hh / 2, cy + LIFT[k] * bh * .95 + bob * 1.4));   // never up into the headline
-      return { x: w / 2 + x * gap, y, w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .72) / .5) * .8, z: -t + (k % 3) * .01, tilt: 0 };
+      return { x: w / 2 + X, y, w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .72) / .5) * .8, z: -t + (k % 3) * .01, tilt: 0 };
     }
     if (ring) {
       const a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
@@ -181,7 +189,9 @@ export function carousel(cv, clips, opt = {}) {
       later.splice(0).forEach(f => f()); opt.onIn?.();
     }
     for (const p of [...spots].reverse()) {                                    // the nearest are filled first
-      const s = p.s; if (!s.a) { if (entered) { s.a = start(true); if (s.a) s.show = 0; } continue; }
+      const s = p.s, near = !band || Math.abs(p.x - cv.clientWidth / 2) < cv.clientWidth / 2 + p.w * 1.2;   // the band only fills the windows on or near the screen
+      if (!near) { if (s.a) { stop(s.a); if (s.b) stop(s.b); s.a = s.b = null; s.melt = 0; } continue; }
+      if (!s.a) { if (entered) { s.a = start(true); if (s.a) s.show = 0; } continue; }
       if (s.a.ar) s.show = Math.min(1, s.show + dt / .9); s.a.left -= dt;
       if (!s.b && s.a.left < 0) s.b = start(); if (s.b?.ar && (s.melt += dt / MELT) >= 1) { stop(s.a); s.a = s.b; s.b = null; s.melt = 0; }
     }
@@ -212,7 +222,7 @@ export function carousel(cv, clips, opt = {}) {
     }
   }
   // run only while it can be seen
-  const run = v => { if (v === on) return; on = v; for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; lastY = opt.scroll?.() ?? 0; requestAnimationFrame(frame); } };
+  const run = v => { if (v === on) return; on = v; if (v) arm(); for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; lastY = opt.scroll?.() ?? 0; requestAnimationFrame(frame); } };
   let near = false; const check = () => run(near && !document.hidden);
   new IntersectionObserver(e => { near = e.at(-1).isIntersecting; check(); }).observe(cv); document.addEventListener('visibilitychange', check);
   return true;
