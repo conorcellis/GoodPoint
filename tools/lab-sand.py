@@ -1,11 +1,12 @@
 import json,re,html
-R='/home/claude/goodpoint/'
+import os
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 S=json.load(open(R+'content/site.json'))
 idx=open(R+'index.html').read()
 logo=re.search(r'<svg viewBox="0 0 132 28" aria-hidden="true">.*?</svg>',idx).group(0)
 cases=[json.load(open(R+f'content/cases/{k}.json')) for k in S['work']['order']]
 poster={'pp':'media/work-pp.webp','naihc':'media/work-naihc.webp','ofa':'media/work-ofa.webp','drape':'media/work-drape.webp','nec':'media/work-nec.webp','rafi':'media/work-rafi.webp'}
-tones=['#DDCBA6','#99C7DC','#C5C7BE','#FFDA8A','#D2BE95','#C4B08A']
+tones=['#C2DDAE','#C992DE','#C6CDC0','#A7CEA7','#D8F1D1','#A1B998']
 e=html.escape
 work=''.join(f'''<a class="case" href="work/{c['slug']}.html" style="--tone:{tones[i%len(tones)]}">
   <div class="media"><video muted playsinline loop preload="none" poster="{poster[c['key']]}" data-src="media/work-{c['key']}-sm.mp4" data-big="media/work-{c['key']}.mp4" aria-hidden="true"></video></div>

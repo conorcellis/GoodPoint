@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <base href="../">
-<title>GoodPoint, in sand and sky</title>
+<title>GoodPoint, in green</title>
 <style>
 @font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:block;src:url(fonts/saans-regular.woff2) format("woff2")}
-/* palette: a Poetic Palettes capture, 20 Dec 2026 */
-:root{--cream:#FDEBC6;--butter:#FFDA8A;--sand:#DDCBA6;--sand2:#D2BE95;--khaki:#C4B08A;--ochre:#AF9544;--clay:#9E7E5F;--clay2:#A58868;--brown:#816140;
-  --sky:#99C7DC;--blue:#4594CD;--slate:#6790A3;--paper:#F7FAF1;--stone:#C5C7BE;--sage:#92958B;--moss:#5B6055;--e:cubic-bezier(.2,.7,.2,1)}
+/* palette: a Poetic Palettes capture, 20 Dec 2026 (greens, with lilac and magenta). The variable names are roles:
+   cream = light ground, butter = accent, brown = text on light grounds, moss = the darkest green */
+:root{--cream:#D8F1D1;--butter:#C992DE;--sand:#C2DDAE;--sand2:#A7CEA7;--khaki:#A1B998;--ochre:#648555;--clay:#4B694C;--clay2:#7E9876;--brown:#254C2C;
+  --sky:#C2DDAE;--blue:#B865A2;--slate:#6E8E63;--paper:#F2F7EF;--stone:#C6CDC0;--sage:#7C9E7B;--moss:#193C23;--ink:#232B26;--e:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--moss)}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
 body{font:400 17px/1.45 "GP",system-ui,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;overflow-x:clip;letter-spacing:-.005em}
 a{color:inherit;text-decoration:none}
 img,video{display:block}
@@ -24,19 +25,19 @@ h1,h2,h3,p{margin:0;font-weight:400}
 
 /* header */
 .bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;height:68px;padding:0 24px;color:var(--paper);transition:color .4s,background .4s}
-.bar.solid{color:var(--moss);background:rgb(247 250 241/.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bar.solid{color:var(--moss);background:rgb(242 247 239/.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .bar svg{height:18px;width:auto;fill:currentColor}
-.bar .talk{font-size:17px;padding:8px 16px;border-radius:99px;background:var(--butter);color:var(--brown)}
+.bar .talk{font-size:17px;padding:8px 16px;border-radius:99px;background:var(--butter);color:var(--moss)}
 @media (max-width:700px){.bar{padding:0 18px}}
 
 /* 1. the film */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--moss)}
 .hero .panels{position:absolute;inset:0;display:flex}
 .hero .panel{position:relative;flex:1;overflow:hidden}
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.16) saturate(.9) contrast(1.04)}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.88) contrast(1.04)}
 .hero video.off{visibility:hidden}
-.hero .warm{position:absolute;inset:0;background:var(--sand);mix-blend-mode:multiply;opacity:.3}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgb(91 96 85/.75),rgb(91 96 85/0) 58%),linear-gradient(to bottom,rgb(91 96 85/.35),rgb(91 96 85/0) 22%)}
+.hero .warm{position:absolute;inset:0;background:var(--sand);mix-blend-mode:multiply;opacity:.26}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgb(25 60 35/.78),rgb(25 60 35/0) 58%),linear-gradient(to bottom,rgb(25 60 35/.35),rgb(25 60 35/0) 22%)}
 .hero .grain{position:absolute;inset:-50%;pointer-events:none;mix-blend-mode:overlay;opacity:.12;background-size:220px 220px}
 .hero h1{position:absolute;left:48px;right:48px;bottom:10svh;color:var(--paper);font-size:clamp(60px,7.6vw,140px);line-height:1;letter-spacing:-.04em}
 .hero .slot{display:inline-block;position:relative;white-space:nowrap;vertical-align:baseline}
@@ -50,7 +51,7 @@ h1,h2,h3,p{margin:0;font-weight:400}
 .intro{background:var(--cream);padding:120px 0 96px}
 .intro p{max-width:1100px;font-size:clamp(30px,3.6vw,58px);line-height:1.08;letter-spacing:-.03em;color:var(--brown)}
 .trusted{margin-top:88px;display:flex;flex-wrap:wrap;gap:22px 48px;align-items:center;list-style:none;padding:0}
-.trusted img{width:auto;filter:grayscale(1) sepia(.55) brightness(.55);mix-blend-mode:multiply;opacity:.85}
+.trusted img{width:auto;filter:grayscale(1) brightness(.5);mix-blend-mode:multiply;opacity:.8}
 .label{font-size:17px;color:var(--clay);margin:0 0 28px}
 @media (max-width:700px){.intro{padding:88px 0 72px}.trusted{gap:20px 32px;margin-top:64px}}
 
@@ -62,10 +63,10 @@ h1,h2,h3,p{margin:0;font-weight:400}
 .case video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--e)}
 .case:hover video{scale:1.03}
 .case .meta{padding-top:18px;display:grid;gap:6px}
-.case h3{font-size:24px;letter-spacing:-.02em;color:var(--moss)}
+.case h3{font-size:24px;letter-spacing:-.02em;color:var(--ink)}
 .case p{color:var(--brown);max-width:520px}
 .case ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}
-.case li{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--tone);color:var(--moss)}
+.case li{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--tone);color:var(--ink)}
 @media (max-width:700px){.work{padding:80px 0 88px}.grid{grid-template-columns:1fr;gap:44px}}
 
 /* 4. the studio, in motion */
@@ -73,8 +74,8 @@ h1,h2,h3,p{margin:0;font-weight:400}
 .reel h2{font-size:clamp(30px,3.6vw,58px);letter-spacing:-.03em;line-height:1.05;margin-bottom:48px}
 .reel h2 span{color:var(--sky)}
 .track{display:flex;gap:14px;width:max-content;will-change:transform}
-.track figure{margin:0;width:clamp(150px,17vw,250px);aspect-ratio:9/16;border-radius:6px;overflow:hidden;background:var(--sage);flex:none}
-.track video{width:100%;height:100%;object-fit:cover;filter:sepia(.12) saturate(.92)}
+.track figure{margin:0;width:clamp(150px,17vw,250px);aspect-ratio:9/16;border-radius:6px;overflow:hidden;background:var(--clay);flex:none}
+.track video{width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
 @media (max-width:700px){.reel{padding:72px 0 80px}}
 
 /* 5. ideas */
@@ -82,7 +83,7 @@ h1,h2,h3,p{margin:0;font-weight:400}
 .ideas .row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .idea .cover{aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--sand2);margin-bottom:16px}
 .idea .cover img,.idea .cover video{width:100%;height:100%;object-fit:cover}
-.idea h3{font-size:21px;letter-spacing:-.015em;line-height:1.15;color:var(--moss);margin-bottom:6px}
+.idea h3{font-size:21px;letter-spacing:-.015em;line-height:1.15;color:var(--ink);margin-bottom:6px}
 .idea p{color:var(--brown)}
 .ideas .label{color:var(--brown)}
 @media (max-width:1000px){.ideas .row{grid-template-columns:1fr 1fr}}
@@ -90,14 +91,14 @@ h1,h2,h3,p{margin:0;font-weight:400}
 
 /* 6. talk */
 .talk-block{background:var(--butter);padding:120px 0}
-.talk-block h2{font-size:clamp(44px,7vw,120px);letter-spacing:-.04em;line-height:1;color:var(--brown)}
-.talk-block p{font-size:clamp(20px,1.8vw,26px);color:var(--brown);margin:22px 0 40px;max-width:640px}
+.talk-block h2{font-size:clamp(44px,7vw,120px);letter-spacing:-.04em;line-height:1;color:var(--moss)}
+.talk-block p{font-size:clamp(20px,1.8vw,26px);color:var(--moss);margin:22px 0 40px;max-width:640px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{font:inherit;font-size:18px;padding:14px 22px;border-radius:99px;border:0;cursor:pointer;background:var(--brown);color:var(--cream)}
-.btn.alt{background:transparent;color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--brown)}
+.btn{font:inherit;font-size:18px;padding:14px 22px;border-radius:99px;border:0;cursor:pointer;background:var(--moss);color:var(--cream)}
+.btn.alt{background:transparent;color:var(--moss);box-shadow:inset 0 0 0 1.5px var(--moss)}
 @media (max-width:700px){.talk-block{padding:88px 0}}
 
-footer{background:var(--moss);color:var(--stone);padding:44px 0 56px}
+footer{background:var(--ink);color:var(--stone);padding:44px 0 56px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 footer svg{height:18px;width:auto;fill:var(--cream)}
 footer a{text-decoration:underline;text-underline-offset:3px}
@@ -119,22 +120,22 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 
 <section class="work" id="work"><div class="wrap">
   <p class="label">Work</p>
-  <div class="grid"><a class="case" href="work/poetic-palettes.html" style="--tone:#DDCBA6">
+  <div class="grid"><a class="case" href="work/poetic-palettes.html" style="--tone:#C2DDAE">
   <div class="media"><video muted playsinline loop preload="none" poster="media/work-pp.webp" data-src="media/work-pp-sm.mp4" data-big="media/work-pp.mp4" aria-hidden="true"></video></div>
   <div class="meta"><h3>Poetic Palettes</h3><p>An iPhone app that captures colors instead of photos, and plays each palette as music.</p><ul><li>App Design</li><li>Generative Music</li><li>Motion Design</li></ul></div>
-</a><a class="case" href="work/naihc.html" style="--tone:#99C7DC">
+</a><a class="case" href="work/naihc.html" style="--tone:#C992DE">
   <div class="media"><video muted playsinline loop preload="none" poster="media/work-naihc.webp" data-src="media/work-naihc-sm.mp4" data-big="media/work-naihc.mp4" aria-hidden="true"></video></div>
   <div class="meta"><h3>National American Indian Housing Council</h3><p>A guidelines site, and a tool that puts the brand to work.</p><ul><li>Brand Guidelines</li><li>Custom Design Software</li></ul></div>
-</a><a class="case" href="work/open-fields-alliance.html" style="--tone:#C5C7BE">
+</a><a class="case" href="work/open-fields-alliance.html" style="--tone:#C6CDC0">
   <div class="media"><video muted playsinline loop preload="none" poster="media/work-ofa.webp" data-src="media/work-ofa-sm.mp4" data-big="media/work-ofa.mp4" aria-hidden="true"></video></div>
   <div class="meta"><h3>Open Fields Alliance</h3><p>A new website for LGBTQ+ people in food and agriculture, launched with their new name.</p><ul><li>Website</li><li>Communications Strategy</li><li>Email Marketing</li></ul></div>
-</a><a class="case" href="work/drape-house.html" style="--tone:#FFDA8A">
+</a><a class="case" href="work/drape-house.html" style="--tone:#A7CEA7">
   <div class="media"><video muted playsinline loop preload="none" poster="media/work-drape.webp" data-src="media/work-drape-sm.mp4" data-big="media/work-drape.mp4" aria-hidden="true"></video></div>
   <div class="meta"><h3>Drape House</h3><p>A website for a tailoring and dressmaking atelier in New York’s Garment District.</p><ul><li>Web Design</li><li>Interaction Design</li></ul></div>
-</a><a class="case" href="work/the-new-energy-crisis.html" style="--tone:#D2BE95">
+</a><a class="case" href="work/the-new-energy-crisis.html" style="--tone:#D8F1D1">
   <div class="media"><video muted playsinline loop preload="none" poster="media/work-nec.webp" data-src="media/work-nec-sm.mp4" data-big="media/work-nec.mp4" aria-hidden="true"></video></div>
   <div class="meta"><h3>The New Energy Crisis</h3><p>Brand, microsite, and print edition for a series on Virginia’s data center boom.</p><ul><li>Brand Identity</li><li>Web Design</li><li>Publication Design</li></ul></div>
-</a><a class="case" href="work/rafi-haikal.html" style="--tone:#C4B08A">
+</a><a class="case" href="work/rafi-haikal.html" style="--tone:#A1B998">
   <div class="media"><video muted playsinline loop preload="none" poster="media/work-rafi.webp" data-src="media/work-rafi-sm.mp4" data-big="media/work-rafi.mp4" aria-hidden="true"></video></div>
   <div class="meta"><h3>Rafi Haikal</h3><p>An identity and website for architect Rafi Haikal, built around a mark that doubles as a window.</p><ul><li>Brand Identity</li><li>Web Design</li><li>Motion Design</li></ul></div>
 </a></div>
