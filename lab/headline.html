@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Headline tests: shared letters and footage mosaic</title>
+<style>
+@font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:block;src:url(../fonts/saans-regular.woff2) format("woff2")}
+:root{--bg:#fefefe;--ink:#000;--mid:#8a8a8a}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:400 16px/1.5 "GP",system-ui,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;overflow-x:clip}
+section{min-height:88svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 20px;box-sizing:border-box}
+section+section{border-top:1px solid #eee}
+h1{margin:0;width:min(1000px,calc(100vw - 40px));text-align:center;font-weight:400;font-size:clamp(34px,4.4vw,68px);line-height:1.04;letter-spacing:-.035em}
+p{margin:0;color:var(--mid);font-size:16px;letter-spacing:0}
+.mw{display:inline-block;position:relative;white-space:nowrap;vertical-align:baseline}
+.mw-t{color:transparent}
+.mw-b{display:inline-block;width:0;height:0;vertical-align:baseline}
+.L{position:absolute;left:0;top:0;white-space:pre;will-change:transform,opacity}
+.mw canvas{position:absolute;pointer-events:none}
+.bin{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1}
+@media (max-width:600px){h1{font-size:clamp(30px,8.6vw,40px);line-height:1.06;letter-spacing:-.03em;width:calc(100vw - 36px)}}
+</style>
+</head>
+<body>
+<section id="shared">
+  <h1>A <span class="mw"><span class="mw-t">creative</span><i class="mw-b"></i></span> company</h1>
+  <p>Shared letters</p>
+</section>
+<section id="mosaic">
+  <h1>A <span class="mw"><span class="mw-t">creative</span><i class="mw-b"></i></span> company</h1>
+  <p>Footage mosaic</p>
+</section>
+<div class="bin" aria-hidden="true"></div>
+
+<script>
+(async function(){
+'use strict';
+const WORDS=['creative','technology'],COL=['#ec4a2c','#2a3fe0'];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const hash=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
+const F=await fetch('../fonts/saans-outlines.json').then(r=>r.json());
+await document.fonts.load('60px GP');await document.fonts.ready;
+
+/* the headline's own size and spacing, and each letter's place in the word, from the same Saans the page uses */
+function metrics(el){const cs=getComputedStyle(el);return{fs:parseFloat(cs.fontSize),ls:cs.letterSpacing==='normal'?0:parseFloat(cs.letterSpacing)||0}}
+function place(word,fs,ls){const s=fs/F.upm,g=[];let x=0;
+  for(let i=0;i<word.length;i++){const ch=word[i],a=F.g[ch][0]*s;g.push({ch,x,w:a});x+=a+(F.k[ch+(word[i+1]||'')]||0)*s+ls}
+  return{g,w:x}}
+function cycle(el,dur,hold,step,done){let cur=0,seen=false,busy=false,timer=0;
+  const go=()=>{timer=0;if(!seen||document.hidden)return;busy=true;const next=(cur+1)%WORDS.length,t0=performance.now(),ctx=step.start(cur,next);
+    (function f(now){const t=clamp((now-t0)/dur,0,1);step.frame(ctx,t);if(t<1)return requestAnimationFrame(f);
+      cur=next;el.querySelector('.mw-t').firstChild.nodeValue=WORDS[cur];done(cur);busy=false;timer=setTimeout(go,hold)})(t0)};
+  new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen&&!timer&&!busy)timer=setTimeout(go,900)}).observe(el);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen&&!timer&&!busy)timer=setTimeout(go,900)});
+  return()=>cur}
+
+/* ---------- 2. shared letters: c, e and t stay and travel; the rest float up and away, the new ones rise into the gaps ---------- */
+{
+  const el=document.querySelector('#shared .mw');let spans=[];
+  const paint=(word,col)=>{const{fs,ls}=metrics(el),P=place(word,fs,ls);spans.forEach(s=>s.remove());
+    spans=P.g.map(g=>{const s=document.createElement('span');s.className='L';s.textContent=g.ch;s.style.color=col;s.style.letterSpacing='0';s.style.transform=`translate(${g.x}px,0)`;el.appendChild(s);return s})};
+  paint(WORDS[0],COL[0]);
+  addEventListener('resize',()=>{const c=getCur();paint(WORDS[c],COL[c])});
+  const getCur=cycle(el,1100,1500,{
+    start(a,b){const{fs,ls}=metrics(el),A=place(WORDS[a],fs,ls),B=place(WORDS[b],fs,ls),cand=[];
+      A.g.forEach((p,i)=>B.g.forEach((q,j)=>{if(p.ch===q.ch)cand.push([i,j,Math.abs(i/A.g.length-j/B.g.length)])}));cand.sort((x,y)=>x[2]-y[2]);
+      const ua=new Set(),ub=new Set(),items=[];
+      for(const[i,j]of cand){if(ua.has(i)||ub.has(j))continue;ua.add(i);ub.add(j);items.push({s:spans[i],type:'move',x0:A.g[i].x,x1:B.g[j].x,o:j})}
+      A.g.forEach((p,i)=>{if(!ua.has(i))items.push({s:spans[i],type:'out',x0:p.x,o:i})});
+      const fresh=[];B.g.forEach((q,j)=>{if(ub.has(j))return;const s=document.createElement('span');s.className='L';s.textContent=q.ch;s.style.letterSpacing='0';s.style.color=COL[b];s.style.opacity=0;el.appendChild(s);fresh.push(s);items.push({s,type:'in',x1:q.x,o:j})});
+      const keep=new Array(B.g.length);items.forEach(it=>{if(it.type==='move')keep[it.o]=it.s});fresh.forEach(s=>{const it=items.find(x=>x.s===s);keep[it.o]=s});
+      return{items,A,B,fs,ca:COL[a],cb:COL[b],keep,n:Math.max(A.g.length,B.g.length)}},
+    frame(c,t){el.style.width=lerp(c.A.w,c.B.w,ease(clamp((t-.1)/.8,0,1)))+'px';
+      for(const it of c.items){const sp=Math.min(.06,.3/(c.n-1)),lt=clamp((t-it.o*sp)/(1-sp*(c.n-1)),0,1);
+        if(it.type==='move'){const e=ease(lt);it.s.style.transform=`translate(${lerp(it.x0,it.x1,e)}px,${-Math.sin(Math.PI*e)*c.fs*.1}px)`;
+          it.s.style.color=`color-mix(in oklab, ${c.cb} ${(e*100).toFixed(1)}%, ${c.ca})`}
+        else if(it.type==='out'){const k=ease(clamp(lt/.55,0,1));it.s.style.transform=`translate(${it.x0}px,${-k*c.fs*.42}px)`;it.s.style.opacity=1-k}
+        else{const k=ease(clamp((lt-.4)/.6,0,1));it.s.style.transform=`translate(${it.x1}px,${(1-k)*c.fs*.42}px)`;it.s.style.opacity=k}}
+      if(t>=1){c.items.forEach(it=>{if(it.type==='out')it.s.remove()});spans=c.keep;el.style.width=''}}
+  },()=>{});
+}
+
+/* ---------- 3. footage mosaic: the word is filled with colour from the hero clips; on each change it breaks into
+   squares that drift and regroup into the next word, then the edges sharpen back into Saans ---------- */
+{
+  const el=document.querySelector('#mosaic .mw'),mark=el.querySelector('.mw-b'),cv=document.createElement('canvas'),g=cv.getContext('2d');el.appendChild(cv);
+  const S=40,src=document.createElement('canvas'),sg=src.getContext('2d',{willReadFrequently:true});src.width=src.height=S;
+  const proc=document.createElement('canvas'),pg=proc.getContext('2d');proc.width=proc.height=S;let px=new Uint8ClampedArray(S*S*4);
+  const clips=await fetch('../media/ambient/clips.json').then(r=>r.json()).catch(()=>[]),bin=document.querySelector('.bin');
+  let ci=Math.floor(Math.random()*clips.length);const media=[];
+  function loadClip(i){const c=clips[i%clips.length];if(!c)return null;
+    const m={im:new Image(),v:document.createElement('video')};m.im.src=`../media/ambient/${c.f}.jpg`;
+    Object.assign(m.v,{muted:true,playsInline:true,loop:true,preload:'auto'});m.v.setAttribute('muted','');m.v.setAttribute('playsinline','');
+    m.v.src=`../media/ambient/${c.f}-sm.mp4`;bin.appendChild(m.v);m.v.play().catch(()=>{});return m}
+  media[0]=loadClip(ci);media[1]=loadClip(ci+1);
+  for(const e of['touchend','click'])addEventListener(e,()=>media.forEach(m=>m&&m.v.paused&&m.v.play().catch(()=>{})),{passive:true});
+  /* colour from the clip: the frame if it plays, the still if not; richer and darker so the word always reads on white */
+  function sample(m){const s=m&&(m.v.readyState>=2&&!m.v.paused?m.v:m.im.complete&&m.im.naturalWidth?m.im:null);if(!s)return false;
+    const w=s.videoWidth||s.naturalWidth,h=s.videoHeight||s.naturalHeight,k=Math.min(w,h);sg.drawImage(s,(w-k)/2,(h-k)/2,k,k,0,0,S,S);
+    const d=sg.getImageData(0,0,S,S).data;for(let i=0;i<d.length;i+=4){let r=d[i],gg=d[i+1],b=d[i+2];const av=(r+gg+b)/3;r=av+(r-av)*1.9;gg=av+(gg-av)*1.9;b=av+(b-av)*1.9;r=clamp(r,0,255);gg=clamp(gg,0,255);b=clamp(b,0,255);
+      const L=(.2126*r+.7152*gg+.0722*b)/255,sc=L>.42?.42/L:1;px[i]=r*sc*.92;px[i+1]=gg*sc*.92;px[i+2]=b*sc*.92;px[i+3]=255}
+    pg.putImageData(new ImageData(px,S,S),0,0);return true}
+  const col=(x,y,W,H)=>{const i=(clamp(Math.floor(y/H*S),0,S-1)*S+clamp(Math.floor(x/W*S),0,S-1))*4;return`rgb(${px[i]},${px[i+1]},${px[i+2]})`};
+  let L={};
+  function geom(){const{fs,ls}=metrics(el),A=place(WORDS[0],fs,ls),B=place(WORDS[1],fs,ls),pad=Math.round(fs*.25),dpr=Math.min(devicePixelRatio||1,2);
+    const W=Math.ceil(Math.max(A.w,B.w))+pad*2,H=Math.ceil(fs*1.5),base=Math.round(fs*1.08),c=Math.max(3,Math.round(fs/11));
+    cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cv.style.left=-pad+'px';cv.style.top=(mark.offsetTop-base)+'px';
+    L={fs,ls,pad,W,H,base,c,dpr,words:[A,B].map(P=>({P,cells:cells(P,fs,pad,W,H,base,c)}))}}
+  function text(ctx,P,fs,x0,y0){ctx.font=`400 ${fs}px GP`;for(const q of P.g)ctx.fillText(q.ch,x0+q.x,y0)}
+  function cells(P,fs,pad,W,H,base,c){const o=document.createElement('canvas');o.width=W;o.height=H;const og=o.getContext('2d',{willReadFrequently:true});text(og,P,fs,pad,base);
+    const d=og.getImageData(0,0,W,H).data,out=[];
+    for(let y=0;y+c<=H;y+=c)for(let x=0;x+c<=W;x+=c){let a=0;for(let yy=y;yy<y+c;yy++)for(let xx=x;xx<x+c;xx++)a+=d[(yy*W+xx)*4+3];if(a/(c*c*255)>.42)out.push([x,y])}
+    return out.sort((p,q)=>p[0]-q[0]||p[1]-q[1])}
+  /* the clean word: Saans, filled with the clip's colours */
+  function crisp(P,alpha){if(alpha<=0)return;g.save();g.globalAlpha=alpha;const o=crisp.o||(crisp.o=document.createElement('canvas'));o.width=cv.width;o.height=cv.height;
+    const og=o.getContext('2d');og.setTransform(L.dpr,0,0,L.dpr,0,0);og.fillStyle='#000';text(og,P,L.fs,L.pad,L.base);
+    og.globalCompositeOperation='source-in';og.imageSmoothingEnabled=true;og.drawImage(proc,0,0,L.W,L.H);g.setTransform(1,0,0,1,0,0);g.drawImage(o,0,0);g.restore()}
+  function tiles(list,alpha){if(alpha<=0)return;g.save();g.setTransform(L.dpr,0,0,L.dpr,0,0);g.globalAlpha=alpha;const s=L.c*.86;
+    for(const[x,y]of list){g.fillStyle=col(x,y,L.W,L.H);g.fillRect(x+(L.c-s)/2,y+(L.c-s)/2,s,s)}g.restore()}
+  geom();let cur=0,live=true;
+  addEventListener('resize',()=>{geom()});
+  (function idle(){if(live){sample(media[0]);g.clearRect(0,0,cv.width,cv.height);crisp(L.words[cur].P,1)}requestAnimationFrame(idle)})();
+  cycle(el,1700,1700,{
+    start(a,b){live=false;const A=L.words[a],B=L.words[b],N=Math.max(A.cells.length,B.cells.length),pairs=[];
+      for(let k=0;k<N;k++){const p=A.cells[Math.floor(k*A.cells.length/N)],q=B.cells[Math.floor(k*B.cells.length/N)];pairs.push({p,q,d:hash(k,a)*.12,lift:(.5+hash(k,7))*L.c*2.2})}
+      return{A,B,pairs,a,b,swapped:false}},
+    frame(c,t){
+      /* the next clip's colours arrive as the squares travel */
+      if(!c.swapped&&t>.5){c.swapped=true;media[0]&&media[0].v.remove();media.shift();ci++;media.push(loadClip(ci+1))}
+      sample(media[0]);g.clearRect(0,0,cv.width,cv.height);
+      el.style.width=lerp(c.A.P.w,c.B.P.w,ease(clamp((t-.15)/.7,0,1)))+'px';
+      crisp(c.A.P,1-ease(clamp(t/.16,0,1)));crisp(c.B.P,ease(clamp((t-.84)/.16,0,1)));
+      const ta=ease(clamp(t/.14,0,1))*(1-ease(clamp((t-.86)/.14,0,1)));
+      const pts=c.pairs.map(({p,q,d,lift})=>{const k=ease(clamp((t-.12-(p[0]/L.W)*.22-d)/.5,0,1));return[lerp(p[0],q[0],k),lerp(p[1],q[1],k)-Math.sin(Math.PI*k)*lift]});
+      tiles(pts,ta);
+      if(t>=1){cur=c.b;live=true;el.style.width=''}}
+  },()=>{});
+}
+})();
+</script>
+</body>
+</html>
