@@ -120,7 +120,7 @@ export function carousel(cv, clips, opt = {}) {
   let far = 0;                                                                // how far it has travelled, in slots
   const small = () => cv.clientWidth < 700, N = arc ? (small() ? 8 : 11) : band ? (small() ? 7 : 10) : ring ? (small() ? 10 : 9) : (small() ? 6 : 8);
   const LIFT = [-.13, .1, -.03, .15, -.1, .06, -.15, .09, -.05, .12], TALL = [.62, .5, .7, .46, .58, .66, .5, .56, .68, .52];   // the band's rise and height, clip by clip
-  const bandGap = () => { const b = opt.middle?.()[1] || 300; return Math.max(b * (small() ? .62 : .58), cv.clientWidth / (N - 2.2)); }, arcRx = () => small() ? cv.clientWidth * .58 : Math.min(cv.clientWidth * .4, 820);
+  const bandGap = () => { const b = opt.middle?.()[1] || 300; return small() ? cv.clientWidth * .5 : Math.max(b * .58, cv.clientWidth / (N - 2.2)); }, arcRx = () => small() ? cv.clientWidth * .58 : Math.min(cv.clientWidth * .4, 820);
   function spot(i) {
     const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
     if (arc) {
@@ -133,7 +133,7 @@ export function carousel(cv, clips, opt = {}) {
     if (band) {
       /* the band: clips of different heights at different rises, all clear, drifting sideways and fading only at the edges */
       const [cy, bh] = opt.middle?.() || [h * .65, h * .5], gap = bandGap(), x = ((i + .5 - far) % N + N) % N - N / 2, t = Math.abs(x * gap) / (w / 2), k = i % 10;
-      const hh = bh * TALL[k] * (small() ? 1.4 : 1.32);
+      const hh = Math.min(bh * TALL[k] * 1.32, small() ? w * .62 / SHAPE[i % 8] : 1e9);   // on phones, two or three clips across
       const y = Math.max(cy - bh / 2 + hh / 2 + 6, Math.min(cy + bh / 2 - hh / 2, cy + LIFT[k] * bh * .95 + bob * 1.4));   // never up into the headline
       return { x: w / 2 + x * gap, y, w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .72) / .5) * .8, z: -t + (k % 3) * .01, tilt: 0 };
     }
