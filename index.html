@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(/[?&]theme=dark(&|$)/.test(location.search))document.documentElement.classList.add('dark')</script>
 <base href="./">
 <title>GoodPoint | Creative studio in New York</title>
 <meta name="description" content="GoodPoint is a creative studio in Tribeca, New York. We build brands, websites, and the systems behind them for associations, foundations, newsrooms, and nonprofits.">
@@ -223,6 +224,17 @@ button{cursor:pointer}
 .lettest{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:60;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgb(255 255 255/.92);box-shadow:0 4px 18px rgb(0 0 0/.12)}
 .lettest button{font:inherit;font-size:14px;border:0;background:none;border-radius:99px;padding:7px 12px;color:#000;cursor:pointer;white-space:nowrap}
 .lettest button[aria-pressed=true]{background:#000;color:#fff}
+/* test theme, ?theme=dark: the same site, black with white type */
+.dark{color-scheme:dark;--bg:#000;--ink:#fff;--g:#8c8c8c;--wash:#141414;--wash2:#1e1e1e;--g2:#333;--card:#0c0c0c;--logo-filter:invert(1)}
+.dark .dk-sh,.dark .dk-dr{background:#000}
+.dark .dock{--wash:#111;--wash2:#111}
+.dark .dock .pdots i{background:#333}
+.dark .wk{background:#0c0c0c;box-shadow:0 0 0 .5px rgb(255 255 255/.16)}
+.dark .chero,.dark .cm .im,.dark .nx .pv{background:#141414}
+.dark .csheet{background:#0a0a0a;box-shadow:0 -8px 40px rgb(0 0 0/.6)}
+.dark .bkp:not(.empty),.dark .fc{background-color:#111}
+.dark .logos img{opacity:.6}
+.dark ::selection{background:#fff;color:#000}
 @media (min-width:601px){.lettest{left:auto;right:24px;translate:none}}
 @media (max-width:600px){.film .fold>h1.big{left:calc(50% - 50vw + 18px);right:calc(50% - 50vw + 18px);bottom:calc(12svh + 40px);font-size:min(14vw,64px)}.lettest button{padding:7px 9px;font-size:13px}}
 h1{margin:0 0 1.5em}
