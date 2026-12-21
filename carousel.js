@@ -72,6 +72,7 @@ export function carousel(cv, clips, opt = {}) {
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   const tex = (min = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
   let W = 0, H = 0, D = 1, Q = 1; const A = tex(), B = tex(), fb = gl.createFramebuffer();
+  const front = opt.look !== 'ribbon' && opt.front || null, fx = front?.getContext('2d');
   function fit() {
     D = Math.min(devicePixelRatio || 1, 2) * Q; const w = Math.round(cv.clientWidth * D), h = Math.round(cv.clientHeight * D); if (w === W && h === H || !w) return false;
     W = cv.width = w; H = cv.height = h; for (const t of [A, B]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
@@ -118,7 +119,14 @@ export function carousel(cv, clips, opt = {}) {
   function spot(i) {
     const w = cv.clientWidth, h = cv.clientHeight, bob = Math.sin(now * .45 + i * 2.1) * 5, word = opt.words?.() || 120;
     if (ring) {
-      const room = h / 2 - word / 2, big = Math.min(room - 62, w * (small() ? .62 : .3), 430), a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
+      const a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
+      if (opt.front && !small()) {
+        /* the orbit: a tilted ring of larger panes; the far ones pass behind the statement, the near ones in front of it (drawn again on opt.front) */
+        const big = Math.min(h * .42, w * .25, 540), rx = Math.max(Math.min(w * .44, 900), (opt.span?.() || 0) / 2 + big * .16), up = word * .3 + big * .52, T = -.13;
+        const fx = Math.cos(a) * rx, fy = z * up + bob, hh = big * GROW[i % 8] * mix(.46, 1, near);
+        return { x: w / 2 + fx * Math.cos(T) - fy * Math.sin(T), y: h / 2 + fx * Math.sin(T) + fy * Math.cos(T), w: Math.min(hh * SHAPE[i % 8], w * .5) * mix(.86, 1, Math.abs(z)), h: hh, haze: .8 * (1 - near) ** 1.1, z, tilt: -Math.cos(a) * z * .05 + T * .25 };
+      }
+      const room = h / 2 - word / 2, big = Math.min(room - 62, w * (small() ? .62 : .3), 430);
       /* the ring is always wide enough that the panes at its sides pass beside the statement, never over it */
       const rx = small() ? w * .98 : Math.max(Math.min(w * .43, 860), (opt.span?.() || 0) / 2 + big * .3 + 40), hh = big * GROW[i % 8] * mix(.5, 1, near), up = word / 2 + 36 + big / 2;
       return { x: w / 2 + Math.cos(a) * rx, y: h / 2 + z * up * (z < 0 ? .98 : 1) + bob, w: Math.min(hh * SHAPE[i % 8], w * .5) * mix(.86, 1, Math.abs(z)), h: hh, haze: .74 * (1 - near) ** 1.15, z, tilt: -Math.cos(a) * z * .05 };
@@ -172,6 +180,17 @@ export function carousel(cv, clips, opt = {}) {
       gl.activeTexture(gl.TEXTURE1); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x0, H - y1, x0, H - y1, x1 - x0, y1 - y0);   // the next pane sees this one through its glass
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(copy.p); gl.uniform1i(copy.u.under, 1); gl.uniform2f(copy.u.res, W, H); gl.uniform4f(copy.u.box, 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (front) {                                                              // the near half of the orbit, copied onto the layer above the statement, pane by pane
+      if (front.width !== W || front.height !== H) { front.width = W; front.height = H; }
+      fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, H);
+      for (const p of spots) {
+        const { a, show } = p.s; if (p.z <= 0 || !a?.ar || show <= 0 || !shown(p)) continue;
+        const s = .9 + .1 * ease(show), hw = p.w / 2 * s * D, hh = p.h / 2 * s * D, r = Math.min(34 * D, Math.min(hw, hh) * .34), k = Math.min(1, p.z * 3) * ease(show);
+        const path = () => { fx.setTransform(Math.cos(p.tilt), Math.sin(p.tilt), -Math.sin(p.tilt), Math.cos(p.tilt), p.x * D, p.y * D); fx.beginPath(); fx.roundRect(-hw, -hh, hw * 2, hh * 2, r); };
+        fx.save(); fx.globalAlpha = k; path(); fx.shadowColor = 'rgba(0,0,0,.16)'; fx.shadowBlur = 40 * D; fx.shadowOffsetY = 18 * D; fx.fillStyle = '#fff'; fx.fill(); fx.restore();
+        fx.save(); fx.globalAlpha = k; path(); fx.clip(); fx.setTransform(1, 0, 0, 1, 0, 0); fx.drawImage(cv, 0, 0); fx.restore();
+      }
+    }
   }
   // run only while it can be seen
   const run = v => { if (v === on) return; on = v; for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; lastY = opt.scroll?.() ?? 0; requestAnimationFrame(frame); } };

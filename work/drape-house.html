@@ -275,7 +275,9 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
      The pile below stays for people who ask for less motion and for browsers without WebGL */
   .fold{position:relative}
   .field{display:none}
-  .field-on .field{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:grab}
+  .field-front{display:none}
+.field-on:not(.field-ribbon) .field-front{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);pointer-events:none;z-index:2}
+.field-on .field{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:grab}
   .field.held{cursor:grabbing}
   .field-on:not(.field-ribbon) .fold{padding:0}
   .field-on .pile{visibility:hidden}
@@ -632,7 +634,7 @@ if(field){
   const scroll=()=>scrollY;
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }
