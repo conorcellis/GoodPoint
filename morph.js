@@ -3,14 +3,15 @@
    switching colour on the way; the others slide up and out and the new ones slide up into the gaps. Letters are placed with the headline's own size,
    letter spacing and Saans kerning (fonts/saans-outlines.json, made from the page's font by tools/saans-outlines.py),
    so the moving word sets exactly like the type around it. The real word stays in the line, transparent, for layout,
-   selection and search. Each word's colour is --mw-0, --mw-1… on .mw. Tapping or hovering the word changes it
+   selection and search. The word is black at rest; each word's colour (--mw-0, --mw-1… on .mw)
+   shows only while its letters move and for a beat as they click into place. Tapping or hovering the word changes it
    straight away. */
 (function(){
 'use strict';
 const els=[...document.querySelectorAll('.mw[data-words]')];
 if(!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 
-const DUR=900,HOLD=1250,FIRST=1200;
+const DUR=900,HOLD=1250,FIRST=1400;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const sharp=t=>t<=0?0:t>=1?1:t<.5?Math.pow(2,20*t-10)/2:(2-Math.pow(2,-20*t+10))/2;   // exponential in and out: a quick, decisive move
@@ -32,7 +33,7 @@ function init(el,F){
   let cur=0,spans=[],seen=true,timer=0,busy=false;
 
   function rest(){if(busy)return;const{fs,ls}=measure(),P=place(F,words[cur],fs,ls);if(!P)return;
-    box.textContent='';spans=P.g.map(q=>letter(q.ch,q.x,hue(cur)));el.classList.add('on')}
+    box.textContent='';spans=P.g.map(q=>letter(q.ch,q.x,''));el.classList.add('on')}
 
   function change(){
     const next=(cur+1)%words.length,{fs,ls}=measure(),A=place(F,words[cur],fs,ls),B=place(F,words[next],fs,ls);if(!A||!B)return;
@@ -40,20 +41,23 @@ function init(el,F){
     A.g.forEach((p,i)=>B.g.forEach((q,j)=>{if(p.ch===q.ch)cand.push([i,j,Math.abs(i/A.g.length-j/B.g.length)])}));cand.sort((x,y)=>x[2]-y[2]);
     for(const[i,j]of cand){if(ua.has(i)||ub.has(j))continue;ua.add(i);ub.add(j);items.push({s:spans[i],type:'move',x0:A.g[i].x,x1:B.g[j].x,o:j});keep[j]=spans[i]}
     A.g.forEach((p,i)=>{if(!ua.has(i))items.push({s:spans[i],type:'out',x0:p.x,o:i})});
-    B.g.forEach((q,j)=>{if(ub.has(j))return;const s=letter(q.ch,q.x,cb);s.style.opacity=0;items.push({s,type:'in',x1:q.x,o:j});keep[j]=s});
+    B.g.forEach((q,j)=>{if(ub.has(j))return;const s=letter(q.ch,q.x,cb);s.style.opacity=0;items.push({s,type:'in',x1:q.x,o:j,c:cb});keep[j]=s});
     /* angular, mechanical moves: a shared letter steps out of the line, slides across and steps back in, on right angles
        (letters moving right travel high, letters moving left travel low, so paths never cross and nothing drops into the line below); the others slide
        straight up and out, and the new ones slide straight up into place. Sharp starts and stops, no bounce */
     const n=Math.max(A.g.length,B.g.length),sp=Math.min(.035,.18/(n-1)),t0=performance.now(),lift=fs*.74;
-    (function step(now){const t=clamp((now-t0)/DUR,0,1);
+    /* colour: letters are black at rest. A letter takes its word's colour the moment it moves (a travelling letter switches
+       from the old word's colour to the new one's halfway across), keeps it for a beat once it clicks into place, then snaps back to black */
+    const span=1-sp*(n-1),FLASH=.26,paint=(it,c)=>{if(it.c!==c){it.c=c;it.s.style.color=c}};
+    (function step(now){const T=(now-t0)/DUR,t=clamp(T,0,1);
       el.style.width=lerp(A.w,B.w,B.w>A.w?sharp(clamp(t/.35,0,1)):sharp(clamp((t-.55)/.35,0,1)))+'px';
       for(const it of items){const lt=clamp((t-it.o*sp)/(1-sp*(n-1)),0,1);
         if(it.type==='move'){const dir=Math.sign(it.x1-it.x0),off=it.x1===it.x0?0:dir>0?-lift:-lift*.26;
           const a=sharp(clamp(lt/.26,0,1)),b=sharp(clamp((lt-.24)/.5,0,1)),c=sharp(clamp((lt-.72)/.28,0,1));
-          pose(it.s,lerp(it.x0,it.x1,b),off*(a-c));it.s.style.color=b<.5?ca:cb}
-        else if(it.type==='out'){const k=sharp(clamp(lt/.4,0,1));pose(it.s,it.x0,-k*lift);it.s.style.opacity=k<.6?1-k*.5:clamp((1-k)*1.75,0,1)}
-        else{const k=sharp(clamp((lt-.26)/.6,0,1));pose(it.s,it.x1,(1-k)*lift);it.s.style.opacity=k<.01?0:clamp(k*2,0,1)}}
-      if(t<1)return requestAnimationFrame(step);
+          pose(it.s,lerp(it.x0,it.x1,b),off*(a-c));const land=it.o*sp+span;paint(it,lt<=0?'':T<land?(b<.5?ca:cb):T<land+FLASH?cb:'')}
+        else if(it.type==='out'){const k=sharp(clamp(lt/.4,0,1));pose(it.s,it.x0,-k*lift);it.s.style.opacity=k<.6?1-k*.5:clamp((1-k)*1.75,0,1);paint(it,lt>0?ca:'')}
+        else{const k=sharp(clamp((lt-.26)/.6,0,1));pose(it.s,it.x1,(1-k)*lift);it.s.style.opacity=k<.01?0:clamp(k*2,0,1);paint(it,T<it.o*sp+.86*span+FLASH?cb:'')}}
+      if(T<1+FLASH)return requestAnimationFrame(step);
       items.forEach(it=>{if(it.type==='out')it.s.remove()});spans=keep;cur=next;txt.firstChild.nodeValue=words[cur];el.style.width='';busy=false;queue(HOLD)})(t0)}
 
   /* tap or hover the word to change it now */
@@ -63,7 +67,13 @@ function init(el,F){
   rest();new ResizeObserver(rest).observe(el.parentElement);
   new IntersectionObserver(es=>{seen=es[0].isIntersecting;if(seen&&!timer&&!busy)queue(900)}).observe(el);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen&&!timer&&!busy)queue(900)});
-  queue(FIRST);
+  /* the first change waits for the opening: if the ring of clips is coming, until it is in (field-in), then a beat */
+  const root=document.documentElement,go=()=>queue(FIRST);
+  if(root.classList.contains('field-on')&&!root.classList.contains('field-in')){
+    const mo=new MutationObserver(()=>{if(root.classList.contains('field-in')||!root.classList.contains('field-on')){mo.disconnect();clearTimeout(fb);go()}}),
+      fb=setTimeout(()=>{mo.disconnect();go()},3500);
+    mo.observe(root,{attributes:true,attributeFilter:['class']})}
+  else go();
 }
 
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>fetch('fonts/saans-outlines.json')).then(r=>r.ok?r.json():null)

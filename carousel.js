@@ -58,7 +58,7 @@ void main(){ vec2 u = px / res; u.y = 1. - u.y; o = texture(under, u); }`;
 export function carousel(cv, clips, opt = {}) {
   /* the videos sit in a 1px, invisible bin on the page. If none can play after a while (an iPhone in Low Power Mode will not
      play video on its own), the page gets opt.fail and shows the still pile of clips instead */
-  let everOk = false; const bin = document.createElement('div');
+  let everOk = false, entered = false; const bin = document.createElement('div'), later = [], born = performance.now();
   bin.setAttribute('aria-hidden', 'true'); bin.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
   document.body.appendChild(bin); setTimeout(() => { if (!everOk) { bin.remove(); opt.fail?.(); } }, 7000);
   /* an iPhone in Low Power Mode won't start video by itself, but will once someone taps; the first tap anywhere starts the clips on show */
@@ -90,10 +90,11 @@ export function carousel(cv, clips, opt = {}) {
   }
   function load() {                                                           // fetch the next clip before it is needed
     const clip = deal(), v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    const q = { clip, v, ok: false }; v.onloadeddata = () => { q.ok = everOk = true; if (!q.t) v.pause(); }; v.onerror = () => { q.bad = true; };
+    const q = { clip, v, ok: false }; v.onloadeddata = () => { q.ok = everOk = true; if (!q.t) { v.pause(); v.currentTime = 0; } }; v.onerror = () => { q.bad = true; };
     if (clip.still) { const im = new Image(); im.onload = () => { q.img = im; q.ok = everOk = true; }; im.src = clip.still; }   // a still frame, so the ring is never empty while a clip can't play
     bin.appendChild(v);                                                       // iPhones only decode a video that is on the page and has been asked to play, so each one waits, unseen, in the bin
-    (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; v.play().catch(() => { }); }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); }); return q;
+    const get = () => (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; v.play().catch(() => { }); }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); });
+    entered ? get() : later.push(get); return q;                              // until the ring is in, the stills get the whole connection
   }
   function start(first) {
     const i = ready.findIndex(q => q.ok); if (i < 0) return null; const q = ready.splice(i, 1)[0];
@@ -137,7 +138,7 @@ export function carousel(cv, clips, opt = {}) {
   function frame(ms) {
     if (!on) return; requestAnimationFrame(frame); fit(); if (!W) return; const dt = Math.min(.1, Math.max(0, ms / 1000 - last)); last = ms / 1000; now += dt;
     if (seen++ > 40) { slow += ((dt > .04) - slow) * .02; if (slow > .6 && Q > .45) { Q *= .78; slow = seen = 0; } else if (Q < 1 && slow < .02 && seen > 240 && lifts < 3) { Q = Math.min(1, Q / .78); lifts++; seen = 0; } }   // a machine that can't keep up gets fewer pixels, and gets them back if it was only a slow spell
-    for (let i = ready.length; i--;) if (ready[i].bad) ready.splice(i, 1); while (ready.length < 3) ready.push(load());
+    for (let i = ready.length; i--;) if (ready[i].bad) ready.splice(i, 1); while (ready.length < (entered ? 3 : N + 2)) ready.push(load());
     spin *= Math.exp(-dt * 1.3); pace += ((grip ? 0 : PACE) - pace) * Math.min(1, dt * 1.6);
     // scrolling spins it faster, the way it is already turning when you scroll down and backward when you scroll up, then it eases back to its own pace
     const y = opt.scroll?.() ?? 0, vy = dt > 0 && seen > 1 ? (y - lastY) / dt : 0; lastY = y;
@@ -145,9 +146,15 @@ export function carousel(cv, clips, opt = {}) {
     far += (pace + spin + rush) * dt;
     while (slots.length < N) slots.push({ a: null, b: null, melt: 0, show: 0, seed: rnd(50) });
     const spots = slots.map((s, i) => ({ s, i, ...spot(i) })).sort((a, b) => a.z - b.z), shown = p => p.x + p.w / 2 > -40 && p.x - p.w / 2 < cv.clientWidth + 40;
+    /* the opening: wait (up to two seconds) until every pane has at least its still, then bring the whole ring in at once,
+       sweeping left to right; only then start downloading the videos, which take over from the stills as they play */
+    if (!entered && (ready.filter(q => q.ok).length >= N || performance.now() - born > 2000)) {
+      entered = true; [...spots].sort((a, b) => a.x - b.x).forEach((p, k) => { if (!p.s.a) { p.s.a = start(true); if (p.s.a) p.s.show = -k * .045; } });
+      later.splice(0).forEach(f => f()); opt.onIn?.();
+    }
     for (const p of [...spots].reverse()) {                                    // the nearest are filled first
-      const s = p.s; if (!s.a) { s.a = start(true); if (s.a) s.show = 0; continue; }
-      if (s.a.ar) s.show = Math.min(1, s.show + dt / 1.5); s.a.left -= dt;
+      const s = p.s; if (!s.a) { if (entered) { s.a = start(true); if (s.a) s.show = 0; } continue; }
+      if (s.a.ar) s.show = Math.min(1, s.show + dt / .9); s.a.left -= dt;
       if (!s.b && s.a.left < 0) s.b = start(); if (s.b?.ar && (s.melt += dt / MELT) >= 1) { stop(s.a); s.a = s.b; s.b = null; s.melt = 0; }
     }
 

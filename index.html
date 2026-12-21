@@ -7,6 +7,8 @@
 <title>GoodPoint | Creative studio in New York</title>
 <meta name="description" content="GoodPoint is a creative studio in Tribeca, New York. We build brands, websites, and the systems behind them for associations, foundations, newsrooms, and nonprofits.">
 <link rel="canonical" href="https://goodpoint.nyc/">
+<link rel="modulepreload" href="carousel.js">
+<link rel="preload" href="media/ambient/clips.json" as="fetch" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GoodPoint">
 <meta property="og:title" content="GoodPoint | Creative studio in New York">
@@ -190,7 +192,7 @@ button{cursor:pointer}
 @media (max-width:600px){.fold>h1{font-size:clamp(30px,8.6vw,40px);line-height:1.06;letter-spacing:-.03em;width:calc(100vw - 36px)}}
 /* the changing word in the statement (morph.js): letters set in Saans over the real, transparent word; c, e and t travel between the two */
 .mw{display:inline-block;position:relative;white-space:nowrap;--mw-0:#ec4a2c;--mw-1:#2a3fe0}
-.mw-t{color:var(--mw-0)}.mw.on .mw-t{color:transparent}
+.mw.on .mw-t{color:transparent}
 .mw-l{position:absolute;left:0;top:0}
 .mw-l>span{position:absolute;left:0;top:0;white-space:pre;letter-spacing:0;transform-origin:50% 78%;will-change:transform,opacity}
 .mw{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -580,7 +582,7 @@ if(field){
   const scroll=()=>scrollY;
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,middle,scroll,fail:()=>root.classList.remove('field-on')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,middle,scroll,fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }
