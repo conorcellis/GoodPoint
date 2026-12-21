@@ -204,6 +204,26 @@ button{cursor:pointer}
   .fold>h1.big{order:-1;left:0;translate:none;width:auto;margin:0 18px 34px;text-align:left}
   .field-ribbon .pile .swipe-hint{visibility:visible}}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* test hero, ?hero=film (film.js): the first screen as a full-screen film, the statement in white over it */
+.film-bg{display:none}
+.film .fold{padding:0;position:relative}
+.film .fold>.pile,.film .fold>p{display:none}
+.film .film-bg{display:block;position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);overflow:hidden;background:#111}
+.film-bg .panels{position:absolute;inset:0;display:flex}
+.film-bg .panel{position:relative;flex:1;overflow:hidden}
+.film-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(1.06)}
+.film-bg video.off{visibility:hidden}
+.film-bg .shade{position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.5),rgb(0 0 0/0) 55%),linear-gradient(to bottom,rgb(0 0 0/.3),rgb(0 0 0/0) 22%)}
+.film-bg .grain{position:absolute;inset:-50%;pointer-events:none;mix-blend-mode:overlay;opacity:.3;background-size:220px 220px}
+.film .fold>h1.big{position:absolute;left:calc(50% - 50vw + 48px);right:calc(50% - 50vw + 48px);bottom:11svh;width:auto;translate:none;margin:0;text-align:left;color:#fff;font-size:clamp(64px,7.6vw,140px)}
+.film.film-top .mark,.film.film-top .dock.calm:not(.open) .tab{color:#fff}
+.film.film-top .top{visibility:hidden}
+.film.film-top .dock.calm:not(.open) .dk-dr,.film.film-top .dock.calm:not(.open) .dk-sh{background:transparent}
+.lettest{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:60;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgb(255 255 255/.92);box-shadow:0 4px 18px rgb(0 0 0/.12)}
+.lettest button{font:inherit;font-size:14px;border:0;background:none;border-radius:99px;padding:7px 12px;color:#000;cursor:pointer;white-space:nowrap}
+.lettest button[aria-pressed=true]{background:#000;color:#fff}
+@media (min-width:601px){.lettest{left:auto;right:24px;translate:none}}
+@media (max-width:600px){.film .fold>h1.big{left:calc(50% - 50vw + 18px);right:calc(50% - 50vw + 18px);bottom:calc(12svh + 40px);font-size:min(14vw,64px)}.lettest button{padding:7px 9px;font-size:13px}}
 h1{margin:0 0 1.5em}
 main.col>h1,main.col>p{text-align:center;text-wrap:balance}
 footer.sitefoot{text-align:center;padding:280px 0 120px}
@@ -1227,7 +1247,10 @@ $('#close').addEventListener('click',close);veil.addEventListener('click',close)
 
 
 /* field: the first screen's carousel of clips (carousel.js) */
-const field=!reduce&&!!document.createElement('canvas').getContext('webgl2');
+/* ?hero=film tries the first screen as a full-screen film instead (film.js) */
+const filmTest=new URLSearchParams(location.search).get('hero')==='film'&&!!document.getElementById('home')&&!document.getElementById('home').hidden;
+if(filmTest){document.documentElement.classList.add('film');import('./film.js')}
+const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){
   const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,look=new URLSearchParams(location.search).get('hero')==='ribbon'||sm?'ribbon':'ring';   // phones: the statement up top, the clips in one swipeable strip beneath it
   root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');
