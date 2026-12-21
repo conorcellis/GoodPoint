@@ -1,6 +1,6 @@
 /* The headline's changing word: "A {creative|technology} company".
    Letters the two words share (c, e and t) stay on screen and step to their new places on right-angled paths,
-   switching colour on the way; the others slide up and out and the new ones slide up into the gaps. Letters are placed with the headline's own size,
+   switching colour on the way; the others slide up and out and the new ones slide into the gaps along the line. Letters are placed with the headline's own size,
    letter spacing and Saans kerning (fonts/saans-outlines.json, made from the page's font by tools/saans-outlines.py),
    so the moving word sets exactly like the type around it. The real word stays in the line, transparent, for layout,
    selection and search. The word is black at rest; each word's colours (--mw-0, --mw-1… on .mw,
@@ -46,7 +46,7 @@ function init(el,F){
     B.g.forEach((q,j)=>{if(ub.has(j))return;const c=pick(cb,j),s=letter(q.ch,q.x,c);s.style.opacity=0;items.push({s,type:'in',x1:q.x,o:j,c});keep[j]=s});
     /* angular, mechanical moves: a shared letter steps out of the line, slides across and steps back in, on right angles
        (letters moving right travel high, letters moving left travel low, so paths never cross and nothing drops into the line below); the others slide
-       straight up and out, and the new ones slide straight up into place. Sharp starts and stops, no bounce */
+       straight up and out, and the new ones slide in sideways along the line, so nothing crosses the line below. Sharp starts and stops, no bounce */
     const n=Math.max(A.g.length,B.g.length),sp=Math.min(.035,.18/(n-1)),t0=performance.now(),lift=fs*.74;
     /* colour: letters are black at rest. A letter takes its word's colour the moment it moves (a travelling letter switches
        from the old word's colour to the new one's halfway across), keeps it for a beat once it clicks into place, then snaps back to black */
@@ -58,7 +58,7 @@ function init(el,F){
           const a=sharp(clamp(lt/.26,0,1)),b=sharp(clamp((lt-.24)/.5,0,1)),c=sharp(clamp((lt-.72)/.28,0,1));
           pose(it.s,lerp(it.x0,it.x1,b),off*(a-c));const land=it.o*sp+span;paint(it,lt<=0?'':T<land?(b<.5?pick(ca,it.ia):pick(cb,it.o)):T<land+FLASH?pick(cb,it.o):'')}
         else if(it.type==='out'){const k=sharp(clamp(lt/.4,0,1));pose(it.s,it.x0,-k*lift);it.s.style.opacity=k<.6?1-k*.5:clamp((1-k)*1.75,0,1);paint(it,lt>0?pick(ca,it.o):'')}
-        else{const k=sharp(clamp((lt-.26)/.6,0,1));pose(it.s,it.x1,(1-k)*lift);it.s.style.opacity=k<.01?0:clamp(k*2,0,1);paint(it,T<it.o*sp+.86*span+FLASH?pick(cb,it.o):'')}}
+        else{const k=sharp(clamp((lt-.26)/.6,0,1));pose(it.s,it.x1+(1-k)*fs*.4,0);it.s.style.opacity=k<.01?0:clamp(k*2,0,1);paint(it,T<it.o*sp+.86*span+FLASH?pick(cb,it.o):'')}}
       if(T<1+FLASH)return requestAnimationFrame(step);
       items.forEach(it=>{if(it.type==='out')it.s.remove()});spans=keep;cur=next;txt.firstChild.nodeValue=words[cur];el.style.width='';busy=false;queue(HOLD)})(t0)}
 

@@ -199,7 +199,10 @@ button{cursor:pointer}
 /* the statement is the focal point: much larger, and on phones the changing word gets a line of its own with "A" */
 .fold>h1.big{width:min(1400px,calc(100vw - 40px));font-size:clamp(44px,7.4vw,128px);line-height:1;letter-spacing:-.04em}
 .mw-br{display:none}
-@media (max-width:600px){.fold>h1.big{font-size:min(14vw,64px);line-height:1;letter-spacing:-.035em;width:calc(100vw - 28px)}.mw-br{display:inline}}
+@media (max-width:600px){.fold>h1.big{font-size:min(14vw,64px);line-height:1;letter-spacing:-.035em;width:calc(100vw - 28px)}.mw-br{display:inline}
+  .fold{justify-content:flex-start;padding-top:calc(72px + 7svh)}
+  .fold>h1.big{order:-1;left:0;translate:none;width:auto;margin:0 18px 34px;text-align:left}
+  .field-ribbon .pile .swipe-hint{visibility:visible}}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h1{margin:0 0 1.5em}
 main.col>h1,main.col>p{text-align:center;text-wrap:balance}
@@ -583,7 +586,7 @@ $('#close').addEventListener('click',close);veil.addEventListener('click',close)
 /* field: the first screen's carousel of clips (carousel.js) */
 const field=!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){
-  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,look=new URLSearchParams(location.search).get('hero')==='ribbon'?'ribbon':'ring';
+  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,look=new URLSearchParams(location.search).get('hero')==='ribbon'||sm?'ribbon':'ring';   // phones: the statement up top, the clips in one swipeable strip beneath it
   root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');
   const words=()=>{const h=$('.fold>h1').getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top};
   /* scrolling spins the ring faster */
