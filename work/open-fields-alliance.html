@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if(/[?&]theme=dark(&|$)/.test(location.search))document.documentElement.classList.add('dark')</script>
+<script>/* the page width without the scrollbar, so wide sections line up with the logo */(f=>{f();addEventListener('resize',f);document.addEventListener('DOMContentLoaded',f)})(()=>{const d=document.documentElement;if(d.clientWidth)d.style.setProperty('--vw',d.clientWidth+'px')})</script>
 <base href="../">
 <title>Open Fields Alliance | GoodPoint</title>
 <meta name="description" content="A new website for LGBTQ+ people in food and agriculture, launched with their new name. Cultivating Change Foundation supports LGBTQ+ people in food and agriculture. They were about to become Open Fields Alliance, and the new name needed a website to carry it, live in time for their Summit in October">
@@ -67,8 +68,10 @@ button{cursor:pointer}
 
 <style>
 .dock{position:fixed;top:14px;right:12px;z-index:50;width:var(--cw,236px);height:44px}
+/* over the films, Get in touch sits on a small white label; at the very top the ring can pass behind it */
+.dock.calm:not(.open) .dk-sh{background:var(--bg)}.dock.calm:not(.open) .dk-dr,.field-top .dock.calm:not(.open) .dk-sh{background:transparent}
 .dock .dk-sh,.dock .dk-ct{transition:background .3s ease,box-shadow .3s ease}
-.dock.calm:not(.open) .dk-sh{background:transparent}.dock.calm:not(.open) .dk-ct{box-shadow:none}
+.dock.calm:not(.open) .dk-ct{box-shadow:none}
 .dock .x{box-shadow:none}
 .dk-gl{position:absolute;inset:0;filter:url(#goo)}
 .dk-sh{position:absolute;inset:0;border-radius:0;background:#fff}
@@ -309,9 +312,9 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   </section>
   <style>
   /* work and ideas: one grid of different sizes. Case studies and essays sit side by side, each with its name and one plain line under it */
-  .mix{position:relative;left:50%;transform:translateX(-50%);width:min(1280px,calc(100vw - 96px));margin:240px 0 0;text-align:left}
-  .mixh{color:var(--g);margin:0 0 72px;text-align:center}
-  .mixg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;row-gap:136px;align-items:start}
+  .mix{position:relative;left:50%;transform:translateX(-50%);width:min(calc(var(--vw,100vw) - 48px),2200px);margin:240px 0 0;text-align:left}   /* runs from the logo's margin to the other side */
+  .mixh{margin:0 0 56px;font-size:clamp(42px,4.7vw,80px);line-height:1;letter-spacing:-.04em}
+  .mixg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:136px;align-items:start}
   .tl{margin:0;min-width:0}
   .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
   .a-w{--ar:16/9}.a-l{--ar:16/10}.a-q{--ar:1/1}
@@ -322,16 +325,19 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   .tl .icv{transition:transform .7s var(--e)}
   @media (hover:hover){.tl .sp:not([data-soon]):hover .icv{transform:scale(.992)}}
   .icv img,.icv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}.icv img.in,.icv video.in{opacity:1}
-  .tl .pc{margin:20px 0 0;max-width:34em}
+  .tl .pc{margin:20px 0 0}
+  /* names are set large; ideas a step smaller, so they fit their narrower tiles */
+  .tl .pc>p:first-child{font-size:clamp(26px,2.25vw,36px);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+  .tl.idea .pc>p:first-child{font-size:clamp(23px,1.65vw,27px);letter-spacing:-.025em}
   .tl .pc p{margin:0;text-wrap:pretty}
-  .tl .pd{color:var(--g)}
-  .tl .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;background:var(--wash);font-size:12.5px;line-height:1;vertical-align:2px}
+  .tl .pd{color:var(--g)}.tl .pc>.pd{margin-top:8px;max-width:33em;font-size:17px;line-height:1.45}
+  .tl .new{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;background:var(--wash);font-size:12.5px;line-height:1;letter-spacing:0;vertical-align:.28em}
   .mixg .svc{display:none}
   .proj .pc>p:first-child{width:fit-content}.proj .pc>p.pd{cursor:auto}
   .svc{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .svc li{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:0;font-size:12.5px;line-height:1;color:var(--ink);background:var(--wash);cursor:default}
-  @media (max-width:900px){.mix{width:calc(100vw - 56px)}.mixg{column-gap:20px;row-gap:104px}.s4 .pd{display:none}}
-  @media (max-width:700px){.mix{margin-top:160px;width:calc(100vw - 40px)}.mixh{margin-bottom:48px}.mixg{grid-template-columns:1fr;row-gap:80px}.s12,.s8,.s6,.s4{grid-column:auto}.a-w,.a-l{--ar:16/10}.a-q.idea{--ar:4/3}.s4 .pd{display:block}.tl .pc{padding:0 2px}}
+  @media (max-width:900px){.mixg{column-gap:20px;row-gap:104px}.s4 .pd{display:none}}
+  @media (max-width:700px){.mix{margin-top:160px;width:calc(var(--vw,100vw) - 36px)}.mixh{margin-bottom:32px}.mixg{grid-template-columns:1fr;row-gap:80px}.s12,.s8,.s6,.s4{grid-column:auto}.a-w,.a-l{--ar:16/10}.a-q.idea{--ar:4/3}.s4 .pd{display:block}.tl .pc{margin-top:16px}}
   </style>
   <section class="mix" aria-label="Work and ideas"><!--cms:work-->
     <p class="mixh">Work and ideas</p>
@@ -373,7 +379,7 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
 @media (hover:hover){.proj .pv:hover{transform:scale(.992)}}
 .case{--hw:min(1100px,calc(100vw - 32px));--ht:120px;padding-bottom:0}
 .case[hidden]{display:none}
-.ctag{position:fixed;z-index:45;text-align:center;pointer-events:none;color:var(--ink);will-change:transform}
+.ctag{position:fixed;left:0;top:0;z-index:45;white-space:nowrap;pointer-events:none;color:var(--ink);will-change:transform}
 .chead{max-width:500px;margin:0 auto;padding:var(--ht) 22px 0;text-align:center}
 .ctitle{margin:0}.chead .svc{margin-top:12px}.clede{margin:18px 0 0;text-wrap:balance}
 .chero{width:var(--hw);aspect-ratio:16/9;margin:56px auto 0;border-radius:0;overflow:hidden;background:#eeeeec;position:relative}
@@ -783,14 +789,15 @@ document.querySelectorAll('.mixg .idea').forEach(card=>{
   const go=e=>{
     if(t.hasAttribute('data-soon')||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;
     e.preventDefault();
-    const rg=document.createRange();rg.selectNodeContents(t);const r=rg.getBoundingClientRect();
-    const tag=document.createElement('div');tag.className='ctag';tag.textContent=t.textContent;tag.style.whiteSpace='nowrap';
-    Object.assign(tag.style,{left:r.left+'px',top:r.top+'px'});document.body.appendChild(tag);t.style.visibility='hidden';
-    const w=tag.offsetWidth,tl=(innerWidth-w)/2,tt=innerWidth<=600?96:120;tag.style.left=tl+'px';tag.style.top=tt+'px';
-    tag.animate([{transform:`translate(${r.left-tl}px,${r.top-tt}px)`},{transform:'none'}],{duration:850,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+    const rg=document.createRange();rg.selectNodeContents(t);const r=rg.getBoundingClientRect(),st=getComputedStyle(t),fs=parseFloat(st.fontSize),fly=r.height<fs*1.9;
+    const tag=document.createElement('div');
+    if(fly){const z=parseFloat(getComputedStyle(document.body).fontSize),k=z/fs;tag.className='ctag';tag.textContent=t.textContent;
+      Object.assign(tag.style,{fontSize:st.fontSize,lineHeight:st.lineHeight,letterSpacing:'0px',transformOrigin:'0 0'});document.body.appendChild(tag);t.style.visibility='hidden';
+      const w=tag.offsetWidth*k,h=tag.offsetHeight,tl=(document.documentElement.clientWidth-w)/2,tt=(innerWidth<=600?96:120)+(z*1.5-h*k)/2;
+      tag.animate([{transform:`translate(${r.left}px,${r.top+(r.height-h)/2}px) scale(1)`,letterSpacing:st.letterSpacing},{transform:`translate(${tl}px,${tt}px) scale(${k})`,letterSpacing:'0px'}],{duration:850,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'})}
     document.querySelectorAll('#home').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease',fill:'forwards'}));
-    try{sessionStorage.setItem('gpFly',t.textContent)}catch(_){}
-    setTimeout(()=>{location.href=t.href},860);
+    if(fly)try{sessionStorage.setItem('gpFly',t.textContent)}catch(_){}
+    setTimeout(()=>{location.href=t.href},fly?860:320);
     addEventListener('pageshow',ev=>{if(ev.persisted){tag.remove();t.style.visibility='';document.querySelectorAll('#home').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}},{once:true});
   };
   t.addEventListener('click',go);cover.addEventListener('click',go);
@@ -817,11 +824,15 @@ document.querySelectorAll('.mixg .idea').forEach(card=>{
   const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let current=null,homeY=0,busy=false,pendingFrom=null;
   const titleTop=()=>innerWidth<=600?96:120;
-  /* a copy of the name, pinned where the original sits, so it can travel */
-  function lift(el){const r=el.getBoundingClientRect(),c=document.createElement('div');c.className='ctag';c.textContent=el.textContent;
-    Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});document.body.appendChild(c);el.style.visibility='hidden';return{c,r}}
-  function travel(c,from,toLeft,toTop,dur){c.style.left=toLeft+'px';c.style.top=toTop+'px';
-    return c.animate([{transform:`translate(${from.left-toLeft}px,${from.top-toTop}px)`},{transform:'none'}],{duration:reduce?0:dur,easing:EASE,fill:'forwards'}).finished}
+  /* a copy of the name that travels between its tile and the top of the page, changing size on the way.
+     big is the element whose type it is set in; at() places it over a line of text at any size */
+  const lineBox=el=>{const g=document.createRange();g.selectNodeContents(el);return g.getBoundingClientRect()};
+  const oneLine=el=>lineBox(el).height<parseFloat(getComputedStyle(el).fontSize)*1.9;
+  function ghost(el,big){const c=document.createElement('div'),b=getComputedStyle(big);c.className='ctag';c.textContent=el.textContent;
+    Object.assign(c.style,{fontSize:b.fontSize,lineHeight:b.lineHeight,letterSpacing:'0px',transformOrigin:'0 0'});document.body.appendChild(c);
+    const fs=parseFloat(b.fontSize),h=c.offsetHeight,w0=c.offsetWidth,ls=b.letterSpacing;
+    return{c,fs,w0,at:(left,top,height,size)=>({transform:`translate(${left}px,${top+(height-h*size/fs)/2}px) scale(${size/fs})`,letterSpacing:size===fs?ls:'0px'}),
+      go:(a,z,dur)=>c.animate([a,z],{duration:reduce?0:dur,easing:EASE,fill:'forwards'}).finished}}
   const fade=(el,a,b,dur,delay=0)=>el.animate([{opacity:a},{opacity:b}],{duration:reduce?0:dur,delay,easing:'ease',fill:'forwards'}).finished;
   /* the printed edition as a book: pages turn in 3D around the spine; the covers sit centred when the book is closed */
   function book(el){
@@ -1026,7 +1037,8 @@ document.querySelectorAll('.mixg .idea').forEach(card=>{
   async function open(k,fromEl){
     busy=true;const leaving=current?cv:home;if(!current)homeY=scrollY;
     let t=null;
-    if(fromEl&&!reduce){const {c,r}=lift(fromEl);const w=r.width,tl=(innerWidth-w)/2;t={c,p:travel(c,r,tl,titleTop(),850)}}
+    if(fromEl&&!reduce&&oneLine(fromEl)){const r=lineBox(fromEl),g=ghost(fromEl,fromEl),z=parseFloat(getComputedStyle(document.body).fontSize);fromEl.style.visibility='hidden';
+      t={c:g.c,p:g.go(g.at(r.left,r.top,r.height,g.fs),g.at((document.documentElement.clientWidth-g.w0*z/g.fs)/2,titleTop(),z*1.5,z),850)}}
     await fade(leaving,1,0,300);
     if(fromEl)fromEl.style.visibility='';
     render(k);home.hidden=true;cv.hidden=false;cv.getAnimations().forEach(a=>a.cancel());cv.style.opacity='';
@@ -1041,13 +1053,14 @@ document.querySelectorAll('.mixg .idea').forEach(card=>{
     if(storyOpen)closeStory(true);lbClose(true);
     busy=true;const k=current,title=cv.querySelector('.ctitle'),tr=title&&title.getBoundingClientRect();
     const canFly=title&&!reduce&&tr.bottom>0&&tr.top<innerHeight;
-    let c=null;if(canFly)({c}=lift(title));
+    let g=null,at0=null;if(canFly){const r=lineBox(title);g=ghost(title,nameEl(k));at0=g.at(r.left,r.top,r.height,parseFloat(getComputedStyle(title).fontSize));Object.assign(g.c.style,at0);title.style.visibility='hidden'}
     await fade(cv,1,0,300);
     cv.hidden=true;cv.innerHTML='';cv.getAnimations().forEach(a=>a.cancel());cv.style.opacity='';home.hidden=false;home.style.opacity=0;
     scrollTo({top:homeY,behavior:'instant'});current=null;
-    if(c){const target=nameEl(k);target.style.visibility='hidden';const to=target.getBoundingClientRect();
-      fade(home,0,1,600,200);await travel(c,tr,to.left,to.top,800);target.style.visibility='';c.remove()}
-    else await fade(home,0,1,500);
+    const target=nameEl(k);
+    if(g&&oneLine(target)){const to=lineBox(target);target.style.visibility='hidden';
+      fade(home,0,1,600,200);await g.go(at0,g.at(to.left,to.top,to.height,g.fs),800);target.style.visibility='';g.c.remove()}
+    else{if(g)g.c.remove();await fade(home,0,1,500)}
     home.style.opacity='';home.getAnimations().forEach(a=>a.cancel());busy=false;settle();
   }
   /* each case study has a real page at work/<name>.html. Inside the site, moving between them happens in place
