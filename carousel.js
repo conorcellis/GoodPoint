@@ -61,6 +61,9 @@ export function carousel(cv, clips, opt = {}) {
   let everOk = false; const bin = document.createElement('div');
   bin.setAttribute('aria-hidden', 'true'); bin.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
   document.body.appendChild(bin); setTimeout(() => { if (!everOk) { bin.remove(); opt.fail?.(); } }, 7000);
+  /* an iPhone in Low Power Mode won't start video by itself, but will once someone taps; the first tap anywhere starts the clips on show */
+  const wake = () => { for (const q of slots.flatMap(s => [s.a, s.b])) if (q && !q.gone && q.v.paused && !q.v.ended) q.v.play().catch(() => { }); for (const q of ready) if (q.v.readyState < 2) q.v.play().then(() => { if (!q.t) q.v.pause(); }, () => { }); };
+  for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wake, { passive: true });
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl || !clips.length) return false;
   const ground = opt.ground || [.996, .996, .996];
   const prog = f => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
@@ -88,6 +91,7 @@ export function carousel(cv, clips, opt = {}) {
   function load() {                                                           // fetch the next clip before it is needed
     const clip = deal(), v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     const q = { clip, v, ok: false }; v.onloadeddata = () => { q.ok = everOk = true; if (!q.t) v.pause(); }; v.onerror = () => { q.bad = true; };
+    if (clip.still) { const im = new Image(); im.onload = () => { q.img = im; q.ok = everOk = true; }; im.src = clip.still; }   // a still frame, so the ring is never empty while a clip can't play
     bin.appendChild(v);                                                       // iPhones only decode a video that is on the page and has been asked to play, so each one waits, unseen, in the bin
     (clip.file ??= fetch(clip.src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => URL.createObjectURL(b))).then(u => { v.src = u; v.play().catch(() => { }); }, () => { clip.file = null; setTimeout(() => { q.bad = true; }, 1500); }); return q;
   }
@@ -99,8 +103,10 @@ export function carousel(cv, clips, opt = {}) {
     return q;
   }
   function stop(q) { q.gone = true; q.v.pause(); q.v.removeAttribute('src'); q.v.load(); q.v.remove(); gl.deleteTexture(q.t); }
-  function picture(q) {                                                       // the newest frame, if there is one
-    gl.bindTexture(gl.TEXTURE_2D, q.t); if (!(q.fresh || q.always) || q.v.readyState < 2) return;
+  function picture(q) {                                                       // the newest frame, if there is one; the still until the clip plays
+    gl.bindTexture(gl.TEXTURE_2D, q.t);
+    if (q.v.readyState < 2 || q.v.paused && q.img && !q.played) { if (q.img && !q.still) { try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.img); gl.generateMipmap(gl.TEXTURE_2D); q.still = true; q.ar = q.img.naturalWidth / q.img.naturalHeight; } catch { } } return; }
+    if (!q.v.paused) q.played = true; if (!(q.fresh || q.always)) return;
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, q.v); gl.generateMipmap(gl.TEXTURE_2D); q.fresh = false; q.ar = q.v.videoWidth / q.v.videoHeight; } catch { }
   }
   const ease = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), mix = (a, b, t) => a + (b - a) * t;
