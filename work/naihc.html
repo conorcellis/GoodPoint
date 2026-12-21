@@ -285,6 +285,8 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   .field-on .fold>h1,.field-on .fold>p{position:relative;z-index:1}
   /* the header bar is clear while the field is behind it, so it never slices a clip */
   .field-on.field-top .top{visibility:hidden}
+  /* the flat ring (the default on wider screens): the statement small, at reading size, in the middle of the ring */
+  .field-on.field-ring .fold>h1,.field-on.field-ring .fold>h1.big{left:0;translate:none;width:auto;margin:0;font-size:inherit;line-height:1.5;letter-spacing:normal}
   </style>
   <div class="fold">
   <canvas class="field" id="field" role="img" aria-label="Short silent clips of New York and life at GoodPoint"></canvas>
@@ -625,15 +627,15 @@ const filmTest=new URLSearchParams(location.search).get('hero')==='film'&&!!docu
 if(filmTest){document.documentElement.classList.add('film');const w=document.querySelector('.fold .mw[data-words]');if(w){w.dataset.swap=w.dataset.words;w.removeAttribute('data-words')}import('./film.js')}
 const field=!filmTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(field){
-  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,look=new URLSearchParams(location.search).get('hero')==='ribbon'||sm?'ribbon':'ring';   // phones: the statement up top, the clips in one swipeable strip beneath it
-  root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');
+  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero'),look=hero==='ribbon'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // phones: the statement up top, the clips in one swipeable strip beneath it
+  root.classList.add('field-on');root.classList.toggle('field-ribbon',look==='ribbon');root.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
   const words=()=>{const t=$('.fold>h1'),h=t.getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top+parseFloat(getComputedStyle(t).fontSize)*.26},   // with room for the descenders of g, y and p
       span=()=>{const r=document.createRange();r.selectNodeContents($('.fold>h1'));return r.getBoundingClientRect().width};   // how wide the statement actually runs, so the ring can pass around it
   /* scrolling spins the ring faster */
   const scroll=()=>scrollY;
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }
