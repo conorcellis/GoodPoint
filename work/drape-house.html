@@ -314,22 +314,37 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
      just show at the foot of it, over a shallow arch, and come up in full as you scroll: --peek is how much shows in the middle, --clip a clip's height,
      --drop how far the arch falls by the sides. On phones the statement is centred above the strip of clips */
   .field-arch .fold{--peek:clamp(96px,17svh,190px);--clip:clamp(260px,48svh,540px);--drop:4.3vw}
-  .field-arch .fold>h1.big{text-align:center;text-wrap:nowrap}
+  .field-arch .fold>h1.big{height:auto;text-align:center;text-wrap:nowrap}
+  .field-arch .fold>h1.big[data-cms]{text-wrap:wrap;font-size:min(6vw,110px)}   /* in the editor the braces show, so the line is longer */
   @media (min-width:601px){
     .field-arch .fold{display:block;padding:0;min-height:0;height:calc(100vh - var(--peek) + var(--clip) + var(--drop) + 70px);height:calc(100svh - var(--peek) + var(--clip) + var(--drop) + 70px)}
-    .field-arch .fold>h1.big{position:absolute;left:calc(50% - 50vw);width:100vw;height:auto;top:calc(43vh - .49em);top:calc(43svh - .49em)}
+    .field-arch .fold>h1.big{position:absolute;left:calc(50% - 50vw);width:100vw;height:auto;top:calc(39vh - .49em);top:calc(39svh - .49em)}
     .field-arch .field{top:auto;bottom:0;height:calc(60px + var(--clip) + var(--drop) + 70px)}
     .field-arch .pile{display:none}
     .field-arch .trusted{margin-top:90px}
   }
   @media (max-width:600px){.field-arch .fold{padding-top:calc(72px + 9svh)}.field-arch .fold>h1.big{text-wrap:wrap}}
+  /* the signature button (button.js): a flat pill until you reach for it */
+  .sigb{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:60px;padding:0 34px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:inherit;font-size:18px;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:scale .16s cubic-bezier(.2,.8,.2,1)}
+  .sigb.on{background:none}
+  .sigb:active{scale:.96}
+  .sigb:focus-visible{outline:2px solid var(--ink);outline-offset:14px;border-radius:0}
+  .sigb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .sigb-u{fill:var(--ink)}
+  .sigb-t{position:relative;display:block;pointer-events:none}
+  .sigb-t i{display:inline-block;font-style:normal;will-change:transform}
+  .fold>.sigb{align-self:center;flex:none;margin:28px 0 0;z-index:2}
+  .field-on:not(.field-arch) .fold>.sigb,.film .fold>.sigb,.scene-on .fold>.sigb{display:none}
+  @media (min-width:601px){.field-arch .fold>.sigb{position:absolute;left:50%;translate:-50% 0;margin:0;top:calc(39vh + min(9.2vw,190px)*.49 + clamp(34px,6.2vh,68px));top:calc(39svh + min(9.2vw,190px)*.49 + clamp(34px,6.2svh,68px))}}
+  @media (max-width:600px){.field-arch .fold>.sigb{order:-1;height:56px;padding:0 30px}.field-arch .fold{--ph:max(280px,calc(100svh - 72px - 9svh - 2.2 * min(14vw,64px) - 84px - 5svh))}}
   /* the flat ring: the statement small, at reading size, in the middle of the ring */
   </style>
   <div class="fold">
   <canvas class="field" id="field" role="img" aria-label="Short silent clips of New York and life at GoodPoint"></canvas>
   <div class="pile" id="pile" role="group" aria-label="Short silent clips of life at GoodPoint"><p class="swipe-hint" id="swipeHint" aria-hidden="true">Swipe</p><figure class="card" tabindex="0"><video data-src="media/clip1.mp4" poster="media/clip1.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip2.mp4" poster="media/clip2.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip3.mp4" poster="media/clip3.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip4.mp4" poster="media/clip4.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure><figure class="card" tabindex="0"><video data-src="media/clip5.mp4" poster="media/clip5.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure></div>
   <!--cms:hero--><h1 class="big">A <span class="mw" data-words="creative|technology"><span class="mw-t" aria-hidden="true">creative</span><span class="vh">creative and technology</span></span><br class="mw-br"> company</h1>
-  <p></p><!--/cms:hero-->
+  <p></p>
+  <button class="sigb" type="button" data-open="start">Make anything</button><!--/cms:hero-->
   </div>
   <style>
   .trusted{position:relative;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 44px));margin:160px 0 0;text-align:center}
@@ -675,9 +690,12 @@ if(wordTest){const h=$('#home .fold>h1'),w=h.querySelector('.mw[data-words]'),li
   let undo=null,turn=0;const show=async k=>{const n=++turn;[...sw.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===k)));const m=await import('./word.js');await opened;if(n!==turn)return;undo?.();undo=null;const u=await m.treat(k,h,list,()=>fieldRun);if(n!==turn)u?.();else undo=u};
   sw.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.w;if(!k)return;const u=new URL(location);u.searchParams.set('word',k);if(!live||k==='now')location.href=u;else{history.replaceState(history.state,'',u);show(k)}});
   if(live)show(wordQ)}
+import('./button.js').then(m=>m.buttons({clips:()=>fieldRun?.shown()})).catch(()=>{});
 if(!wordQ&&!filmTest&&!sceneTest&&!reduce&&/^(arch|)$/.test(new URLSearchParams(location.search).get('hero')||'')){const h=$('#home .fold>h1'),w=h.querySelector('.mw[data-words]'),root=document.documentElement;if(w){const list=w.dataset.words.split('|');w.removeAttribute('data-words');
   const opened=new Promise(r=>{const ok=()=>root.classList.contains('field-in');if(ok())return r();const mo=new MutationObserver(()=>{if(ok()){mo.disconnect();r()}});mo.observe(root,{attributes:true,attributeFilter:['class']});setTimeout(r,3500)});
-  import('./headline.js').then(m=>m.headline(h,list,{opened,clips:()=>fieldRun?.shown()})).catch(()=>{})}}
+  const lt=new URLSearchParams(location.search).get('letters'),how=lt==='click'?'click':'film';   // ?letters=film or ?letters=click shows a switch to compare the two
+  import('./headline.js').then(m=>m.headline(h,list,{opened,clips:()=>fieldRun?.shown(),how})).then(H=>{if(!lt||!H)return;const sw=document.createElement('div');sw.className='lettest';for(const[k,n]of[['film','Pixels'],['click','Click']]){const b=document.createElement('button');b.textContent=n;b.dataset.w=k;b.setAttribute('aria-pressed',String(k===how));sw.append(b)}document.body.append(sw);
+    sw.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.w;if(!k)return;H.how=k;[...sw.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===k)));const u=new URL(location);u.searchParams.set('letters',k);history.replaceState(history.state,'',u)})}).catch(()=>{})}}
 const field=!filmTest&&!sceneTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(!field)document.documentElement.classList.remove('field-on','field-ribbon','field-below','field-arch');   // no clips: the still pile shows under the headline
 if(field){
@@ -688,7 +706,7 @@ if(field){
   /* scrolling spins the ring faster */
   const scroll=()=>scrollY;
   const middle=()=>{const f=cv.getBoundingClientRect(),q=$('#pile').getBoundingClientRect();
-    if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const t=g.getBoundingClientRect().bottom-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
+    if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const sb=$('.fold>.sigb'),t=Math.max(g.getBoundingClientRect().bottom,sb&&sb.offsetWidth?sb.getBoundingClientRect().bottom:0)-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
     return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json?v=3').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
     m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,arch:()=>{const drop=innerWidth*.043;return{top:60,h:cv.clientHeight-130-drop,drop}},front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below','field-arch'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).then(f=>{fieldRun=f}).catch(()=>root.classList.remove('field-on','field-ribbon','field-below','field-arch'));

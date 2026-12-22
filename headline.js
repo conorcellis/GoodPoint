@@ -1,15 +1,14 @@
 // The headline's changing word: "A {creative|technology} company".
-// The letters both words share step to their new places and stay black. The others break into tiny pixels, one letter rising and the
-// next falling, and the new letters gather out of pixels just above or below the line, in colours taken from the clips on screen,
-// until each one snaps into place and turns black. Everything is drawn on one canvas over the real headline, which stays in the page,
-// transparent, for layout, selection, screen readers and search. Clicking or tapping the headline changes the word straight away.
-// Use: headline(h1, words, { opened, clips }). opened is a promise for the end of the page's opening; clips() gives the stills now on
-// screen, [{ img, x }]. The letters come from fonts/reckless-m-outlines.json and fonts/saans-outlines.json (tools/saans-outlines.py).
+// The letters both words share travel to their new places and stay black. The others break into tiny pixels that cross over, some above
+// the line and some below, in colours taken from the clips on screen, and become the new letters, which are black the moment they land.
+// Everything is drawn on one canvas over the real headline, which stays in the page, transparent, for layout, selection, screen readers
+// and search. Clicking or tapping the headline changes the word straight away.
+// Use: headline(h1, words, { opened, clips, how }). opened is a promise for the end of the page's opening; clips() gives the stills now on
+// screen, [{ img, x }]; how is 'film' (the pixels) or 'click' (the letters just step in and out). The letters come from fonts/reckless-m-outlines.json and fonts/saans-outlines.json (tools/saans-outlines.py).
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 export const io = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);   // slow, quick, slow
 export const soft = t => (t = clamp(t), t * t * (3 - 2 * t)), out = t => 1 - (1 - clamp(t)) ** 4;
-const sharp = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 2 ** (20 * t - 10) / 2 : (2 - 2 ** (-20 * t + 10)) / 2;   // a quick, decisive step
 export const small = () => innerWidth <= 600;
 const SERIF = '"GP Reckless",Georgia,serif', SANS = '"GP",system-ui,sans-serif';
 const got = {}; export const json = n => got[n] ||= fetch(`fonts/${n}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status));
@@ -84,64 +83,91 @@ function tone(img) {
 }
 const far = (a, b) => Math.hypot(a.L - b.L, a.C * Math.cos(a.h) - b.C * Math.cos(b.h), a.C * Math.sin(a.h) - b.C * Math.sin(b.h));   // how different two colours look
 const SPARE = [{ L: .52, C: .15, h: .7, css: '#b84a2b' }, { L: .66, C: .13, h: 4.25, css: '#4c9bd6' }];   // brick and sky, if the clips have nothing to give
-/* one colour for each new letter, from left to right along the clips, never the same one twice in a row */
-function colours(clips, n, turn) {
+/* the colours of the clips on screen, from left to right; dark, if given, is the lightest they may be, for white type on top of them */
+export function found(clips, dark) {
   const pool = []; for (const c of (clips || []).slice().sort((a, b) => a.x - b.x).flatMap(c => tone(c.img))) if (!pool.some(q => far(q, c) < .1)) pool.push(c);
   for (const c of SPARE) if (pool.length < 2) pool.push(c);
-  return Array.from({ length: n }, (_, i) => pool[(turn + i) % pool.length].css);
+  return pool.map(c => dark ? rgb(Math.min(c.L, dark), c.C, c.h) : c.css);
 }
+/* one colour for each new letter, never the same one twice in a row */
+const colours = (clips, n, turn) => { const pool = found(clips); return Array.from({ length: n }, (_, i) => pool[(turn + i) % pool.length]); };
 
-/* ---- pixels: a letter cut into small squares, with the ink each one holds */
-const LEN = 1650;                                                             // one change, in milliseconds
-
+/* ---- the change. One curve carries everything: letters that stay, letters that travel, and every pixel in between */
+const LEN = { film: 2300, click: 1150 };                                      // one change, in milliseconds
+const ride = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 2.3 / 2);         // a slow lift, a fast middle, and a landing that still has some speed in it
+const drift = (x, y, z) => Math.sin(x * 1.3 + Math.sin(y * 1.7 + z) * 1.4 + z) * Math.cos(y * 1.1 - x * .6 + z * 1.9);   // a smooth field: neighbours move together, so the letter comes off in sheets and not as dust
 export async function headline(h1, words, opt = {}) {
   await document.fonts.ready; await Promise.all([document.fonts.load('60px "GP Reckless"'), document.fonts.load('60px "GP"')]).catch(() => { });
   const [serif, sans] = await Promise.all([json('reckless-m-outlines'), json('saans-outlines')]), F = { serif, sans };
   if (words.some(w => [...w].some(c => !sans.g[c]))) return;                  // a character the outlines don't have: the word stays still
-  const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), S = sheet(h1, .35, 1.15); let P = null, cur = 0, turn = 0, busy = false, cuts = {};
+  const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), S = sheet(h1, .35, 1.15); let P = null, cur = 0, turn = 0, busy = false, cells = {}, how = opt.how || 'film';
   const place = () => {
     if (!h1.offsetWidth || !h1.offsetParent) return false; const q = words.map(w => read(h1, w, 'mix')); S.fit(q[0].fs, h1.offsetWidth, Math.max(...q.map(s => s.deep)));
-    P = { q, fs: q[0].fs, c: Math.max(2, Math.round(q[0].fs * .0165 * S.D)) }; cuts = {}; return true;
+    P = { q, fs: q[0].fs, c: Math.max(2, Math.round(q[0].fs * .0165 * S.D)) }; cells = {}; return true;
   };
-  const draw = (l, x, y, fill) => { const { g, D } = S, k = P.fs * D; g.setTransform(k, 0, 0, k, (x + S.px) * D, (y + S.py) * D); g.fillStyle = fill; g.fill(shape(F, l.face, l.ch)); };
+  const draw = (l, x, y, fill, a = 1) => { const { g, D } = S, k = P.fs * D; g.setTransform(k, 0, 0, k, (x + S.px) * D, (y + S.py) * D); g.globalAlpha = a; g.fillStyle = fill; g.fill(shape(F, l.face, l.ch)); g.globalAlpha = 1; };
   const clear = () => { S.g.setTransform(1, 0, 0, 1, 0, 0); S.g.clearRect(0, 0, S.cv.width, S.cv.height); };
   const rest = () => { clear(); const k = ink(); for (const l of P.q[cur].L) if (!l.space) draw(l, l.x, l.y, k); };
-  /* the letter on its own small canvas, lined up with the pixel grid, and its squares */
+  /* a letter on its own small canvas, and the small squares it is made of. x and y are its corner on the big canvas */
   const cut = (l, fill) => {
     const D = S.D, k = P.fs * D, c = P.c, w = Math.ceil((l.w + P.fs * .16) * D / c) * c, h = Math.ceil(P.fs * 1.1 * D / c) * c, ox = Math.round(P.fs * .08 * D), oy = Math.round(P.fs * .82 * D), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-    cv.width = w; cv.height = h; g.setTransform(k, 0, 0, k, ox, oy); g.fillStyle = fill; g.fill(shape(F, l.face, l.ch));
-    const key = l.face + l.ch; let cells = cuts[key];
-    if (!cells) { const d = g.getImageData(0, 0, w, h).data; cells = []; for (let y = 0; y < h; y += c) for (let x = 0; x < w; x += c) { let a = 0; for (let yy = y; yy < y + c; yy++) for (let xx = x; xx < x + c; xx++) a += d[(yy * w + xx) * 4 + 3]; a /= c * c * 255; if (a > .02) cells.push([x, y, Math.sqrt(a) * c]); } cuts[key] = cells; }
-    const ys = cells.map(q => q[1]); return { cv, g, ox, oy, cells, y0: Math.min(...ys), y1: Math.max(...ys) + c };
+    cv.width = w; cv.height = h; g.setTransform(k, 0, 0, k, ox, oy); g.fillStyle = fill; g.fill(shape(F, l.face, l.ch)); g.setTransform(1, 0, 0, 1, 0, 0);
+    const [own, rim] = cells[l.face + l.ch] ||= (() => { const d = g.getImageData(0, 0, w, h).data, out = [], rim = [];   // rim: the faint squares along an edge, too light to fly
+      for (let x = 0; x < w; x += c) for (let y = 0; y < h; y += c) { let a = 0; for (let yy = y; yy < y + c; yy++) for (let xx = x; xx < x + c; xx++) a += d[(yy * w + xx) * 4 + 3]; if (a > c * c * 255 * .12) out.push([x, y]); else if (a) rim.push([x, y]); } return [out, rim]; })();
+    return { l, cv, g, own, rim, x: (l.x + S.px) * D - ox, y: (l.y + S.py) * D - oy };
+  };
+  const cast = () => {                                                        // who stays, who travels, who goes and who comes
+    const nx = (cur + 1) % words.length, A = P.q[cur].L, B = P.q[nx].L, wa = A.filter(l => l.inside), wb = B.filter(l => l.inside), R = pairs(wa, wb), ob = B.filter(l => !l.inside);
+    return { nx, wa, wb, stay: A.filter(l => !l.inside).map((l, i) => ({ a: l, b: ob[i] })).filter(s => !s.a.space), move: R.move.map(m => ({ a: wa[m.i], b: wb[m.j], over: m.over })), gone: R.gone.map(i => wa[i]), fresh: R.fresh.map(j => wb[j]), tint: colours(opt.clips?.(), R.fresh.length, turn++), wide: wb.at(-1).x + wb.at(-1).w - wb[0].x > wa.at(-1).x + wa.at(-1).w - wa[0].x };
   };
 
-  function change() {
-    const nx = (cur + 1) % words.length, A = P.q[cur].L, B = P.q[nx].L, fs = P.fs, { g, D } = S, c = P.c, black = ink(), wa = A.filter(l => l.inside), wb = B.filter(l => l.inside), R = pairs(wa, wb);
-    const stay = A.filter(l => !l.inside).map((l, i) => ({ a: l, b: B.filter(q => !q.inside)[i] })).filter(s => !s.a.space), wide = wb.at(-1).x + wb.at(-1).w - wb[0].x > wa.at(-1).x + wa.at(-1).w - wa[0].x, tint = colours(opt.clips?.(), R.fresh.length, turn++);
-    /* leaving: each square goes when the edge of the break-up reaches it; the letter erodes from the side it is leaving by */
-    const gone = R.gone.map((i, n) => { const l = wa[i], q = cut(l, black), dir = (n + turn) % 2 ? -1 : 1; q.bits = q.cells.map(([x, y, s]) => { const f = (y - q.y0) / (q.y1 - q.y0); return { x, y, s, at: .02 + n * .018 + (dir < 0 ? f : 1 - f) * .2 + Math.random() * .1, life: .26 + Math.random() * .24, far: (.3 + Math.random() ** 1.5 * .72) * fs * D * dir, side: (Math.random() - .5) * fs * .26 * D, off: false }; }); return { l, q }; });
-    /* arriving: squares gather into a coloured letter a little above or below the line, which then snaps in and turns black */
-    const fresh = R.fresh.map((j, n) => { const l = wb[j], q = cut(l, tint[n]), dir = (n + turn) % 2 ? 1 : -1, full = document.createElement('canvas'); full.width = q.cv.width; full.height = q.cv.height; full.getContext('2d').drawImage(q.cv, 0, 0); q.g.setTransform(1, 0, 0, 1, 0, 0); q.g.clearRect(0, 0, q.cv.width, q.cv.height);
-      const t0 = .27 + n * .026; q.bits = q.cells.map(([x, y, s]) => { const f = (y - q.y0) / (q.y1 - q.y0); return { x, y, s, at: t0 + (dir < 0 ? 1 - f : f) * .1 + Math.random() * .07, life: .17 + Math.random() * .08, far: (.22 + Math.random() ** 1.5 * .6) * fs * D * dir, side: (Math.random() - .5) * fs * .24 * D, off: false }; });
-      return { l, q, full, dir, tint: tint[n], snap: t0 + .47 }; });
-    busy = true;
-    return run(LEN, T => {
+  /* film: the old letters peel off in sheets, cross over in an arc (one new letter's worth above the line, the next below), take their
+     colour in flight, and gather into the new letters while still moving. Each letter's pixels leave one after another but all land
+     together, so the landing is the click: the letter is whole, in place and black in the same frame. A few pixels trail in after it */
+  function film() {
+    const K = cast(), fs = P.fs, { g, D } = S, c = P.c, black = ink(), em = fs * D, seed = Math.random() * 40, x0 = K.wb[0].x, xw = K.wb.at(-1).x + K.wb.at(-1).w - x0;
+    const old = K.gone.map(l => cut(l, black)), neu = K.fresh.map((l, n) => { const q = cut(l, K.tint[n]); q.tint = K.tint[n]; q.up = (n + turn) % 2 ? 1 : -1; q.a = .03 + .29 * ((l.x + l.w / 2 - x0) / xw); q.len = .6; q.bits = []; return q; });
+    const from = old.flatMap(q => q.own.map(([x, y]) => ({ q, cx: x, cy: y, x: q.x + x + c / 2, y: q.y + y + c / 2 }))), to = neu.flatMap(q => q.own.map(([x, y]) => ({ q, x: q.x + x + c / 2, y: q.y + y + c / 2 }))), M = Math.max(from.length, to.length);
+    for (let k = 0; k < M; k++) {
+      const a = from[Math.floor(k * from.length / M)], b = to[Math.floor(k * to.length / M)], nx = a.x / em * 2.1, ny = a.y / em * 2.1, rough = drift(nx, ny, seed), near = Math.random();
+      const peel = clamp((a.cy / a.q.cv.height - .12) / .75), hold = clamp(.26 * (b.q.up < 0 ? peel : 1 - peel) + .1 * (rough * .5 + .5) + .03 * near);
+      b.q.bits.push({ a, b, hold, late: near > .94 ? .03 + Math.random() * .07 : 0, lift: b.q.up * em * (.3 + .13 * rough + .16 * near), side: em * .1 * drift(ny + 5, nx, seed + 3), curl: em * .07, nx, ny, big: near > .8 });
+    }
+    busy = true; document.dispatchEvent(new Event('headline:change'));
+    const at = (p, u) => { const w = ride((u - p.hold) / (1 - p.hold)), s = Math.sin(Math.PI * w), z = seed + u * 2.2; return [mix(p.a.x, p.b.x, w) + s * (p.side + p.curl * drift(p.nx * 1.6, p.ny * 1.6, z)), mix(p.a.y, p.b.y, w) + s * (p.lift + p.curl * drift(p.ny * 1.6, p.nx * 1.6, z + 9)), w]; };
+    const shades = neu.map(q => [black, `color-mix(in oklab, ${q.tint} 55%, ${black})`, q.tint]);
+    return run(LEN.film, T => {
       clear();
-      for (const s of stay) { const k = s.a.line === wa[0].line ? sharp((T - (wide ? .02 : .24)) / .34) : 1; draw(s.a, mix(s.a.x, s.b.x, k), s.a.y, black); }
-      /* shared letters: out of the line, across, and back in, on right angles; the one that has to cross the others goes high */
-      for (const m of R.move) { const a = wa[m.i], b = wb[m.j], T0 = (T - .03 - m.j * .012) / .56, up = sharp(T0 / .3), over = sharp((T0 - .2) / .56), down = sharp((T0 - .72) / .28), lift = m.over ? fs * .76 : fs * .14; draw(a, mix(a.x, b.x, over), a.y - lift * (up - down), black); }
-      const bits = (e, y, fill, inward) => {                                  // the squares in the air, then what is left (or already built) of the letter
-        const { q, l } = e, X = (l.x + S.px) * D - q.ox, Y = (y + S.py) * D - q.oy; g.setTransform(1, 0, 0, 1, 0, 0);
-        for (const b of q.bits) { const u = (T - b.at) / b.life; if (inward) { if (u >= 1 && !b.off) { b.off = true; q.g.drawImage(e.full, b.x, b.y, c, c, b.x, b.y, c, c); } } else if (u > 0 && !b.off) { b.off = true; q.g.setTransform(1, 0, 0, 1, 0, 0); q.g.clearRect(b.x, b.y, c, c); } }
-        g.drawImage(q.cv, X, Y); g.fillStyle = fill;
-        for (const b of q.bits) { const u = (T - b.at) / b.life; if (u <= 0 || u >= 1) continue; const k = inward ? (1 - u) ** 2.4 : u ** 1.45, s = inward ? b.s * Math.min(1, u * 3) : b.s * Math.min(1, (1 - u) * 2.2); g.fillRect(X + b.x + b.side * k + (c - s) / 2, Y + b.y + b.far * k + (c - s) / 2, s, s); }
-      };
-      for (const e of gone) if (T < 1) bits(e, e.l.y, black, false);
-      for (const e of fresh) { const s = sharp((T - e.snap) / .09), off = e.dir * fs * .17 * (1 - s); if (s >= .985) draw(e.l, e.l.x, e.l.y, black); else if (T > e.snap) draw(e.l, e.l.x, e.l.y + off, e.tint); else bits(e, e.l.y + off, e.tint, true); }
-    }, () => C.dead).then(() => { busy = false; cur = nx; t.textContent = words[cur]; if (late) { late = false; place(); } rest(); });
+      for (const s of K.stay) draw(s.a, mix(s.a.x, s.b.x, ride(K.wide ? (T - .02) / .52 : (T - .2) / .6)), s.a.y, black);
+      for (const m of K.move) { const w = ride((T - .04) / .62); draw(m.a, mix(m.a.x, m.b.x, w), m.a.y - Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1), black); }
+      for (const q of neu) { const u = (T - q.a) / q.len; for (const p of q.bits) if (!p.a.gone && u > p.hold) { const o = p.a.q; p.a.gone = true; o.g.clearRect(p.a.cx, p.a.cy, c, c); if (o.rim) { for (const [x, y] of o.rim) o.g.clearRect(x, y, c, c); o.rim = null; } } }
+      g.setTransform(1, 0, 0, 1, 0, 0); for (const q of old) g.drawImage(q.cv, q.x, q.y);
+      neu.forEach((q, n) => {
+        const u = (T - q.a) / q.len; if (u <= 0) return; g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = 'square';
+        /* drawn as short strokes along their path, so they streak when they are fast and are plain squares when they land */
+        const sets = [[], [], [], [], [], []]; for (const p of q.bits) { const v = p.late ? (T - q.a - p.late) / q.len : u; if (v <= p.hold || v >= 1) continue; const [x, y, w] = at(p, v), [px, py] = at(p, Math.max(p.hold, v - .012)); sets[(w < .1 ? 0 : w < .3 ? 1 : 2) * 2 + (p.big ? 1 : 0)].push(x, y, px, py); }
+        const v = ride(u), thin = mix(1, .5, Math.sin(Math.PI * clamp(v))); sets.forEach((s, k) => { if (!s.length) return; g.beginPath(); for (let i = 0; i < s.length; i += 4) { g.moveTo(s[i], s[i + 1]); g.lineTo(s[i + 2] + .01, s[i + 3]); } g.lineWidth = c * thin * (k % 2 ? 1 + .7 * (1 - thin) * 2 : 1); g.strokeStyle = shades[n][k >> 1]; g.stroke(); });
+        if (u >= 1) draw(q.l, q.l.x, q.l.y, black);
+      });
+    }, () => C.dead).then(() => K.nx);
+  }
+
+  /* click: no pixels. The old letters step out of the line, up or down, the new ones step in, in colour, and turn black as they land */
+  function click() {
+    const K = cast(), fs = P.fs, { g, D } = S, black = ink(), y = K.wa[0].y, x0 = K.wb[0].x, xw = K.wb.at(-1).x + K.wb.at(-1).w - x0; busy = true; document.dispatchEvent(new Event('headline:change'));
+    return run(LEN.click, T => {
+      clear(); for (const s of K.stay) draw(s.a, mix(s.a.x, s.b.x, ride(K.wide ? T / .5 : (T - .25) / .55)), s.a.y, black);
+      for (const m of K.move) { const w = ride((T - .06) / .6); draw(m.a, mix(m.a.x, m.b.x, w), m.a.y - Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1), black); }
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(0, (y - fs * .8 + S.py) * D, S.cv.width, fs * 1.07 * D); g.clip();   // they come and go inside the line, behind its top and bottom edge
+      K.gone.forEach((l, n) => { const k = ride((T - n * .02) / .36); if (k < 1) draw(l, l.x, l.y + ((n + turn) % 2 ? 1 : -1) * k * fs * 1.08, black); });
+      K.fresh.forEach((l, n) => { const u = (T - .2 - .34 * ((l.x - x0) / xw)) / .44; if (u > 0) draw(l, l.x, l.y + ((n + turn) % 2 ? -1 : 1) * (1 - ride(u)) * fs * 1.08, u >= 1 ? black : K.tint[n]); });
+      g.restore();
+    }, () => C.dead).then(() => K.nx);
   }
 
   let late = false, C = null; const fit = () => { if (busy) { late = true; return; } if (place()) { rest(); h1.style.color = 'transparent'; } };
+  const change = () => (how === 'click' ? click : film)().then(nx => { busy = false; cur = nx; t.textContent = words[cur]; if (late) { late = false; place(); } rest(); });
   fit(); const ro = new ResizeObserver(fit); ro.observe(h1.parentElement); ro.observe(h1);
-  await opt.opened; C = cycle(h1, 1900, 1100, () => P ? change() : null);
+  await opt.opened; C = cycle(h1, 2300, 1100, () => P ? change() : null);
+  return { set how(v) { how = v; C.wait(300); } };
 }

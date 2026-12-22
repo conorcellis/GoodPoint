@@ -363,7 +363,7 @@ function renderHome(){
     <label class="chk"><input type="checkbox" data-bind="contact.steps.${i}.multiple" data-bool="yes"${q.multiple?' checked':''}><span>Allow more than one</span></label>
     <label class="chk"><input type="checkbox" data-bind="contact.steps.${i}.optional" data-bool="yes"${q.optional?' checked':''}><span>Can be skipped</span></label></div>${tools('contact.steps',i,s.contact.steps.length)}</div>`).join('');
   panel.innerHTML=`${backBtn}<h1 class="ftitle">Homepage</h1><p class="fsub">Click any text on the page to change it, or use these fields.</p>
-  <div class="sec">${fld('Headline','hero.headline',{area:1})}${fld('Introduction','hero.intro',{area:1})}</div>
+  <div class="sec">${fld('Headline','hero.headline',{area:1})}${fld('Introduction','hero.intro',{area:1})}${fld('Button','hero.button',{hint:'Opens the Get in touch form. Leave it empty to hide the button.'})}</div>
   <div class="sec"><h3>Trusted by</h3>${fld('Heading','trusted.label')}<div class="items">${logos}</div><p class="note">To add a logo, send the file to Claude in chat.</p></div>
   <div class="sec"><h3>Work and ideas</h3>${fld('Heading','work.label')}<p class="g">Case studies and ideas share one grid. The order and visibility of case studies are set in the list of pages, and ideas fill in between them in the order below.</p></div>
   <div class="sec"><h3>Ideas</h3><div class="items">${cards}</div><p class="note">Cover images and films for the cards come through chat.</p></div>

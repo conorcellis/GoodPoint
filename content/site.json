@@ -5,7 +5,8 @@
   },
   "hero": {
     "headline": "A {creative|technology} company",
-    "intro": ""
+    "intro": "",
+    "button": "Make anything"
   },
   "trusted": {
     "label": "Trusted by",

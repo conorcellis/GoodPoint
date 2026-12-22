@@ -57,7 +57,7 @@ function home(src,C,o){
   src=meta(src,/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(S.meta.description)}">`);
   src=meta(src,/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(S.meta.title)}">`);
   src=meta(src,/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(S.meta.description)}">`);
-  src=region(src,'hero',`<h1${!o.edit&&/\{[^{}]+\}/.test(S.hero.headline)?' class="big"':''}${ed('hero.headline')}>${o.edit?esc(S.hero.headline):morphWords(S.hero.headline)}</h1>\n  <p${ed('hero.intro')}>${esc(S.hero.intro)}</p>`);
+  src=region(src,'hero',`<h1${/\{[^{}]+\}/.test(S.hero.headline)?' class="big"':''}${ed('hero.headline')}>${o.edit?esc(S.hero.headline):morphWords(S.hero.headline)}</h1>\n  <p${ed('hero.intro')}>${esc(S.hero.intro)}</p>${o.edit?`\n  <span class="sigb"${ed('hero.button')}>${esc(S.hero.button||'')}</span>`:S.hero.button?`\n  <button class="sigb" type="button" data-open="start">${esc(S.hero.button)}</button>`:''}`);
   src=region(src,'trusted',`\n    <p${ed('trusted.label')}>${esc(S.trusted.label)}</p>\n    <ul class="logos" id="logos">${S.trusted.logos.filter(l=>o.edit||!l.hidden).map(l=>
     `<li><img data-src="${esc(l.src)}" alt="${esc(l.name)}" style="--h:${esc(l.height)}${l.hidden?';opacity:.25':''}" width="${l.w}" height="${l.h}"></li>`).join('')}</ul>`);
   /* work and ideas share one grid. Case studies keep the order from the list of pages and ideas keep theirs;
