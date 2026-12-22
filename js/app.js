@@ -71,7 +71,7 @@ function slideOut(o, delay = 0) {
 
 /* the plain tiles take one of a few greys, never the same as a tile they touch */
 const GREY = ['#f3f3f3', '#e8e8e8', '#dcdcdc', '#f9f9f9'], plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
-function tint(list) { const done = []; for (const b of list) { if (b.bg === '#000' || !plain(b)) continue; const used = done.filter(o => edge(b, o)).map(o => o.bg), k = b.x + b.y; b.bg = [0, 1, 2, 3].map(i => i < 3 ? GREY[(k + i) % 3] : GREY[3]).find(g => !used.includes(g)) || GREY[k % 3]; done.push(b); } return list; }
+function tint(list) { const done = []; for (const b of list) { if (b.bg === '#000' || !plain(b)) continue; const used = done.filter(o => edge(b, o)).map(o => o.bg), k = b.tone ?? b.x + b.y; b.bg = [0, 1, 2, 3].map(i => i < 3 ? GREY[(k + i) % 3] : GREY[3]).find(g => !used.includes(g)) || GREY[k % 3]; done.push(b); } return list; }
 
 /* ---- laying a page */
 let first = true, word = null, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to

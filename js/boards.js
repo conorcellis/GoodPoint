@@ -128,12 +128,13 @@ export function essay(slug, tall, D, rows, E) {
   const l = out.filter(b => /^e\d/.test(b.id)).at(-1); out.push(talk(D, l.x + 1, y), at(l.x + 2, y, 2, 1, { id: 'more', text: 'More ideas', to: 'ideas' })); return settle(out, tall ? 4 : 12);
 }
 
-/* ---- about */
+/* ---- about. The label and the logos are one even block, in the order the editor lists them, with nothing in between. A hidden logo closes up and a new
+   one takes the next place. The greys alternate like a checkerboard */
+const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o, tone: (c + r) % 2 }); });
 export function about(tall, D) {
-  const S = D.site, L = S.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden })), what = { id: 'what', text: S.about.text, h1: 1, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = { id: 'by', text: S.trusted.label, cms: { text: 'trusted.label' } };
-  if (tall) { const P = [[0, 11], [2, 11], [1, 12], [0, 13], [2, 13], [1, 14], [2, 15]], extra = Math.max(0, L.length - 7); return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(1, 8, 3, 3, clip('sy', '7539')), at(0, 10, 1, 1, by), at(0, 14, 1, 1, clip('sky', '7477')), ...L.map((l, i) => at(...(P[i] || [(i - 7) % 2 * 2, 16 + Math.floor((i - 7) / 2)]), 2, 1, l)), at(0, 16 + Math.ceil(extra / 2), 3, 3, DOG), at(0, 19 + Math.ceil(extra / 2), 3, 1, mail(D)), talk(D, 3, 19 + Math.ceil(extra / 2))], 4); }
-  const P = [[5, 7], [7, 7], [4, 8], [8, 8], [9, 7], [3, 9], [9, 9], [7, 9], [5, 9], [10, 8]];
-  return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 3, clip('sy', '7539')), at(9, 4, 3, 2, clip('sky', '7477')), at(2, 5, 3, 3, DOG), at(1, 7, 1, 1, by), ...L.slice(0, P.length).map((l, i) => at(...P[i], 2, 1, l)), at(6, 8, 1, 1, clip('c2', '7498')), at(4, 10, 3, 1, mail(D)), talk(D, 7, 10)], 12);
+  const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = trusted(D, tall ? 0 : 3, tall ? 11 : 8, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
+  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(1, 8, 3, 3, clip('sy', '7539')), at(0, 10, 1, 1, clip('sky', '7477')), ...by, at(0, y, 3, 3, DOG), at(0, y + 3, 3, 1, mail(D)), talk(D, 3, y + 3)], 4);
+  return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 3, clip('sy', '7539')), at(9, 4, 3, 2, clip('sky', '7477')), at(2, 5, 3, 3, DOG), at(1, 6, 1, 1, clip('c2', '7498')), ...by, at(4, y, 3, 1, mail(D)), talk(D, 7, y)], 12);
 }
 
 /* ---- get in touch: answers stay on the board and the next question grows out of them */

@@ -36,6 +36,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - One type size, about a seventh of a tile. For bigger type, use fewer tiles across.
 - Color comes from the work. Plain tiles take one of a few grays, never the same as a tile they touch.
 - Motion is flat. Tiles slide out from the one beside them.
+- Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
 ## The changing word
 
