@@ -29,6 +29,10 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .p.c img{max-width:74%;max-height:44%;object-fit:contain}
 .g{color:var(--g)}
 [data-hint]{min-height:1.32em;transition:opacity .25s ease;will-change:opacity}
+/* film grain over our own footage. It moves about ten times a second, in jumps, the way film does */
+.grain{position:absolute;inset:0 2px 2px 0;overflow:hidden;pointer-events:none}.grain i{position:absolute;inset:-96px;background:var(--grain) 0 0/256px;animation:grain .9s steps(1) infinite;will-change:transform}
+@keyframes grain{0%{transform:translate(0,0)}11%{transform:translate(-61px,37px)}22%{transform:translate(43px,-72px)}33%{transform:translate(-22px,-49px)}44%{transform:translate(77px,58px)}55%{transform:translate(-83px,-14px)}66%{transform:translate(29px,81px)}77%{transform:translate(-47px,66px)}88%{transform:translate(64px,-31px)}}
+@media (prefers-reduced-motion:reduce){.grain i{animation:none}}
 /* a film's still covers it until the film has a frame to show */
 .still{transition:opacity .4s ease}.still.off{opacity:0}
 .old{z-index:2;pointer-events:none}

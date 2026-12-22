@@ -41,13 +41,24 @@ function dress(e, b) {
   const h = i.querySelector('.p > h1, .p > h2'); if (h && b.name !== undefined && (h.tagName === 'H1') !== !!b.h1) { const n = document.createElement(b.h1 ? 'h1' : 'h2'); for (const t of h.attributes) n.setAttribute(t.name, t.value); n.append(...h.childNodes); h.replaceWith(n); }
 }
 /* small tiles and phones get the small file. The main films keep the same one everywhere, so they never have to be swapped */
-const phone = () => innerWidth <= 600, main = b => b.film && /^f-/.test(b.id), still = b => { const sm = phone() || (!main(b) && b.w < 4 && b.w * U * Math.min(devicePixelRatio || 1, 2) <= 900); return b.film ? b.film + (sm ? '-sm.webp' : b.jpg ? '.jpg' : '.webp') : b.photo ? b.photo + (sm ? '-sm' : '') + '.webp' : ''; };
+const phone = () => innerWidth <= 600, main = b => b.film && /^f-/.test(b.id), dots = b => (b.most || b.w) * U * Math.min(devicePixelRatio || 1, 2);
+const smallFilm = b => b.foot ? phone() || dots(b) <= 660 : !b.nosm && (phone() || !(main(b) || b.w * U > 430)), still = b => { const sm = b.foot ? smallFilm(b) : phone() || (!main(b) && b.w < 4 && dots(b) <= 900); return b.film ? b.film + (sm ? '-sm.webp' : '.webp') : b.photo ? b.photo + (sm ? '-sm' : '') + '.webp' : ''; };
+/* film grain for our own footage: one small sheet of specks, made here once and moved around over the clip. ?grain=0 to 3 tries other amounts */
+const GRAIN = [0, .42, .8, 1.3][q.has('grain') ? Math.min(3, Math.max(0, Math.round(+q.get('grain')) || 0)) : 1];
+if (GRAIN) {
+  const n = 512, c = document.createElement('canvas'), x = c.getContext('2d'), d = x.createImageData(n, n), a = new Float32Array(n * n), g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random()); c.width = c.height = n;
+  for (let i = 0; i < a.length; i++) a[i] = g();
+  /* neighbours share a little, so it reads as grain and not as static */
+  for (let y = 0, i = 0; y < n; y++) for (let z = 0; z < n; z++, i++) { const v = Math.max(-2, Math.min(2, a[i] * .8 + (a[y * n + (z + 1) % n] + a[((y + 1) % n) * n + z]) * .33)); d.data.fill(v > 0 ? 255 : 0, i * 4, i * 4 + 3); d.data[i * 4 + 3] = Math.min(255, Math.abs(v) * (v > 0 ? 9 : 12) * GRAIN); }
+  x.putImageData(d, 0, 0); c.toBlob(b => root.style.setProperty('--grain', `url(${URL.createObjectURL(b)})`));
+}
 function face(b) {
   const i = document.createElement('div'); i.className = 'in'; const big = (n, base = 1) => ` class="r${n < 2 ? ' run' : ''}" data-fit="${n}" style="--b:${base}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
-  if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (b.nosm || (!phone() && (main(b) || b.w * U > 430)) ? '' : '-sm') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; i.append(v); }
+  if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; i.append(v); }
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
+  if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
   if (b.logo) h = `<svg class="mark" viewBox="0 0 132 28" aria-hidden="true">${MARK}</svg>`; else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint>${hint()}</p>`}`;
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2.7)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }

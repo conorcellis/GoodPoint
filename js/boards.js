@@ -7,9 +7,10 @@ const at = (x, y, w, h, o) => ({ x, y, w, h, ...o }), link = (o, to, label) => (
 
 /* ---- pictures and films */
 const src = s => { const [k, n] = s.includes(':') ? s.split(':') : ['st', s]; return `media/${{ st: 'st', cs: 'cs', bk: 'book' }[k]}/${n}`; };
-const media = m => m && (m.v ? { film: src(m.v), nosm: !m.sm, pos: m.pos, cap: m.c } : { photo: src(m.i), pos: m.pos, cap: m.c });
-const clip = (id, n) => ({ id, film: 'media/ambient/' + n, jpg: 1 });
-const CITY = clip('a-city', '7469'), DOG = { id: 'a-dog', film: 'media/clip5', jpg: 1, nosm: 1, pos: '50% 62%' };
+const media = m => m && (m.v ? { film: src(m.v), nosm: !m.sm, pos: m.pos, cap: m.c, foot: m.footage } : { photo: src(m.i), pos: m.pos, cap: m.c });
+/* our own footage, made by tools/film.py. foot adds the grain, and most is the widest the clip ever gets, since it keeps one file as it travels */
+const clip = (id, n, most) => ({ id, film: 'media/film/' + n, foot: 1, most });
+const CITY = clip('a-city', 'city', 2), DOG = clip('a-dog', 'dog', 3), HANDS = clip('a-hands', 'hands', 2);
 /* a case study shows four wide pictures, two tall ones, and two small squares, taken from its gallery in order. A picture's own shape decides
    where it goes unless the gallery says so with slot: 'l', 'p', or 's' */
 export function picks(c) {
@@ -21,7 +22,7 @@ export function picks(c) {
 
 /* ---- the pieces every page shares */
 const to = c => 'work/' + c.slug;
-const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/work-' + k, pos: D.cases[k].filmPos, dim: D.cases[k].hidden });
+const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/' + (D.cases[k].film || 'work-' + k), pos: D.cases[k].filmPos, dim: D.cases[k].hidden });
 const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.name || (D.edit ? '' : 'Untitled'), sub: c.lede, bg: c.tile?.bg, ink: c.tile?.ink, dim: c.hidden, cms: { name: `case:${k}:name`, sub: `case:${k}:lede` } }; };
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 /* on a phone, websites get a tile close to their own shape */
@@ -61,13 +62,13 @@ export function home(tall, D, n) {
   const steps = tall ? [
     [at(0, 0, 1, 1, LOGO), at(0, 1, 3, 1, S)],
     [at(3, 1, 1, 1, tab('work')), film(0) && at(2, 2, 2, 2, film(0))],
-    [at(0, 2, 1, 1, tab('ideas')), idea && at(0, 3, 2, 2, idea), at(2, 4, 1, 1, tab('about')), at(2, 5, 1, 2, CITY), at(3, 6, 1, 1, DOG)],
-    [at(1, 5, 1, 1, tab('contact')), film(2) && at(0, 7, 3, 2, film(2))],
+    [at(0, 2, 1, 1, tab('ideas')), idea && at(0, 3, 2, 2, idea), at(2, 4, 1, 1, tab('about')), at(2, 5, 1, 2, CITY), at(3, 6, 1, 1, DOG), at(0, 6, 2, 3, HANDS)],
+    [at(1, 5, 1, 1, tab('contact')), film(2) && at(1, 9, 3, 2, film(2))],
   ] : [
     [at(4, 2, 1, 1, LOGO), at(4, 3, 3, 1, S)],
     [at(7, 3, 1, 1, tab('work')), film(2) && at(8, 3, 3, 2, film(2)), film(0) && at(7, 1, 2, 2, film(0))],
-    [at(3, 3, 1, 1, tab('ideas')), idea && at(1, 2, 2, 2, idea), at(5, 4, 1, 1, tab('about')), at(5, 5, 1, 2, CITY), at(4, 5, 1, 1, DOG)],
-    [at(8, 5, 1, 1, tab('contact')), K[4] && at(2, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 5, 2, 1, still(3, p => p.L[0]))],
+    [at(3, 3, 1, 1, tab('ideas')), idea && at(1, 2, 2, 2, idea), at(5, 4, 1, 1, tab('about')), at(5, 5, 1, 2, CITY), at(4, 5, 1, 1, DOG), at(2, 4, 2, 3, HANDS)],
+    [at(8, 5, 1, 1, tab('contact')), K[4] && at(1, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 5, 2, 1, still(3, p => p.L[0]))],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
@@ -133,8 +134,8 @@ export function essay(slug, tall, D, rows, E) {
 const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2.4, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o, tone: (c + r) % 2 }); });
 export function about(tall, D) {
   const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 3.4, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = trusted(D, tall ? 0 : 3, tall ? 11 : 8, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
-  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(1, 8, 3, 3, clip('sy', '7539')), at(0, 10, 1, 1, clip('sky', '7477')), ...by, at(0, y, 3, 3, DOG), at(0, y + 3, 3, 1, mail(D)), talk(D, 3, y + 3)], 4);
-  return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 3, clip('sy', '7539')), at(9, 4, 3, 2, clip('sky', '7477')), at(2, 5, 3, 3, DOG), at(1, 6, 1, 1, clip('c2', '7498')), ...by, at(4, y, 3, 1, mail(D)), talk(D, 7, y)], 12);
+  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(1, 8, 3, 3, clip('sy', 'synth')), at(0, 10, 1, 1, clip('sky', 'sky')), ...by, at(0, y, 3, 3, DOG), at(0, y + 3, 3, 1, mail(D)), talk(D, 3, y + 3)], 4);
+  return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 3, clip('sy', 'synth')), at(9, 4, 3, 2, clip('sky', 'sky')), at(2, 5, 3, 3, DOG), at(1, 6, 1, 1, clip('c2', 'tower')), ...by, at(4, y, 3, 1, mail(D)), talk(D, 7, y)], 12);
 }
 
 /* ---- get in touch: answers stay on the board and the next question grows out of them */

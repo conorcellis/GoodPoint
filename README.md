@@ -58,6 +58,8 @@ Never edit the `.html` pages directly. They are rebuilt from content.
 
 `?new=1` on the homepage starts from the two tiles again.
 
-Media naming: a case study's main film is `media/work-<key>.mp4` with `media/work-<key>-sm.mp4` and a `media/work-<key>.webp` still. Gallery media lives in `media/st/` (`<name>.webp`, and for films `<name>.mp4` and `<name>-sm.mp4`). After adding pictures or stills, run `python3 tools/small.py` to make the small versions phones use.
+Our own footage (New York, the studio, the dog, Poetic Palettes on the street) is made from the phone originals with `python3 tools/film.py <folder of originals>`. It scales each clip down from 4K, gives them all the same color (`tools/look.py`), and saves a big and a small file with stills. The originals aren't in the repo: Jack's are in the Selects folder on Drive. The grain is laid over the film by the site, not saved in the files. Add `?grain=0` to `?grain=3` to an address to compare amounts, and change the default where `js/app.js` sets `GRAIN`. A gallery clip gets the grain with `"footage": true`.
+
+Media naming: a case study's main film is `media/work-<key>.mp4` with `media/work-<key>-sm.mp4` and a `media/work-<key>.webp` still, or another name given as `film` in its content file. Browsers keep films for a week, so give a changed film a new name. Gallery media lives in `media/st/` (`<name>.webp`, and for films `<name>.mp4` and `<name>-sm.mp4`). After adding pictures or stills, run `python3 tools/small.py` to make the small versions phones use.
 
 Pushes to `main` deploy to https://goodpoint-site-preview.netlify.app. `draft` deploys to https://draft--goodpoint-site-preview.netlify.app.

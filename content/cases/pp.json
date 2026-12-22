@@ -7,6 +7,7 @@
     "Generative Music",
     "Motion Design"
   ],
+  "film": "work-poetic-palettes",
   "filmLabel": "Poetic Palettes capturing sixteen colors on the street, then a palette landing on the Hex Map",
   "lede": "An iPhone app that captures colors instead of photos, and plays each palette as music.",
   "details": [
@@ -56,21 +57,24 @@
       "slot": "l"
     },
     {
-      "v": "pp-street",
+      "v": "pp-duane",
+      "footage": true,
       "sm": 1,
       "ar": "9/16",
       "c": "Capturing the colors on Duane Street.",
       "slot": "p"
     },
     {
-      "v": "pp-grid",
+      "v": "pp-canal",
+      "footage": true,
       "sm": 1,
       "ar": "9/16",
       "c": "A motion study of the capture grid on Canal Street.",
       "slot": "p"
     },
     {
-      "v": "pp-red",
+      "v": "pp-crates",
+      "footage": true,
       "sm": 1,
       "ar": "9/16",
       "c": "The grid follows a stack of red crates.",

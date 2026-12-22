@@ -85,7 +85,7 @@ function build(files,o={}){
   if(!frame)throw new Error('missing tools/templates/page.html');
   for(const k of C.site.work.order)if(!C.cases[k])throw new Error('content/site.json lists a case study with no file: '+k);
   const D=pageData(C,o),S=D.site,data=json(D),out={},org={"@type":"Organization","name":"GoodPoint","url":SITE};
-  const live=D.order.filter(k=>!C.cases[k].hidden),essays=Object.keys(D.ideas).filter(s=>!C.ideas[s].hidden),film=k=>`media/work-${k}`;
+  const live=D.order.filter(k=>!C.cases[k].hidden),essays=Object.keys(D.ideas).filter(s=>!C.ideas[s].hidden),film=k=>`media/${C.cases[k].film||'work-'+k}`;
   const page=(path,p)=>{const v=esc(p.title),url=`${SITE}/${path}`;
     out[(path||'index')+'.html']=fill(frame,{base:path==='404'?'/':path.includes('/')?'../':'./',title:v,description:esc(short(p.description)),url,type:p.type||'website',image:`${SITE}/${p.image||film(live[0]||'pp')+'.webp'}`,ld:json({"@context":"https://schema.org",...p.ld}),
       preload:(p.poster&&!o.edit?[['-sm','(max-width:600px)'],['','(min-width:601px)']].map(([s,m])=>`<link rel="preload" as="image" href="${p.poster}${s}.webp" media="${m}" fetchpriority="high">\n`).join(''):''),plain:p.plain,data,essay:p.essay||''})};
