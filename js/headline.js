@@ -1,11 +1,15 @@
 // The changing word in "GoodPoint is a {creative|technology} company".
-// The letters both words share slide to their new places. There are two ways for the rest:
-//   'click'      the old letters step out of the line, some up and some down, and the new ones step in the same way. This is what the site uses
-//   'particles'  the old letters break into tiny squares that cross over and gather into the new ones. Kept to have: add ?letters=particles to see it
-// Both are drawn on one canvas over the real headline, in black. Pass color: true with clips to tint the new letters until they land.
-// The canvas is only there while the word is moving. At rest it is ordinary text, so it reads, selects, and looks like the type beside it.
-// Use: const word = await headline(h1, words, { how }), then word.next() for each change. Calls made while it is moving wait their turn.
-// The letters come from fonts/saans-outlines.json (tools/saans-outlines.py).
+//
+// letters(h1, words) is what the site uses. The letters both words share slide to their new places. The old ones step out of the line, some up
+// and some down, and the new ones step in the same way. Every letter is real text, at rest and in motion, and the words around it are never
+// redrawn, so nothing else in the line can shift.
+//
+// particles(h1, words) is kept to have: the old letters break into tiny squares that cross over and gather into the new ones, on a canvas laid
+// over the headline while it moves. Add ?letters=particles to the homepage address to see it. Pass color: true with clips to tint the new
+// letters until they land. It draws its letters from fonts/saans-outlines.json (tools/saans-outlines.py).
+//
+// Both give back { next(), stop(), word }. next() changes the word. Calls made while it is moving wait their turn, and what it returns settles
+// once every change asked for so far has landed.
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 export const io = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);   // slow, quick, slow
@@ -76,13 +80,13 @@ export function found(clips, dark) {
 const colours = (clips, n, turn) => { const pool = found(clips); return Array.from({ length: n }, (_, i) => pool[(turn + i) % pool.length]); };
 
 /* ---- the change. One curve carries everything: letters that stay, letters that travel, and every pixel in between */
-const LEN = { particles: 2300, click: 1150 };                                      // one change, in milliseconds
+const LEN = 2300;                                      // one change, in milliseconds
 const ride = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 2.3 / 2);         // a slow lift, a fast middle, and a landing that still has some speed in it
 const drift = (x, y, z) => Math.sin(x * 1.3 + Math.sin(y * 1.7 + z) * 1.4 + z) * Math.cos(y * 1.1 - x * .6 + z * 1.9);   // a smooth field: neighbours move together, so the letter comes off in sheets and not as dust
-export async function headline(h1, words, opt = {}) {
+async function onCanvas(h1, words, opt = {}) {
   await document.fonts.ready; const sans = await json('saans-outlines'), F = { sans }, whole = words.join('') + h1.textContent;
   if ([...whole].some(c => !/\s/.test(c) && !sans.g[c])) return null;             // a character the outlines don't have: the page changes the word without moving it
-  const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), S = sheet(h1, .35, 1.15); let P = null, cur = 0, turn = 0, busy = false, cells = {}, how = opt.how || 'click', again = 0; const C = { dead: false };
+  const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), S = sheet(h1, .35, 1.15); let P = null, cur = 0, turn = 0, busy = false, cells = {} , again = 0; const C = { dead: false };
   const place = () => {
     if (!h1.offsetWidth || !h1.offsetParent) return false; const q = words.map(w => read(h1, w)); S.fit(q[0].fs, h1.offsetWidth, Math.max(...q.map(s => s.deep)));
     P = { q, fs: q[0].fs, c: Math.max(2, Math.round(q[0].fs * .0165 * S.D)) }; cells = {}; return true;
@@ -106,7 +110,7 @@ export async function headline(h1, words, opt = {}) {
   /* particles: the old letters peel off in sheets, cross over in an arc (one new letter's worth above the line, the next below), take their
      colour in flight, and gather into the new letters while still moving. Each letter's pixels leave one after another but all land
      together, so the landing is the click: the letter is whole, in place and black in the same frame. A few pixels trail in after it */
-  function particles() {
+  function film() {
     const K = cast(), fs = P.fs, { g, D } = S, c = P.c, black = ink(), em = fs * D, seed = Math.random() * 40, x0 = K.wb[0].x, xw = K.wb.at(-1).x + K.wb.at(-1).w - x0;
     const old = K.gone.map(l => cut(l, black)), neu = K.fresh.map((l, n) => { const q = cut(l, K.tint[n]); q.tint = K.tint[n]; q.up = (n + turn) % 2 ? 1 : -1; q.a = .03 + .29 * ((l.x + l.w / 2 - x0) / xw); q.len = .6; q.bits = []; return q; });
     const from = old.flatMap(q => q.own.map(([x, y]) => ({ q, cx: x, cy: y, x: q.x + x + c / 2, y: q.y + y + c / 2 }))), to = neu.flatMap(q => q.own.map(([x, y]) => ({ q, x: q.x + x + c / 2, y: q.y + y + c / 2 }))), M = Math.max(from.length, to.length);
@@ -118,7 +122,7 @@ export async function headline(h1, words, opt = {}) {
     busy = true; document.dispatchEvent(new Event('headline:change'));
     const at = (p, u) => { const w = ride((u - p.hold) / (1 - p.hold)), s = Math.sin(Math.PI * w), z = seed + u * 2.2; return [mix(p.a.x, p.b.x, w) + s * (p.side + p.curl * drift(p.nx * 1.6, p.ny * 1.6, z)), mix(p.a.y, p.b.y, w) + s * (p.lift + p.curl * drift(p.ny * 1.6, p.nx * 1.6, z + 9)), w]; };
     const shades = neu.map(q => [black, `color-mix(in oklab, ${q.tint} 55%, ${black})`, q.tint]);
-    return run(LEN.particles, T => {
+    return run(LEN, T => {
       clear();
       for (const s of K.stay) draw(s.a, mix(s.a.x, s.b.x, ride(K.wide ? (T - .02) / .52 : (T - .2) / .6)), s.a.y, black);
       for (const m of K.move) { const w = ride((T - .04) / .62); draw(m.a, mix(m.a.x, m.b.x, w), m.a.y - Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1), black); }
@@ -134,23 +138,36 @@ export async function headline(h1, words, opt = {}) {
     }, () => C.dead).then(() => K.nx);
   }
 
-  /* click: no pixels. The old letters step out of the line, up or down, the new ones step in the same way */
-  function click() {
-    const K = cast(), fs = P.fs, { g, D } = S, black = ink(), y = K.wa[0].y, x0 = K.wb[0].x, xw = K.wb.at(-1).x + K.wb.at(-1).w - x0; busy = true; document.dispatchEvent(new Event('headline:change'));
-    return run(LEN.click, T => {
-      clear(); for (const s of K.stay) draw(s.a, mix(s.a.x, s.b.x, ride(K.wide ? T / .5 : (T - .25) / .55)), s.a.y, black);
-      for (const m of K.move) { const w = ride((T - .06) / .6); draw(m.a, mix(m.a.x, m.b.x, w), m.a.y - Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1), black); }
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(0, (y - fs * .8 + S.py) * D, S.cv.width, fs * 1.07 * D); g.clip();   // they come and go inside the line, behind its top and bottom edge
-      K.gone.forEach((l, n) => { const k = ride((T - n * .02) / .36); if (k < 1) draw(l, l.x, l.y + ((n + turn) % 2 ? 1 : -1) * k * fs * 1.08, black); });
-      K.fresh.forEach((l, n) => { const u = (T - .2 - .34 * ((l.x - x0) / xw)) / .44; if (u > 0) draw(l, l.x, l.y + ((n + turn) % 2 ? -1 : 1) * (1 - ride(u)) * fs * 1.08, u >= 1 ? black : K.tint[n]); });
-      g.restore();
-    }, () => C.dead).then(() => K.nx);
-  }
-
   const change = async () => {
     if (!place()) return; busy = true; h1.style.color = 'transparent';
-    cur = await (how === 'particles' ? particles : click)(); t.textContent = words[cur]; busy = false; rest();
-    if (again) { again--; change(); }
+    cur = await film(); t.textContent = words[cur]; busy = false; rest();
+    if (again) { again--; await change(); }
   };
-  return { next() { if (busy) again = Math.min(again + 1, 2); else change(); }, stop() { C.dead = true; S.cv.remove(); }, get word() { return words[cur]; } };
+  let landed = null;
+  return { next() { if (busy) again = Math.min(again + 1, 2); else landed = change(); return landed; }, stop() { C.dead = true; S.cv.remove(); }, get word() { return words[cur]; } };
+}
+export const particles = (h1, words, opt) => { const ready = onCanvas(h1, words, opt).catch(() => null); let gone = false; return { async next() { const w = await ready; if (gone) return; if (w) return w.next(); const t = h1.querySelector('.mw-t'); t.textContent = words[(words.indexOf(t.textContent) + 1) % words.length]; }, stop() { gone = true; ready.then(w => w?.stop()); }, get word() { return h1.querySelector('.mw-t').textContent; } }; };
+
+/* ---- letters. The word sits in a box a whole number of pixels wide, so the words after it land on exactly the same pixels every time */
+const STEP = 1150;
+export function letters(h1, words) {
+  const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), after = h1.querySelector('.mw-a'), fs = parseFloat(getComputedStyle(h1).fontSize);
+  const sets = words.map(w => { t.textContent = w; const x0 = t.getBoundingClientRect().left, r = document.createRange(), n = t.firstChild; return { width: Math.round(t.getBoundingClientRect().width), L: [...w].map((ch, i) => { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return { ch, x: b.left - x0, w: b.width }; }) }; });
+  const box = c => { const e = document.createElement('span'); e.className = c; e.setAttribute('aria-hidden', 'true'); mw.append(e); return e; }, line = box('mw-c'), free = box('mw-f'), letter = (l, to) => { const e = document.createElement('span'); e.textContent = l.ch; e.style.left = l.x + 'px'; to.append(e); return { l, e }; };
+  let cur = 0, now = sets[0].L.map(l => letter(l, free)), busy = false, again = 0, landed = null, dead = false; t.textContent = words[0]; mw.style.width = sets[0].width + 'px'; mw.classList.add('on');
+  const put = (e, x, y) => { e.style.transform = x || y ? `translate(${x}px,${y}px)` : ''; };
+  async function change() {
+    busy = true; const nx = (cur + 1) % sets.length, A = sets[cur], B = sets[nx], R = pairs(A.L, B.L), wide = B.width > A.width, span = B.L.at(-1).x || 1, dw = B.width - A.width;
+    const move = R.move.map(m => ({ ...now[m.i], b: B.L[m.j], over: m.over, j: m.j })), gone = R.gone.map((i, n) => ({ ...now[i], up: n % 2 ? 1 : -1 })), fresh = R.fresh.map((j, n) => ({ ...letter(B.L[j], line), j, up: n % 2 ? -1 : 1 })); gone.forEach(g => line.append(g.e)); fresh.forEach(f => put(f.e, 0, f.up * fs * 1.1));
+    await run(STEP, T => {
+      if (dead) return;
+      put(after, dw * ride(wide ? T / .5 : (T - .25) / .55), 0);
+      for (const m of move) { const w = ride((T - .06) / .6); put(m.e, (m.b.x - m.l.x) * w, -Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1)); }
+      gone.forEach((g, n) => put(g.e, 0, g.up * ride((T - n * .02) / .36) * fs * 1.1));
+      for (const f of fresh) put(f.e, 0, f.up * (1 - ride((T - .2 - .34 * (f.l.x / span)) / .44)) * fs * 1.1);
+    }, () => dead); if (dead) return;
+    /* landed: the same letters stay where they are, and the box takes its new width in the same frame that the words after it let go of their shift */
+    gone.forEach(g => g.e.remove()); now = B.L.map((l, j) => { const f = fresh.find(q => q.j === j), m = f || move.find(q => q.j === j); m.e.style.left = l.x + 'px'; put(m.e, 0, 0); free.append(m.e); return { l, e: m.e }; }); mw.style.width = B.width + 'px'; put(after, 0, 0); t.textContent = words[nx]; cur = nx; busy = false; if (again) { again--; await change(); }
+  }
+  return { next() { if (busy) again = Math.min(again + 1, 2); else landed = change(); return landed; }, stop() { dead = true; }, get word() { return words[cur]; } };
 }

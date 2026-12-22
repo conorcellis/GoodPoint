@@ -2,7 +2,7 @@
 
 Static site for goodpoint.nyc. Netlify serves this folder as it is, with no build step on Netlify.
 
-The site is one board of flat square tiles on white. It opens with two tiles, the logo and "GoodPoint is a creative company". Clicking either one changes the word, and the first three clicks lay down the rest.
+The site is one board of flat square tiles on white. It opens with two tiles, the logo and "GoodPoint is a creative company". A small sheen crosses the second one once, and it says Click. The first click changes the word and nothing else, then it says Click again. After the second change the board opens by itself, a few tiles at a time.
 
 The site before the tiles (footage hero, morphing headline, signature button) is on the `old-draft` branch.
 
@@ -39,11 +39,11 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The changing word
 
-Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black.
+Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift.
 
-An earlier version, where the letters break into tiny squares that cross over and gather into the new word, is kept in the same file. Add `?letters=particles` to the homepage address to see it. To use it on the site, change `'click'` to `'particles'` where `js/app.js` calls `headline()`.
+An earlier version, where the letters break into tiny squares that cross over and gather into the new word, is kept in the same file. Add `?letters=particles` to the homepage address to see it. To use it on the site, change `letters` to `particles` where `js/app.js` sets `word`.
 
-The letters are drawn from `fonts/saans-outlines.json`. If the font changes, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
+The squares are drawn from `fonts/saans-outlines.json`. If the font changes and you want to use them, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
 
 ## Changing things by hand
 
