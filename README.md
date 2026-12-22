@@ -44,7 +44,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its three color sets are `COLORS`: blue at rest, one for creative, one for technology. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board. After that a press changes the color.
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its three color sets are `COLORS`: blue at rest, one for creative, one for technology. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board. After that a press changes the color. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
 
 ## The changing word
 
