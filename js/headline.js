@@ -149,7 +149,7 @@ async function onCanvas(h1, words, opt = {}) {
 export const particles = (h1, words, opt) => { const ready = onCanvas(h1, words, opt).catch(() => null); let gone = false; return { async next() { const w = await ready; if (gone) return; if (w) return w.next(); const t = h1.querySelector('.mw-t'); t.textContent = words[(words.indexOf(t.textContent) + 1) % words.length]; }, stop() { gone = true; ready.then(w => w?.stop()); }, get word() { return h1.querySelector('.mw-t').textContent; } }; };
 
 /* ---- letters. The word sits in a box a whole number of pixels wide, so the words after it land on exactly the same pixels every time */
-const STEP = 1150;
+const STEP = 1100;                                     // ten beats (BEAT in app.js)
 export function letters(h1, words, cur = 0) {
   const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), after = h1.querySelector('.mw-a'), fs = parseFloat(getComputedStyle(h1).fontSize);
   const sets = words.map(w => { t.textContent = w; const x0 = t.getBoundingClientRect().left, r = document.createRange(), n = t.firstChild; return { width: Math.round(t.getBoundingClientRect().width), L: [...w].map((ch, i) => { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return { ch, x: b.left - x0, w: b.width }; }) }; });

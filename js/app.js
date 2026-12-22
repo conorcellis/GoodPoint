@@ -6,7 +6,8 @@ import * as B from './boards.js';
 import { letters, particles } from './headline.js';
 const $ = s => document.querySelector(s), board = $('#board'), root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = new URLSearchParams(location.search);
 const ROOT = new URL($('base').getAttribute('href'), location.href); $('base').href = ROOT.href;     // pages live at different depths, so fix the base before moving between them
-const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').innerHTML, OUT = 'cubic-bezier(.22,.9,.12,1)', GLIDE = 'cubic-bezier(.65,0,.12,1)';
+const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').innerHTML, BEAT = 110, EASE = 'cubic-bezier(.6,0,.2,1)';     // everything that moves takes a whole number of beats, on one curve
+root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
@@ -82,10 +83,25 @@ function fit(e) {
 /* ---- which side a tile touches its neighbour on */
 const edge = (a, b) => { const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return oy > 0 && b.x + b.w === a.x ? [-1, 0] : oy > 0 && a.x + a.w === b.x ? [1, 0] : ox > 0 && b.y + b.h === a.y ? [0, -1] : ox > 0 && a.y + a.h === b.y ? [0, 1] : null; };
 /* walk outwards from the tile that was pressed: how far each one is, and which side it came from */
-function spread(list, from) { const far = new Map(from.map(b => [b, { n: 0, side: null }])), Q = [...from]; while (Q.length) { const a = Q.shift(); for (const b of list) { if (far.has(b)) continue; const s = edge(b, a); if (s) { far.set(b, { n: far.get(a).n + 1, side: s }); Q.push(b); } } } return far; }
+function spread(list, from) { const far = new Map(from.map(b => [b, { n: 0, side: null, by: null }])), Q = [...from]; while (Q.length) { const a = Q.shift(); for (const b of list) { if (far.has(b)) continue; const s = edge(b, a); if (s) { far.set(b, { n: far.get(a).n + 1, side: s, by: a }); Q.push(b); } } } return far; }
+/* how a tile opens. It starts as one square, the one that touches its neighbour, and doubles until it's whole: one square, two, four, eight. The
+   longer side goes first. Each doubling is a beat, and each beat ends on the grid. Closing is the same thing backwards */
+function unfold(b, side, by) {
+  const [sx, sy] = side || [0, -1], mid = (p, l, q, m) => by ? clamp(Math.max(p, q) - p, 0, l - 1) : 0, cx = sx < 0 ? 0 : sx > 0 ? b.w - 1 : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? b.h - 1 : mid(b.y, b.h, by?.y);
+  const cut = (c, s, l) => [Math.floor(c / s) * s, Math.min(l, Math.floor(c / s) * s + s)], shape = (p, q) => { const [a, c] = cut(cx, p, b.w), [d, e] = cut(cy, q, b.h); return [d / b.h, 1 - c / b.w, 1 - e / b.h, a / b.w]; };
+  const css = v => ({ clipPath: `inset(${v.map(n => +(n * 100).toFixed(3) + '%').join(' ')})` }); let p = 1, q = 1; const one = shape(1, 1), none = [...one], K = [];
+  if (sx < 0) none[1] = 1 - none[3]; else if (sx > 0) none[3] = 1 - none[1]; else if (sy > 0) none[0] = 1 - none[2]; else none[2] = 1 - none[0]; K.push(css(none), css(one));
+  while (p < b.w || q < b.h) { if (p < b.w && (q >= b.h || b.w / p >= b.h / q)) p *= 2; else q *= 2; K.push(css(shape(p, q))); } return K.map(k => ({ ...k, easing: EASE }));
+}
+/* how a tile travels: along its row, then along its column, and then it doubles or halves to its new size */
+function travel([X, Y, A, Z], [x, y, W, h]) {
+  const F = [[X, Y, A, Z]], T = [0], add = (f, n) => { F.push(f); T.push(T.at(-1) + n); }; if (Math.abs(X - x) > 1) add([x, Y, A, Z], 2); if (Math.abs(Y - y) > 1) add([x, y, A, Z], 2);
+  let a = A, z = Z; const near = (v, t) => t > v ? Math.min(t, v * 2) : Math.max(t, v / 2); for (let i = 0; i < 4 && (Math.abs(a - W) > 1 || Math.abs(z - h) > 1); i++) { a = near(a, W); z = near(z, h); if (Math.abs(a - W) < 2) a = W; if (Math.abs(z - h) < 2) z = h; add([x, y, a, z], 1); }
+  const n = T.at(-1) || 1; return [F.map(([p, q, w, k], i) => ({ transform: `translate(${p}px,${q}px)`, width: w + 'px', height: k + 'px', offset: T[i] / n, easing: EASE })), n * BEAT];
+}
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; const [x, y] = n.side || [0, -1]; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); o.e.firstChild.animate([{ transform: `translate(${x * 101}%,${y * 101}%)` }, { transform: 'none' }], { duration: 760, delay: Math.max(0, delay - (performance.now() - t0)), easing: OUT, fill: 'backwards' }); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: Math.max(0, delay - (performance.now() - t0)), fill: 'backwards' }); };
   wait ? wait.then(go) : go();
 }
 
@@ -95,11 +111,11 @@ function tint(list) { const done = []; for (const b of list) { if (b.bg === '#00
 
 /* on a wide screen the two opening tiles start large, so the first line can be read across the room. They're really laid out at that size, so the
    type is sharp, and they shrink into the grid when the board starts to open */
-const zoom = () => at !== '' || laid || tall || D.edit || q.get('letters') === 'particles' ? 1 : Math.max(1, Math.floor(Math.min(3 * U, (root.clientWidth - 48) * .24, innerHeight * .33)) / U);
+const zoom = () => at !== '' || laid || tall || D.edit || q.get('letters') === 'particles' ? 1 : Math.max(1, Math.floor(Math.min(3 * U, (root.clientWidth - 48) * .23, innerHeight * .28)) / U);
 
 /* ---- laying a page */
 let first = true, word = null, wordZ = 1, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
-function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
+function lay(list, { from, scroll = 0, seen } = {}) {
   tint(list);
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = Math.round(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
@@ -110,23 +126,23 @@ function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
   for (const b of list) {
     if (next.has(b.id)) console.error('two tiles called ' + b.id);
-    const o = { b, side: far.get(b)?.side }, w = was.get(b.id), [x, y, W, h] = box(b); next.set(b.id, o);
+    const o = { b, side: far.get(b)?.side, by: far.get(b)?.by }, w = was.get(b.id), [x, y, W, h] = box(b); next.set(b.id, o);
     if (!w) { o.e = el(b); board.append(o.e); o.shown = !!seen?.has(b.id); }
     else {
       /* the same thing on both pages: the tile itself carries on. If it shows something else now, the new face waits underneath, fully drawn, and the old one fades off it */
       o.e = w.e; const old = w.e.firstChild, turn = !same(w.b, b); if (turn || kind(b).toUpperCase() !== w.e.tagName) {
         const e = kind(b).toUpperCase() === w.e.tagName ? w.e : el(b), f = e === w.e ? face(b) : e.firstChild; for (const g of [...w.e.children].slice(1)) g.remove(); const p = old.querySelector('.p'); if (p) Object.assign(p.style, { width: p.offsetWidth + 'px', height: p.offsetHeight + 'px' });
         if (e === w.e) e.prepend(f); else { board.append(e); for (const k of ['transform', 'width', 'height', 'opacity', 'pointerEvents']) e.style[k] = w.e.style[k]; e.append(old); w.e.remove(); o.e = e; }
-        old.classList.add('old'); if (calm || first || !turn) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => old.remove(); });
+        old.classList.add('old'); if (calm || first || !turn) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 4 * BEAT, easing: EASE, fill: 'forwards' }).onfinish = () => old.remove(); });
       } dress(o.e, b); o.shown = w.shown || at !== came; if (o.shown) Object.assign(o.e.style, { opacity: '', pointerEvents: '' });
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
-    if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(w.z !== z ? [{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }] : [{ transform: `translate(${X}px,${Y + s1}px)`, width: A + 'px', height: Z + 'px' }, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px' }], { duration: 900 * slow, easing: GLIDE }).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(14, far.get(b)?.n ?? 6) * 70 * slow; }
+    if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : travel([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(3, far.get(b)?.n ?? 3) * BEAT; }
   }
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
-  for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const [x, y] = of.get(o.b)?.side || [0, -1]; o.e.firstChild.animate([{ transform: 'none' }, { transform: `translate(${x * 101}%,${y * 101}%)` }], { duration: 480, delay: 160 + Math.min(8, of.get(o.b)?.n ?? 4) * 60, easing: 'cubic-bezier(.55,0,.6,.4)', fill: 'both' }).onfinish = () => o.e.remove(); }
+  for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
   live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { o.at = T + (o.wait || 0); watch.unobserve(o.e); watch.observe(o.e); }
   /* the changing word is set up once for each time the headline is on the board */
   const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => (q.get('letters') === 'particles' ? particles : letters)(mw.closest('h1'), WORDS, n)); }
@@ -162,13 +178,13 @@ let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
 async function swap() { const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
 function label() { const h = board.querySelector('[data-hint]'), t = hint(); if (!h || h.textContent === t) return; h.style.opacity = 0; setTimeout(() => { h.textContent = hint(); h.style.opacity = ''; }, h.textContent ? 200 : 0); }
-function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); const h = board.querySelector('[data-hint]'); if (h) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 1000); }
+function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); const h = board.querySelector('[data-hint]'); if (h) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 9 * BEAT); }
 async function say() {
   const n = ++clicks, landed = swap(); if (laid) { if (laid < B.STEPS) open(); return; }
   const h = board.querySelector('[data-hint]'); if (h) h.style.opacity = 0; await landed; if (at !== '' || laid) return;
   if (n === clicks) n === 1 ? label() : open();
 }
-function sheen() { const i = board.querySelector('[data-id=say] .in'); if (!i || calm || laid || at !== '') return; const s = document.createElement('span'); s.className = 'sheen'; i.prepend(s); s.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(300%)' }], { duration: 1300, delay: 1000, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' }).onfinish = () => s.remove(); }
+function sheen() { const i = board.querySelector('[data-id=say] .in'); if (!i || calm || laid || at !== '') return; const s = document.createElement('span'); s.className = 'sheen'; i.prepend(s); s.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(300%)' }], { duration: 12 * BEAT, delay: 9 * BEAT, easing: EASE, fill: 'both' }).onfinish = () => s.remove(); }
 
 board.addEventListener('click', async e => {
   const t = e.target.closest('.t'), o = t && live.get(t.dataset.id); if (!o || o.e !== t) return; const b = o.b; if (e.target.closest('.read a')) return;

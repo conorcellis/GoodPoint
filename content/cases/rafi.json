@@ -61,7 +61,7 @@
       "i": "rafi-journal-1",
       "ar": "612/792",
       "c": "A cover for his published research.",
-      "slot": "p"
+      "slot": "s"
     },
     {
       "i": "rafi-post-2",
@@ -72,7 +72,7 @@
       "i": "rafi-sketch-map",
       "ar": "1700/2338",
       "c": "The sitemap.",
-      "slot": "s"
+      "slot": "p"
     },
     {
       "v": "rafi-open",

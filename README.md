@@ -32,12 +32,14 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The rules
 
+- Every tile is the square, doubled: 1x1, 2x1, 1x2, 2x2, 4x2, 2x4, 4x4. Film gets 7x4, which is within 2% of 1920x1080, and 4x7 for 1080x1920. Essays are four or eight wide and an even number of squares tall.
+- Motion follows the same rule on one beat (`BEAT` in `js/app.js`, 110 ms) and one curve. A tile opens as one square and doubles until it's whole. It closes the same way backwards. It travels along its row, then its column.
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
 - Two typefaces with two jobs. Reckless says things: names, statements, questions, and essay text. It grows to fill its tile (`fit` in `js/app.js`; a tile's `fit` in `js/boards.js` is the largest it may get). Saans labels things: navigation, descriptions, and essay headings.
 - Whatever is active changes from Saans to Reckless: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
 - Color comes from the work. Plain tiles take one of a few grays, never the same as a tile they touch.
-- Motion is flat. Tiles slide out from the one beside them.
+- Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
 ## The changing word
