@@ -73,14 +73,18 @@ function slideOut(o, delay = 0) {
 const GREY = ['#f3f3f3', '#e8e8e8', '#dcdcdc', '#f9f9f9'], plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
 function tint(list) { const done = []; for (const b of list) { if (b.bg === '#000' || !plain(b)) continue; const used = done.filter(o => edge(b, o)).map(o => o.bg), k = b.tone ?? b.x + b.y; b.bg = [0, 1, 2, 3].map(i => i < 3 ? GREY[(k + i) % 3] : GREY[3]).find(g => !used.includes(g)) || GREY[k % 3]; done.push(b); } return list; }
 
+/* on a wide screen the two opening tiles start large, so the first line can be read across the room. They're really laid out at that size, so the
+   type is sharp, and they shrink into the grid when the board starts to open */
+const zoom = () => at !== '' || laid || tall || D.edit || q.get('letters') === 'particles' ? 1 : Math.max(1, Math.floor(Math.min(3 * U, (root.clientWidth - 48) * .24, innerHeight * .33)) / U);
+
 /* ---- laying a page */
-let first = true, word = null, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
+let first = true, word = null, wordZ = 1, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
 function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
   tint(list);
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
-  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12;
+  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = Math.round(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? (C - (x0 + x1)) / 2 * U : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * U) / 2) - y0 * U : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * U + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * U), Math.round(oy + b.y * U), b.w * U, b.h * U];
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * V), Math.round(oy + b.y * V), b.w * V, b.h * V];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds);
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
@@ -96,8 +100,8 @@ function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
         old.classList.add('old'); if (calm || first || !turn) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => old.remove(); });
       } dress(o.e, b); o.shown = w.shown || at !== came; if (o.shown) Object.assign(o.e.style, { opacity: '', pointerEvents: '' });
     }
-    Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px');
-    if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate([{ transform: `translate(${X}px,${Y + s1}px)`, width: A + 'px', height: Z + 'px' }, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px' }], { duration: 900 * slow, easing: GLIDE }).onfinish = () => { o.e.style.zIndex = ''; }; } } }
+    Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px');
+    if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(w.z !== z ? [{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }] : [{ transform: `translate(${X}px,${Y + s1}px)`, width: A + 'px', height: Z + 'px' }, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px' }], { duration: 900 * slow, easing: GLIDE }).onfinish = () => { o.e.style.zIndex = ''; }; } } }
     else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(14, far.get(b)?.n ?? 6) * 70 * slow; }
   }
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
@@ -105,10 +109,12 @@ function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const [x, y] = of.get(o.b)?.side || [0, -1]; o.e.firstChild.animate([{ transform: 'none' }, { transform: `translate(${x * 101}%,${y * 101}%)` }], { duration: 480, delay: 160 + Math.min(8, of.get(o.b)?.n ?? 4) * 60, easing: 'cubic-bezier(.55,0,.6,.4)', fill: 'both' }).onfinish = () => o.e.remove(); }
   live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { o.at = T + (o.wait || 0); watch.unobserve(o.e); watch.observe(o.e); }
   /* the changing word is set up once for each time the headline is on the board */
-  const mw = board.querySelector('.mw:not([data-on])'); if (mw) { mw.dataset.on = 1; word?.stop(); word = less ? null : (q.get('letters') === 'particles' ? particles : letters)(mw.closest('h1'), WORDS); }
+  const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => (q.get('letters') === 'particles' ? particles : letters)(mw.closest('h1'), WORDS, n)); }
   const s = at.startsWith('ideas/') && E[at.slice(6)]; if (s && s.js && board.dataset.ran !== at) { board.dataset.ran = at; const j = document.createElement('script'); j.textContent = `(()=>{${s.js}\n})()`; board.append(j); j.remove(); } else if (!s) delete board.dataset.ran;
   if (D.edit) over(); setTimeout(play, 60);
 }
+/* the letters are measured at rest, not part way through a change of size */
+function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
 const KEEP = ['film', 'photo', 'pos', 'name', 'sub', 'by', 'text', 'say', 'logo', 'clock', 'read', 'fig', 'part'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 /* tiles further down slide out as you reach them */
 const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
@@ -167,5 +173,5 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('500 1em GP').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); sheen();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); sheen();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };

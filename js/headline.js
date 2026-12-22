@@ -150,11 +150,11 @@ export const particles = (h1, words, opt) => { const ready = onCanvas(h1, words,
 
 /* ---- letters. The word sits in a box a whole number of pixels wide, so the words after it land on exactly the same pixels every time */
 const STEP = 1150;
-export function letters(h1, words) {
+export function letters(h1, words, cur = 0) {
   const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), after = h1.querySelector('.mw-a'), fs = parseFloat(getComputedStyle(h1).fontSize);
   const sets = words.map(w => { t.textContent = w; const x0 = t.getBoundingClientRect().left, r = document.createRange(), n = t.firstChild; return { width: Math.round(t.getBoundingClientRect().width), L: [...w].map((ch, i) => { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return { ch, x: b.left - x0, w: b.width }; }) }; });
   const box = c => { const e = document.createElement('span'); e.className = c; e.setAttribute('aria-hidden', 'true'); mw.append(e); return e; }, line = box('mw-c'), free = box('mw-f'), letter = (l, to) => { const e = document.createElement('span'); e.textContent = l.ch; e.style.left = l.x + 'px'; to.append(e); return { l, e }; };
-  let cur = 0, now = sets[0].L.map(l => letter(l, free)), busy = false, again = 0, landed = null, dead = false; t.textContent = words[0]; mw.style.width = sets[0].width + 'px'; mw.classList.add('on');
+  let now = sets[cur].L.map(l => letter(l, free)), busy = false, again = 0, landed = null, dead = false; t.textContent = words[cur]; mw.style.width = sets[cur].width + 'px'; mw.classList.add('on');
   const put = (e, x, y) => { e.style.transform = x || y ? `translate(${x}px,${y}px)` : ''; };
   async function change() {
     busy = true; const nx = (cur + 1) % sets.length, A = sets[cur], B = sets[nx], R = pairs(A.L, B.L), wide = B.width > A.width, span = B.L.at(-1).x || 1, dw = B.width - A.width;
@@ -169,5 +169,5 @@ export function letters(h1, words) {
     /* landed: the same letters stay where they are, and the box takes its new width in the same frame that the words after it let go of their shift */
     gone.forEach(g => g.e.remove()); now = B.L.map((l, j) => { const f = fresh.find(q => q.j === j), m = f || move.find(q => q.j === j); m.e.style.left = l.x + 'px'; put(m.e, 0, 0); free.append(m.e); return { l, e: m.e }; }); mw.style.width = B.width + 'px'; put(after, 0, 0); t.textContent = words[nx]; cur = nx; busy = false; if (again) { again--; await change(); }
   }
-  return { next() { if (busy) again = Math.min(again + 1, 2); else landed = change(); return landed; }, stop() { dead = true; }, get word() { return words[cur]; } };
+  return { next() { if (busy) again = Math.min(again + 1, 2); else landed = change(); return landed; }, stop() { dead = true; line.remove(); free.remove(); put(after, 0, 0); mw.style.width = ''; mw.classList.remove('on'); }, get word() { return words[cur]; } };
 }
