@@ -50,13 +50,6 @@
       "slot": "l"
     },
     {
-      "v": "pp-every",
-      "sm": 1,
-      "ar": "4/5",
-      "c": "A second carousel, about the Hex Map.",
-      "slot": "l"
-    },
-    {
       "v": "pp-duane",
       "footage": true,
       "sm": 1,
@@ -91,6 +84,13 @@
       "sm": 1,
       "ar": "4/5",
       "c": "A launch carousel that reads as one picture."
+    },
+    {
+      "v": "pp-every",
+      "sm": 1,
+      "ar": "4/5",
+      "c": "A second carousel, about the Hex Map.",
+      "slot": "s"
     }
   ],
   "tile": {
