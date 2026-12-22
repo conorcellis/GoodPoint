@@ -59,21 +59,13 @@ function face(b) {
 const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 900))]) : null; };
 const now = () => new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }); setInterval(() => document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = now(); }), 5000);
 
-/* a tile lights up blue and settles back, its words white until the blue is half gone. Tapping again while it's lit starts it over, so quick taps hold
-   it blue and never strobe */
-function light(i, delay = 0) {
-  if (calm) return; i.querySelector(':scope > .lit')?.remove(); i.getAnimations().forEach(a => { if (a.id === 'lit') a.cancel(); });
-  const own = getComputedStyle(i).color, s = document.createElement('span'), time = { duration: 1050, delay, fill: 'backwards' }; s.className = 'lit'; i.insertBefore(s, i.querySelector(':scope > .p') || i.querySelector(':scope > .shade'));
-  s.animate([{ opacity: 1 }, { opacity: 1, offset: .24, easing: 'ease-in-out' }, { opacity: 0 }], time).onfinish = () => s.remove(); i.animate([{ color: '#fff' }, { color: '#fff', offset: .56 }, { color: own, offset: .56 }, { color: own }], time).id = 'lit';
-}
-
 /* ---- which side a tile touches its neighbour on */
 const edge = (a, b) => { const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return oy > 0 && b.x + b.w === a.x ? [-1, 0] : oy > 0 && a.x + a.w === b.x ? [1, 0] : ox > 0 && b.y + b.h === a.y ? [0, -1] : ox > 0 && a.y + a.h === b.y ? [0, 1] : null; };
 /* walk outwards from the tile that was pressed: how far each one is, and which side it came from */
 function spread(list, from) { const far = new Map(from.map(b => [b, { n: 0, side: null }])), Q = [...from]; while (Q.length) { const a = Q.shift(); for (const b of list) { if (far.has(b)) continue; const s = edge(b, a); if (s) { far.set(b, { n: far.get(a).n + 1, side: s }); Q.push(b); } } } return far; }
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; const [x, y] = n.side || [0, -1]; const late = Math.max(0, delay - (performance.now() - t0)); Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); o.e.firstChild.animate([{ transform: `translate(${x * 101}%,${y * 101}%)` }, { transform: 'none' }], { duration: 760, delay: late, easing: OUT, fill: 'backwards' }); if (n.lit) light(o.e.firstChild, late); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; const [x, y] = n.side || [0, -1]; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); o.e.firstChild.animate([{ transform: `translate(${x * 101}%,${y * 101}%)` }, { transform: 'none' }], { duration: 760, delay: Math.max(0, delay - (performance.now() - t0)), easing: OUT, fill: 'backwards' }); };
   wait ? wait.then(go) : go();
 }
 
@@ -83,7 +75,7 @@ function tint(list) { const done = []; for (const b of list) { if (b.bg === '#00
 
 /* ---- laying a page */
 let first = true, word = null, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
-function lay(list, { from, scroll = 0, slow = 1, seen, lit } = {}) {
+function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
   tint(list);
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12;
@@ -94,7 +86,7 @@ function lay(list, { from, scroll = 0, slow = 1, seen, lit } = {}) {
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
   for (const b of list) {
     if (next.has(b.id)) console.error('two tiles called ' + b.id);
-    const o = { b, side: far.get(b)?.side }, w = was.get(b.id), [x, y, W, h] = box(b); next.set(b.id, o); o.lit = w ? w.lit : lit;
+    const o = { b, side: far.get(b)?.side }, w = was.get(b.id), [x, y, W, h] = box(b); next.set(b.id, o);
     if (!w) { o.e = el(b); board.append(o.e); o.shown = !!seen?.has(b.id); }
     else {
       /* the same thing on both pages: the tile itself carries on. If it shows something else now, the new face waits underneath, fully drawn, and the old one fades off it */
@@ -139,14 +131,14 @@ for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener
 
 /* ---- the opening. The two words come first: one sheen says the tile can be clicked, the first click changes the word and nothing else,
    and it asks for another. Once the second change has landed the board opens by itself, a few tiles at a time. More clicks hurry it along.
-   After that, a click just changes the word. Every click lights the tile blue, and the blue carries on into the tiles that come out of it */
+   After that, a click just changes the word */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
 async function swap() { const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
 function label() { const h = board.querySelector('[data-hint]'), t = hint(); if (!h || h.textContent === t) return; h.style.opacity = 0; setTimeout(() => { h.textContent = hint(); h.style.opacity = ''; }, h.textContent ? 200 : 0); }
-function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); const h = board.querySelector('[data-hint]'); if (h) h.textContent = ''; lay(PAGES[''](), { lit: true }); if (laid < B.STEPS) timer = setTimeout(open, 1000); }
+function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); const h = board.querySelector('[data-hint]'); if (h) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 1000); }
 async function say() {
-  const i = board.querySelector('.t[data-id=say] > .in:not(.old)'); if (i) light(i); const n = ++clicks, landed = swap(); if (laid) { if (laid < B.STEPS) open(); return; }
+  const n = ++clicks, landed = swap(); if (laid) { if (laid < B.STEPS) open(); return; }
   const h = board.querySelector('[data-hint]'); if (h) h.style.opacity = 0; await landed; if (at !== '' || laid) return;
   if (n === clicks) n === 1 ? label() : open();
 }

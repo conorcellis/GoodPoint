@@ -1,7 +1,7 @@
 /* GoodPoint. A white page, one square grid, one sans at one size. Colour comes only from the work */
 @font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/saans-regular.woff2) format("woff2")}
 @font-face{font-family:"GP";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/saans-medium.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f3f3f3;--wash2:#e9e9e9;--card:#fff;--blue:#2f49d1;--e:cubic-bezier(.22,.9,.12,1);--u:116px;--fs:16px}
+:root{color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f3f3f3;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.22,.9,.12,1);--u:116px;--fs:16px}
 *{box-sizing:border-box;min-width:0;font:inherit}
 html{background:var(--bg);overflow-y:scroll}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.32 "GP",system-ui,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
@@ -42,10 +42,6 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .cap{position:absolute;left:0;bottom:2px;max-width:calc(100% - 2px);background:var(--bg);color:var(--ink);padding:.3em .6em .4em;transform:translateY(101%);transition:transform .4s var(--e)}
 @media (hover:hover){.t.go:hover .shade{opacity:.09}.t:hover .cap{transform:none}.t.go:hover .u,.t.go:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 .t.go:active .shade{opacity:.16}
-
-/* the blue a tile lights up with (light, in app.js): over its picture, under its words */
-.lit{position:absolute;inset:0 2px 2px 0;background:var(--blue);pointer-events:none;will-change:opacity}
-.lit~.p [data-hint]{color:#fff}
 
 /* the opening tile and its changing word (headline.js) */
 .t[data-id=say]{user-select:none;-webkit-user-select:none}

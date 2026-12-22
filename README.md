@@ -34,7 +34,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
 - One type size, about a seventh of a tile. For bigger type, use fewer tiles across.
-- Color comes from the work, except for one blue (`--blue` in `style.css`). The opening tile flashes it on every click, and the tiles that slide out on the opening start in it. Plain tiles take one of a few grays, never the same as a tile they touch.
+- Color comes from the work. Plain tiles take one of a few grays, never the same as a tile they touch.
 - Motion is flat. Tiles slide out from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
