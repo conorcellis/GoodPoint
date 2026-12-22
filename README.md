@@ -42,6 +42,10 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
+## The moving mark
+
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its three color sets are `COLORS`: blue at rest, one for creative, one for technology. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board. After that a press changes the color.
+
 ## The changing word
 
 Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift. The line is set in Reckless Standard M Regular and the changing word in Saans, a touch smaller so the lowercase letters match.
