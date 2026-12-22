@@ -348,7 +348,7 @@ function refreshListNames(){if(S.view.kind==='list'){$$('.row[data-act=open]',pa
 const top=(t,sub)=>`${backBtn}<h1 class="ftitle">${t}</h1><p class="fsub">${sub}</p>`;
 function renderHome(){
   panel.innerHTML=`${top('Homepage','Click any words on the page to change them, or use these fields.')}
-  <div class="sec">${fld('Opening line','hero.headline',{area:1,hint:'Words in braces, like {creative|technology}, change into each other when the tile is clicked.'})}${fld('Closing tile','hero.button',{hint:'The black tile at the end of every page. It opens Get in touch.'})}</div>
+  <div class="sec">${fld('Opening line','hero.headline',{area:1,hint:'Words in braces, like {creative|technology}, change into each other when the tile is clicked.'})}${fld('Closing tile','hero.button',{hint:'The orange tile at the end of every page. It opens Get in touch.'})}${fld('Closing tile button','hero.action')}</div>
   <p class="note">The films on the homepage follow the order of the case studies: the first, third, fourth and fifth.</p>
   <div class="sec"><h3>Search and sharing</h3>${fld('Page title','meta.title')}${fld('Description','meta.description',{area:1,hint:'Shown by Google and when the link is shared.'})}</div>`;
 }

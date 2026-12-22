@@ -32,7 +32,10 @@ const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/' + (D.cases[k].film ||
 const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.name || (D.edit ? '' : 'Untitled'), sub: c.lede, bg: c.tile?.bg, ink: c.tile?.ink, dim: c.hidden, cms: { name: `case:${k}:name`, sub: `case:${k}:lede` } }; };
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y) => at(x, y, 1, 1, { id: 'all', text: 'All work', to: 'work' });
-const talk = (D, x, y) => at(x, y, 1, 1, { id: 'end', text: D.site.hero.button || 'Get in touch', fit: 2, to: 'contact', bg: '#000', ink: '#fff', cms: { text: 'hero.button' } });
+/* the closing tile: the one thing every page asks for. It's always four by two, with a two by one button in its corner */
+const talk = (D, x, y) => at(x, y, 4, 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', bg: '#ff8d5c', ink: '#000', cms: { name: 'hero.button', cta: 'hero.action' } });
+/* under the lowest tile, a step to one side */
+const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
 const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: k, bg: on ? '#000' : undefined, ink: on ? '#fff' : undefined, here: on });
 const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
@@ -69,12 +72,12 @@ export function home(tall, D, n, said = true) {
     [at(0, 0, 1, 1, LOGO), at(0, 1, 1, 1, MARK), said && at(0, 2, 4, 2, S)],
     [at(3, 4, 1, 1, tab('work')), film(0) && at(2, 5, 2, 2, film(0))],
     [at(0, 4, 1, 1, tab('ideas')), at(0, 5, 2, 2, clip('sy', 'synth', 2)), at(2, 7, 1, 1, tab('about')), at(2, 8, 1, 2, CITY), at(3, 9, 1, 1, DOG), at(0, 8, 2, 4, HANDS)],
-    [at(1, 7, 1, 1, tab('contact')), film(2) && at(0, 12, 4, 2, film(2))],
+    [at(1, 7, 1, 1, tab('contact')), film(2) && at(0, 12, 4, 2, film(2)), talk(D, 0, film(2) ? 14 : 12)],
   ] : [
     [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
     [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
-    [at(8, 6, 1, 1, tab('contact')), K[4] && at(0, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 6, 2, 1, still(3, p => p.L[0]))],
+    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), K[4] && at(0, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 3, 2, 1, still(3, p => p.L[0]))],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
@@ -87,7 +90,7 @@ export function work(tall, D) {
     if (tall) { const y = 2 + i * 4; out.push(at(0, y, 4, 2, filmLink(k, D)), at(l ? 2 : 0, y + 2, 2, 2, nameLink(k, D))); pic(l ? 1 : 2, y + 2); return; }
     const y = 1 + i * 4, x = [4, 0, 5, 1][i % 4]; out.push(at(x, y, 7, 4, filmLink(k, D)), at(l ? x + 7 : x - 2, y + 1, 2, 2, nameLink(k, D))); pic(l ? x + 7 : x - 1, y + 3);
   });
-  out.push(tall ? talk(D, n % 2 ? 2 : 1, 1 + n * 4) : talk(D, n % 2 ? 4 : 7, 1 + n * 4)); return settle(out, tall ? 4 : 12);
+  out.push(tall ? talk(D, 0, 2 + n * 4) : talk(D, n % 2 ? 5 : 4, 1 + n * 4)); return settle(out, tall ? 4 : 12);
 }
 
 /* ---- one project. Every other one is mirrored */
@@ -100,21 +103,21 @@ export function project(k, tall, D, rows) {
     const out = [...nav(1, 'work'), at(0, 2, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } }), at(0, 4, 4, 2, mainFilm(k, D))]; let y = 6; const put = (x, w, h, o) => { if (o) { h = h || hold(rows, o, w); out.push(at(x, y, w, h, o)); y += h; } }, L = i => put(0, 4, 2, m('l' + i, K.L[i])), T = i => put(0, 4, 0, p(i));
     put(0, 4, 0, { id: `${k}-lede`, text: c.lede, fit: 2.2, base: 1.4, cms: { text: `case:${k}:lede` } }); L(0); T(0); put(0, 4, 7, m('u0', K.P[0])); T(1); L(1); T(2);
     if (K.P[1]) { if (K.S[0]) out.push(at(1, y + 1, 1, 1, m('s0', K.S[0]))); put(2, 2, 4, m('u1', K.P[1])); } T(3); L(2); T(4); L(3); for (let j = 5; p(j); j++) T(j); put(2, 2, 0, F);
-    if (more) { put(0, 4, 2, filmLink(nx, D)); out.push(at(1, y, 2, 2, nameLink(nx, D)), all(0, y + 1), talk(D, 3, y + 1)); } else out.push(all(1, y), talk(D, 2, y)); return settle(out, 4);
+    if (more) { put(0, 4, 2, filmLink(nx, D)); out.push(at(1, y, 2, 2, nameLink(nx, D)), all(0, y + 1), talk(D, 0, y + 2)); } else out.push(all(0, y), talk(D, 0, y + 1)); return settle(out, 4);
   }
   const flip = i % 2 === 1, X = (x, y, w, h, o) => o && at(flip ? 12 - x - w : x, y, w, h, o), extra = story.slice(6), z = 25 + 2 * Math.ceil(extra.length / 2);
   return settle([...nav(0, 'work'), X(3, 1, 2, 2, head), X(5, 1, 7, 4, mainFilm(k, D)), X(1, 3, 4, 2, p(0)), X(0, 5, 7, 4, m('l0', K.L[0])), X(7, 5, 4, 7, m('u0', K.P[0])), X(3, 9, 4, 2, p(1)), X(2, 9, 1, 1, m('s0', K.S[0])), X(1, 11, 4, 2, p(2)),
     X(5, 12, 7, 4, m('l1', K.L[1])), X(3, 13, 2, 4, m('u1', K.P[1])), X(7, 16, 4, 2, p(3)), X(0, 17, 7, 4, m('l2', K.L[2])), X(8, 18, 4, 2, p(4)), X(7, 18, 1, 1, m('s1', K.S[1])), X(4, 21, 7, 4, m('l3', K.L[3])), X(0, 21, 4, 2, p(5)), F && X(2, 23, 2, hold(rows, F, 2), F),
-    ...extra.map((o, j) => X(4 + (j % 2) * 4, 25 + 2 * Math.floor(j / 2), 4, 2, o)), more && X(5, z, 7, 4, filmLink(nx, D)), more && X(3, z + 2, 2, 2, nameLink(nx, D)), X(more ? 2 : 5, z + (more ? 2 : 0), 1, 1, { ...all(0, 0), x: 0 }), X(more ? 2 : 6, z + (more ? 3 : 0), 1, 1, talk(D, 0, 0))]
-    .filter(Boolean).map(t => t.id === 'all' || t.id === 'end' ? { ...t, w: 1, h: 1, x: more ? (flip ? 9 : 2) : (t.id === 'all' ? 5 : 6), y: z + (more ? (t.id === 'all' ? 2 : 3) : 0) } : t), 12);
+    ...extra.map((o, j) => X(4 + (j % 2) * 4, 25 + 2 * Math.floor(j / 2), 4, 2, o)), more && X(5, z, 7, 4, filmLink(nx, D)), more && X(3, z + 2, 2, 2, nameLink(nx, D)), X(more ? 2 : 5, z + (more ? 2 : 0), 1, 1, { ...all(0, 0), x: 0 }), talk(D, more ? (flip ? 5 : 3) : flip ? 2 : 6, z + (more ? 4 : 0))]
+    .filter(Boolean).map(t => t.id === 'all' ? { ...t, w: 1, h: 1, x: more ? (flip ? 9 : 2) : flip ? 6 : 5, y: z + (more ? 2 : 0) } : t), 12);
 }
 
 /* ---- ideas: the newest is large, the rest step down the page */
 export function ideas(tall, D) {
-  const C = cards(D), out = nav(tall, 'ideas'); if (!C.length) return [...out, talk(D, 2, 1)];
-  if (tall) { out.push(at(0, 2, 4, 4, C[0].cover), at(0, 6, 4, 2, C[0].words)); let y = 8; C.slice(1).forEach((c, i) => { out.push(at(0, y, 4, 2, c.cover), at(i % 2 ? 0 : 2, y + 2, 2, 2, c.words)); y += 4; }); out.push(talk(D, C.length % 2 ? 2 : 1, y - 1)); return settle(out, 4); }
+  const C = cards(D), out = nav(tall, 'ideas'); if (!C.length) return [...out, talk(D, tall ? 0 : 2, tall ? 2 : 1)];
+  if (tall) { out.push(at(0, 2, 4, 4, C[0].cover), at(0, 6, 4, 2, C[0].words)); let y = 8; C.slice(1).forEach((c, i) => { out.push(at(0, y, 4, 2, c.cover), at(i % 2 ? 0 : 2, y + 2, 2, 2, c.words)); y += 4; }); out.push(talk(D, 0, y)); return settle(out, 4); }
   out.push(at(4, 1, 4, 4, C[0].cover), at(8, 2, 4, 2, C[0].words)); const P = [[0, 5, 4, 5], [6, 6, 10, 6], [4, 8, 2, 8]];
-  C.slice(1).forEach((c, i) => { const [x, y, a, b] = P[i % 3], o = Math.floor(i / 3) * 5; out.push(at(x, y + o, 4, 2, c.cover), at(a, b + o, 2, 2, c.words)); }); const low = Math.max(...out.map(t => t.y + t.h)); out.push(talk(D, C.length === 4 ? 8 : 6, C.length === 4 ? 9 : low)); return settle(out, 12);
+  C.slice(1).forEach((c, i) => { const [x, y, a, b] = P[i % 3], o = Math.floor(i / 3) * 5; out.push(at(x, y + o, 4, 2, c.cover), at(a, b + o, 2, 2, c.words)); }); out.push(under(D, out, tall)); return settle(out, 12);
 }
 
 /* ---- the essay: each section is a tile, stepping left and right down the page */
@@ -131,7 +134,7 @@ export function essay(slug, tall, D, rows, E) {
     /* a small square steps beside each section. On a phone it sits between them, with white on either side */
     if (!fig && i < parts.length - 1) { if (tall) out.push(at([3, 1, 2, 0][i % 4], y++, 1, 1, { id: 'es' + i, bg, blank: 1 })); else if (i) out.push(at(x + w < 10 ? x + w : x - 1, y - 1, 1, 1, { id: 'es' + i, bg, blank: 1 })); }
   });
-  const l = out.filter(b => /^e\d/.test(b.id)).at(-1); out.push(talk(D, l.x + 1, y), at(l.x + 2, y, 2, 1, { id: 'more', text: 'More ideas', to: 'ideas' })); return settle(out, tall ? 4 : 12);
+  const l = out.filter(b => /^e\d/.test(b.id)).at(-1); out.push(talk(D, l.x, tall ? y + 1 : y), at(tall ? 0 : l.x + 6 <= 12 ? l.x + 4 : l.x - 2, y, 2, 1, { id: 'more', text: 'More ideas', to: 'ideas' })); return settle(out, tall ? 4 : 12);
 }
 
 /* ---- about. The label and the logos are one even block, in the order the editor lists them, with nothing in between. A hidden logo closes up and a new
@@ -139,8 +142,8 @@ export function essay(slug, tall, D, rows, E) {
 const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2.4, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o }); });
 export function about(tall, D) {
   const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 3.4, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = trusted(D, tall ? 0 : 3, tall ? 12 : 7, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
-  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(0, 7, 2, 4, clip('sy', 'synth')), at(2, 8, 2, 2, clip('sky', 'sky')), at(2, 10, 2, 2, DOG), ...by, at(0, y, 4, 2, mail(D)), talk(D, 3, y + 2)], 4);
-  return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 4, clip('sy', 'synth')), at(9, 4, 2, 2, clip('sky', 'sky')), at(3, 5, 2, 2, DOG), at(2, 6, 1, 1, clip('c2', 'tower')), ...by, at(4, y, 4, 2, mail(D)), talk(D, 8, y)], 12);
+  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(0, 7, 2, 4, clip('sy', 'synth')), at(2, 8, 2, 2, clip('sky', 'sky')), at(2, 10, 2, 2, DOG), ...by, at(0, y, 4, 2, mail(D)), talk(D, 0, y + 2)], 4);
+  return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 4, clip('sy', 'synth')), at(9, 4, 2, 2, clip('sky', 'sky')), at(3, 5, 2, 2, DOG), at(2, 6, 1, 1, clip('c2', 'tower')), ...by, at(3, y, 4, 2, mail(D)), talk(D, 7, y)], 12);
 }
 
 /* ---- get in touch: answers stay on the board and the next question grows out of them */

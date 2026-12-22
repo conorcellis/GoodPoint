@@ -42,6 +42,10 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
+## The closing tile
+
+Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's four squares by two with a black button, two by one, in the corner. Its orange gradient is the moving mark with its own colors, the last set in `COLORS`. Keep that orange for this tile, so it always means "start here". The words are `hero.button` and `hero.action` in `content/site.json`.
+
 ## The logo
 
 GoodPoint in Saans Medium, drawn as outlines with hand-set spacing. It doesn't move. The outlines are in `tools/templates/page.html` (`#markup`).

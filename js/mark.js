@@ -5,13 +5,14 @@ export const COLORS = [
   ['#2a8c9c', '#7ccac6', '#1a5a8e', '#c3ead9', '#3f8fc0'],   // blue: at rest
   ['#dc4a33', '#f6a68c', '#b52a50', '#ffdcc6', '#ec7560'],   // creative
   ['#86b233', '#d5e66c', '#2c7a52', '#eff6ba', '#a9d04c'],   // technology
+  ['#ff6a3d', '#ffb48a', '#f9502e', '#ffd9bd', '#ff8d5c'],   // the closing tile's own, which never changes. Every one is light enough for black words
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes
 const BLUR = .46;
 const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS = `#version 300 es
 precision highp float;precision highp int;
-uniform float R,t,base;uniform vec2 cut;uniform vec3 c[15];out vec4 o;
+uniform vec2 R;uniform float t,base;uniform vec2 cut;uniform vec3 c[15];out vec4 o;
 float sdBox(vec2 p, vec2 b, float r0){
   float r = min(r0, min(b.x, b.y));
   vec2 q = abs(p) - b + vec2(r);
@@ -46,8 +47,10 @@ void main(){
   vec2 seed=floor(t*24.)*vec2(113.,71.),q=gl_FragCoord.xy/1.25+seed;float n=(vnoise(q)+.6*vnoise(q*1.9+17.)+.45*hash2(gl_FragCoord.xy+seed*.37))/2.05-.5,l=dot(col,vec3(.299,.587,.114));col+=n*.06*(.5+2.*l*(1.-l));
   o=vec4(clamp(col,0.,1.),1.);}`;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), NEVER = 1e6;
-export function mark(still) {
-  const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = 0, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [0, 0, 0], cut = [NEVER, NEVER];
+/* only the first three take turns */
+const TURNS = 3;
+export function mark(still, own = 0) {
+  const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = own, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [own, own, own], cut = [NEVER, NEVER];
   const plain = () => { cv.style.background = COLORS[now][2]; };
   const start = () => {
     gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return plain();
@@ -55,14 +58,14 @@ export function mark(still) {
     gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(g, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); for (const n of ['R', 't', 'base', 'cut', 'c']) L[n] = gl.getUniformLocation(g, n); paint();
   };
   const paint = () => gl.uniform3fv(L.c, sets.flatMap(i => COLORS[i].flatMap(rgb)));
-  const draw = () => { if (!gl || !cv.clientWidth) return; const w = Math.min(512, Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2))); if (cv.width !== w) { cv.width = cv.height = w; gl.viewport(0, 0, w, w); } gl.uniform1f(L.R, w); gl.uniform1f(L.t, t); gl.uniform1f(L.base, base); gl.uniform2f(L.cut, ...cut); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const draw = () => { if (!gl || !cv.clientWidth) return; const w = Math.min(512, Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2))); const h = Math.max(1, Math.round(w * cv.clientHeight / cv.clientWidth)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(L.R, w, h); gl.uniform1f(L.t, t); gl.uniform1f(L.base, base); gl.uniform2f(L.cut, ...cut); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const step = at => {
     requestAnimationFrame(step); const dt = Math.min(.05, (at - last) / 1000 || 0); last = at; if (document.hidden || !cv.isConnected) return; const b = cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
     pace += ((near ? HOVER : 1) - pace) * (1 - Math.exp(-dt * 5)); t += dt * pace; let v = SPEED * pace; if (rush > 0) { rush = Math.max(0, rush - dt * 1000 / RUSH); v += BORN * 1000 / RUSH * Math.sin(Math.PI * rush) * Math.PI / 2; } base += v * dt; draw();
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; plain(); }); cv.addEventListener('webglcontextrestored', start); start(); if (!still) requestAnimationFrame(step);
   return { cv, draw, get color() { return now; }, get pace() { return pace; }, hover(on) { near = on; }, to(i) {
-    i %= COLORS.length; if (i === now) return; now = i; if (!gl) return plain(); if (still) { sets = [i, i, i]; cut = [NEVER, NEVER]; paint(); return draw(); }
+    i %= TURNS; if (i === now) return; now = i; if (!gl) return plain(); if (still) { sets = [i, i, i]; cut = [NEVER, NEVER]; paint(); return draw(); }
     /* squares not born yet take the new color. What's already on its way out keeps its own */
     const born = Math.floor(base) + 5, n = cut[1] < NEVER ? 2 : cut[0] < NEVER ? 1 : 0; sets = n === 2 ? [sets[1], sets[2], i] : n ? [sets[0], sets[1], i] : [sets[0], i, i]; cut = n === 2 ? [cut[1], born] : n ? [cut[0], born] : [born, NEVER]; paint(); rush = 1;
   } };
