@@ -3,6 +3,7 @@
    The words and the order of things come with the page, in #data. Every page is also a plain document underneath, for search and for
    anyone without JavaScript; the board takes its place. Where the tiles sit is in boards.js. */
 import * as B from './boards.js';
+import { mark } from './mark.js';
 import { letters, particles } from './headline.js';
 const $ = s => document.querySelector(s), board = $('#board'), root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = new URLSearchParams(location.search);
 const ROOT = new URL($('base').getAttribute('href'), location.href); $('base').href = ROOT.href;     // pages live at different depths, so fix the base before moving between them
@@ -10,6 +11,7 @@ const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').in
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
+const SIGN = mark(less);
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. Type is a seventh of a tile, a little more on small screens */
@@ -18,7 +20,7 @@ function measure() { tall = innerWidth < 1000; const C = tall ? 4 : 12, m = inne
 function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; p.style.removeProperty('--t'); document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
 
 /* ---- pages and their addresses */
-const PAGES = { '': () => B.home(tall, D, laid), work: () => B.work(tall, D), ideas: () => B.ideas(tall, D), about: () => B.about(tall, D), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
+const PAGES = { '': () => B.home(tall, D, laid, !!laid || clicks > 0), work: () => B.work(tall, D), ideas: () => B.ideas(tall, D), about: () => B.about(tall, D), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
 for (const k of D.order) { const p = 'work/' + D.cases[k].slug; PAGES[p] = () => B.project(k, tall, D, rows); NAMES[p] = D.cases[k].name; }
 for (const s in D.ideas) { const p = 'ideas/' + s; PAGES[p] = () => B.essay(s, tall, D, rows, E[s]); NAMES[p] = D.ideas[s].title; }
 const url = p => ROOT.pathname + p, here = () => { let h = decodeURIComponent(location.pathname); h = h.startsWith(ROOT.pathname) ? h.slice(ROOT.pathname.length) : ''; h = h.replace(/\.html$/, '').replace(/\/$/, '').replace(/^index$/, ''); if (!(h in PAGES)) { laid = B.STEPS; return ''; } return h; };
@@ -27,11 +29,11 @@ const E = {}, take = (doc, s) => { const a = doc.querySelector(`[data-essay="${s
 async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s) return true; if (!E[s]) { try { const r = await fetch(url(p + '.html')); if (!r.ok || !take(new DOMParser().parseFromString(await r.text(), 'text/html'), s)) throw 0; } catch { return false; } } let c = $('#essay-now'); if (!c) { c = document.createElement('style'); c.id = 'essay-now'; document.head.append(c); } if (c.textContent !== E[s].css) c.textContent = E[s].css; return true; }
 
 /* ---- one tile */
-const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 1 ? '' : clicks ? TAP + ' again' : TAP, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
+const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square ${clicks > 1 ? 'once more' : 'again'}` : `${TAP} the square`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
 const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a)}<span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
-const kind = b => (b.say && !D.edit) || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
+const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
 function el(b) { const e = document.createElement(kind(b)); if (e.tagName === 'BUTTON') e.type = 'button'; e.append(face(b)); dress(e, b); return e; }
 function dress(e, b) {
   const i = e.firstChild, a = e.tagName === 'A', on = (k, v) => v === undefined || v === null || v === false ? e.removeAttribute(k) : e.setAttribute(k, v), goes = b.to !== undefined || b.href;
@@ -56,12 +58,13 @@ if (GRAIN) {
 function face(b) {
   const i = document.createElement('div'); i.className = 'in'; const big = (n, base = 1) => ` class="r${n < 2 ? ' run' : ''}" data-fit="${n}" style="--b:${base}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
   if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; i.append(v); }
+  if (b.mark) i.append(SIGN.cv);
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
   if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
-  if (b.logo) h = `<svg class="mark" viewBox="0 0 132 28" aria-hidden="true">${MARK}</svg>`; else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint>${hint()}</p>`}`;
+  if (b.logo) h = `<svg class="mark" viewBox="0 0 132 28" aria-hidden="true">${MARK}</svg>` + (at === '' && !laid && !D.edit ? `<p class="g" data-hint>${clicks ? '' : hint()}</p>` : ''); else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint>${hint()}</p>`}`;
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2.7)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
   else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(3.2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.base) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
@@ -109,9 +112,7 @@ function slideOut(o, delay = 0) {
 const GREY = ['#f3f3f3', '#e8e8e8', '#dcdcdc', '#f9f9f9'], plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
 function tint(list) { const done = []; for (const b of list) { if (b.bg === '#000' || !plain(b)) continue; const used = done.filter(o => edge(b, o)).map(o => o.bg), k = b.tone ?? b.x + b.y; b.bg = [0, 1, 2, 3].map(i => i < 3 ? GREY[(k + i) % 3] : GREY[3]).find(g => !used.includes(g)) || GREY[k % 3]; done.push(b); } return list; }
 
-/* on a wide screen the two opening tiles start large, so the first line can be read across the room. They're really laid out at that size, so the
-   type is sharp, and they shrink into the grid when the board starts to open */
-const zoom = () => at !== '' || laid || tall || D.edit || q.get('letters') === 'particles' ? 1 : Math.max(1, Math.floor(Math.min(3 * U, (root.clientWidth - 48) * .23, innerHeight * .28)) / U);
+const zoom = () => 1;
 
 /* ---- laying a page */
 let first = true, word = null, wordZ = 1, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
@@ -120,7 +121,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = Math.round(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * V), Math.round(oy + b.y * V), b.w * V, b.h * V];
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : 2) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * V), Math.round(oy + b.y * V), b.w * V, b.h * V];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds);
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
@@ -138,7 +139,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : travel([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(3, far.get(b)?.n ?? 3) * BEAT; }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && b.say ? 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
@@ -151,7 +152,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
 }
 /* the letters are measured at rest, not part way through a change of size */
 function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
-const KEEP = ['film', 'photo', 'pos', 'name', 'sub', 'by', 'text', 'say', 'logo', 'clock', 'read', 'fig', 'part', 'fit', 'low'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
+const KEEP = ['film', 'photo', 'pos', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'fig', 'part', 'fit', 'low'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 /* tiles further down slide out as you reach them */
 const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
 
@@ -171,24 +172,22 @@ function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 
 const warmed = new Set(); async function warm(e) { const p = live.get(e.target.closest?.('.t')?.dataset.id)?.b.to; if (p === undefined || p === at || !(p in PAGES) || warmed.has(p) || D.edit) return; warmed.add(p); if (p.startsWith('ideas/')) { const s = p.slice(6); if (!E[s]) ready(p); return; } for (const b of PAGES[p]()) if ((b.film || b.photo) && b.y * U < innerHeight * 1.2) new Image().src = still(b); }
 for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener(t, warm, { passive: true });
 
-/* ---- the opening. The two words come first: one sheen says the tile can be clicked, the first click changes the word and nothing else,
-   and it asks for another. Once the second change has landed the board opens by itself, a few tiles at a time. More clicks hurry it along.
-   After that, a click just changes the word */
+/* ---- the opening. First the logo and the moving mark. Each press of the mark changes its color and does one thing:
+   the first opens the line, the second changes its word, and the third goes back to blue and opens the board.
+   After that, a press changes the color, and the word too if it's on the page */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
 async function swap() { const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
-function label() { const h = board.querySelector('[data-hint]'), t = hint(); if (!h || h.textContent === t) return; h.style.opacity = 0; setTimeout(() => { h.textContent = hint(); h.style.opacity = ''; }, h.textContent ? 200 : 0); }
-function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); const h = board.querySelector('[data-hint]'); if (h) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 9 * BEAT); }
-async function say() {
-  const n = ++clicks, landed = swap(); if (laid) { if (laid < B.STEPS) open(); return; }
-  const h = board.querySelector('[data-hint]'); if (h) h.style.opacity = 0; await landed; if (at !== '' || laid) return;
-  if (n === clicks) n === 1 ? label() : open();
+function label() { const h = board.querySelector('[data-id=say] [data-hint]'), t = hint(); if (!h || h.textContent === t) return; h.style.opacity = 0; setTimeout(() => { h.textContent = hint(); h.style.opacity = ''; }, h.textContent ? 200 : 0); }
+function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); for (const h of board.querySelectorAll('[data-hint]')) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 5 * BEAT); }
+function press() {
+  if (laid || at !== '') { clicks++; SIGN.to(SIGN.color + 1); if (at === '') { swap(); if (laid < B.STEPS) open(); } return; }
+  clicks++; SIGN.to(clicks % 3); if (clicks === 1) { const h = board.querySelector('[data-id=logo] [data-hint]'); if (h) h.style.opacity = 0; lay(PAGES['']()); } else if (clicks === 2) { swap(); label(); } else open();
 }
-function sheen() { const i = board.querySelector('[data-id=say] .in'); if (!i || calm || laid || at !== '') return; const s = document.createElement('span'); s.className = 'sheen'; i.prepend(s); s.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(300%)' }], { duration: 12 * BEAT, delay: 9 * BEAT, easing: EASE, fill: 'both' }).onfinish = () => s.remove(); }
 
 board.addEventListener('click', async e => {
   const t = e.target.closest('.t'), o = t && live.get(t.dataset.id); if (!o || o.e !== t) return; const b = o.b; if (e.target.closest('.read a')) return;
-  if (b.say) return D.edit ? undefined : say(); if (b.logo && at === '') { e.preventDefault(); return D.edit ? undefined : say(); } if (b.to !== undefined && !b.href) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); return go(b.to, b.id); }
+  if (b.mark) return press(); if (b.say) return D.edit ? undefined : press(); if (b.logo && at === '') { e.preventDefault(); return D.edit ? undefined : press(); } if (b.to !== undefined && !b.href) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); return go(b.to, b.id); }
   if (b.opt) { const s = S.contact.steps[answers.length]; if (s.multiple) { pick = pick.includes(b.opt) ? pick.filter(x => x !== b.opt) : [...pick, b.opt]; lay(PAGES.contact(), { scroll: scrollY }); } else { answers.push([b.opt]); pick = []; grow(); } return; }
   if (b.next && !b.off) { answers.push(pick); pick = []; return grow(); } if (b.undo !== undefined) { pick = S.contact.steps[b.undo].multiple ? answers[b.undo] : []; answers = answers.slice(0, b.undo); return grow(); }
   if (b.copy) { const p = t.querySelector('p'); let ok = true; try { await navigator.clipboard.writeText(S.contact.email); } catch { ok = false; } if (ok) { p.textContent = 'Copied'; setTimeout(() => { p.textContent = b.text; }, 1500); } }
@@ -209,5 +208,5 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); sheen();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep);
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };

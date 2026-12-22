@@ -23,6 +23,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .t.go:focus-visible::after{content:"";position:absolute;inset:5px;border:2px solid currentColor;z-index:3}
 .t.lt{color:#fff}
 .in>video,.in>img.fill{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;display:block}
+.mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
 .p{position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);padding:calc(var(--u)*.11) calc(var(--u)*.115);display:flex;flex-direction:column;justify-content:space-between;gap:.6em;text-wrap:pretty}
 .p.c{align-items:center;justify-content:center}

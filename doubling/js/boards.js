@@ -36,7 +36,9 @@ const talk = (D, x, y) => at(x, y, 1, 1, { id: 'end', text: D.site.hero.button |
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
 const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: k, bg: on ? '#000' : undefined, ink: on ? '#fff' : undefined, here: on });
 const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
-const nav = (tall, on) => [at(0, 0, 1, 1, LOGO), ...NAV.map(([k], i) => tall && i === 3 ? at(3, 1, 1, 1, tab(k, on === k)) : at(i + 1, 0, 1, 1, tab(k, on === k)))];
+/* the moving mark (mark.js). It stays with the logo on every page: beside it on wide screens, under it on tall ones */
+const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
+const nav = (tall, on) => [at(0, 0, 1, 1, LOGO), tall ? at(0, 1, 1, 1, MARK) : at(1, 0, 1, 1, MARK), ...NAV.map(([k], i) => tall && i === 3 ? at(3, 1, 1, 1, tab(k, on === k)) : at(i + (tall ? 1 : 2), 0, 1, 1, tab(k, on === k)))];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 3.6, low: 1 });
 
 /* the Ideas cards: an essay with its cover, or one that is still to come */
@@ -59,20 +61,20 @@ export function settle(list, across) {
   return list;
 }
 
-/* ---- home: two tiles, then three clicks lay down the rest */
+/* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
 export const STEPS = 3;
-export function home(tall, D, n) {
-  const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o), still = (i, f) => { const p = K[i] && f(picks(D.cases[K[i]])); return p && film(i, { film: undefined, nosm: undefined, pos: undefined, ...p, cap: undefined }); }, idea = cards(D)[0]?.cover;
+export function home(tall, D, n, said = true) {
+  const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o), still = (i, f) => { const p = K[i] && f(picks(D.cases[K[i]])); return p && film(i, { film: undefined, nosm: undefined, pos: undefined, ...p, cap: undefined }); };
   const steps = tall ? [
-    [at(0, 0, 1, 1, LOGO), at(0, 1, 4, 2, S)],
-    [at(3, 3, 1, 1, tab('work')), film(0) && at(2, 4, 2, 2, film(0))],
-    [at(0, 3, 1, 1, tab('ideas')), idea && at(0, 4, 2, 2, idea), at(2, 6, 1, 1, tab('about')), at(2, 7, 1, 2, CITY), at(3, 8, 1, 1, DOG), at(0, 7, 2, 4, HANDS)],
-    [at(1, 6, 1, 1, tab('contact')), film(2) && at(0, 11, 4, 2, film(2))],
+    [at(0, 0, 1, 1, LOGO), at(0, 1, 1, 1, MARK), said && at(0, 2, 4, 2, S)],
+    [at(3, 4, 1, 1, tab('work')), film(0) && at(2, 5, 2, 2, film(0))],
+    [at(0, 4, 1, 1, tab('ideas')), at(0, 5, 2, 2, clip('sy', 'synth', 2)), at(2, 7, 1, 1, tab('about')), at(2, 8, 1, 2, CITY), at(3, 9, 1, 1, DOG), at(0, 8, 2, 4, HANDS)],
+    [at(1, 7, 1, 1, tab('contact')), film(2) && at(0, 12, 4, 2, film(2))],
   ] : [
-    [at(4, 2, 1, 1, LOGO), at(4, 3, 4, 2, S)],
+    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
-    [at(3, 3, 1, 1, tab('ideas')), idea && at(1, 2, 2, 2, idea), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(2, 4, 2, 4, HANDS)],
-    [at(8, 6, 1, 1, tab('contact')), K[4] && at(1, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 6, 2, 1, still(3, p => p.L[0]))],
+    [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
+    [at(8, 6, 1, 1, tab('contact')), K[4] && at(0, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 6, 2, 1, still(3, p => p.L[0]))],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
