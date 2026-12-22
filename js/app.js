@@ -14,7 +14,7 @@ let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], 
 /* ---- the grid, in whole pixels so tiles meet exactly. Type is a seventh of a tile, a little more on small screens */
 function measure() { tall = innerWidth < 1000; const C = tall ? 4 : 12, m = innerWidth <= 600 ? 12 : 24; U = Math.min(tall ? 180 : 150, (root.clientWidth - m * 2) / C); U = Math.floor(U); root.style.setProperty('--u', U + 'px'); root.style.setProperty('--fs', (tall ? clamp(U * .174, 15, 18) : clamp(U * .138, 13, 19)) + 'px'); board.style.width = C * U + 'px'; board.style.marginLeft = Math.floor((root.clientWidth - C * U) / 2) + 'px'; }
 /* how many squares tall a tile has to be to hold its words */
-function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
+function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; p.style.removeProperty('--t'); document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
 
 /* ---- pages and their addresses */
 const PAGES = { '': () => B.home(tall, D, laid), work: () => B.work(tall, D), ideas: () => B.ideas(tall, D), about: () => B.about(tall, D), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
@@ -43,21 +43,30 @@ function dress(e, b) {
 /* small tiles and phones get the small file. The main films keep the same one everywhere, so they never have to be swapped */
 const phone = () => innerWidth <= 600, main = b => b.film && /^f-/.test(b.id), still = b => { const sm = phone() || (!main(b) && b.w < 4 && b.w * U * Math.min(devicePixelRatio || 1, 2) <= 900); return b.film ? b.film + (sm ? '-sm.webp' : b.jpg ? '.jpg' : '.webp') : b.photo ? b.photo + (sm ? '-sm' : '') + '.webp' : ''; };
 function face(b) {
-  const i = document.createElement('div'); i.className = 'in'; const ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
+  const i = document.createElement('div'); i.className = 'in'; const big = (n, base = 1) => ` class="r${n < 2 ? ' run' : ''}" data-fit="${n}" style="--b:${base}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
   if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (b.nosm || (!phone() && (main(b) || b.w * U > 430)) ? '' : '-sm') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; i.append(v); }
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
   if (b.logo) h = `<svg class="mark" viewBox="0 0 132 28" aria-hidden="true">${MARK}</svg>`; else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint>${hint()}</p>`}`;
-  else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
-  else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
-  else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p class="g" data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) h = b.h1 ? `<h1${ed('text')}>${esc(b.text)}</h1>` : `<p${ed('text')}>${esc(b.text)}</p>`;
+  else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2.7)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
+  else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
+  else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(3.2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.base) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
   if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
 /* wait for a tile's picture before showing it, but never for long */
 const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 900))]) : null; };
 const now = () => new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }); setInterval(() => document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = now(); }), 5000);
+
+/* the large type grows until it fills its tile: the biggest size at which everything in the tile still fits */
+function fit(e) {
+  for (const p of e.querySelectorAll('.in:not(.old) > .p')) {
+    const R = [...p.querySelectorAll('[data-fit]')]; if (!R.length) continue; const c = getComputedStyle(p), room = p.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom), gap = parseFloat(c.rowGap) || 0, K = [...p.children];
+    const ok = t => { p.style.setProperty('--t', t); return K.reduce((s, k) => s + k.offsetHeight, gap * (K.length - 1)) <= room + 1 && R.every(r => r.scrollWidth <= r.clientWidth + 1); };
+    let a = .8, z = Math.max(...R.map(r => +r.dataset.fit)); if (ok(z)) continue; for (let i = 0; i < 7; i++) { const m = (a + z) / 2; ok(m) ? a = m : z = m; } ok(Math.floor(a * 50) / 50);
+  }
+}
 
 /* ---- which side a tile touches its neighbour on */
 const edge = (a, b) => { const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return oy > 0 && b.x + b.w === a.x ? [-1, 0] : oy > 0 && a.x + a.w === b.x ? [1, 0] : ox > 0 && b.y + b.h === a.y ? [0, -1] : ox > 0 && a.y + a.h === b.y ? [0, 1] : null; };
@@ -100,7 +109,7 @@ function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
         old.classList.add('old'); if (calm || first || !turn) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => old.remove(); });
       } dress(o.e, b); o.shown = w.shown || at !== came; if (o.shown) Object.assign(o.e.style, { opacity: '', pointerEvents: '' });
     }
-    Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px');
+    Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(w.z !== z ? [{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }] : [{ transform: `translate(${X}px,${Y + s1}px)`, width: A + 'px', height: Z + 'px' }, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px' }], { duration: 900 * slow, easing: GLIDE }).onfinish = () => { o.e.style.zIndex = ''; }; } } }
     else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(14, far.get(b)?.n ?? 6) * 70 * slow; }
   }
@@ -115,7 +124,7 @@ function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
 }
 /* the letters are measured at rest, not part way through a change of size */
 function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
-const KEEP = ['film', 'photo', 'pos', 'name', 'sub', 'by', 'text', 'say', 'logo', 'clock', 'read', 'fig', 'part'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
+const KEEP = ['film', 'photo', 'pos', 'name', 'sub', 'by', 'text', 'say', 'logo', 'clock', 'read', 'fig', 'part', 'fit', 'low'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 /* tiles further down slide out as you reach them */
 const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
 

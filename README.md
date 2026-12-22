@@ -33,18 +33,20 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 ## The rules
 
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
-- One type size, about a seventh of a tile. The one exception is the opening on a wide screen: the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`). For bigger type, use fewer tiles across.
+- Two typefaces with two jobs. Reckless says things: names, statements, questions, and essay text. It grows to fill its tile (`fit` in `js/app.js`; a tile's `fit` in `js/boards.js` is the largest it may get). Saans labels things: navigation, descriptions, and essay headings.
+- Whatever is active changes from Saans to Reckless: the page you're on, and the answers you've picked.
+- On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
 - Color comes from the work. Plain tiles take one of a few grays, never the same as a tile they touch.
 - Motion is flat. Tiles slide out from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
 ## The changing word
 
-Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift. The changing word is set in Reckless Standard M Regular, a touch larger so it matches the Saans around it.
+Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift. The line is set in Reckless Standard M Regular and the changing word in Saans, a touch smaller so the lowercase letters match.
 
 An earlier version, where the letters break into tiny squares that cross over and gather into the new word, is kept in the same file. Add `?letters=particles` to the homepage address to see it. To use it on the site, change `letters` to `particles` where `js/app.js` sets `word`.
 
-The squares are drawn from `fonts/saans-outlines.json`, which is Saans, so remake it from Reckless before using them. If the font changes and you want to use them, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
+The squares are drawn from `fonts/saans-outlines.json`, which covers Saans only, so the words around the changing one would need Reckless outlines before using them. If the font changes and you want to use them, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
 
 ## Changing things by hand
 

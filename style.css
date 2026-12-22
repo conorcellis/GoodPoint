@@ -34,6 +34,13 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .old{z-index:2;pointer-events:none}
 /* the logo is three quarters of its tile, on every screen */
 .mark{width:calc(var(--u)*.74);height:auto;fill:currentColor;overflow:visible;display:block;align-self:flex-start;margin-top:.02em}
+/* two voices. Reckless (.r) says things: names, statements, questions, sized to fill the tile (fit, in app.js). Saans labels them.
+   Whatever is chosen changes from Saans to Reckless, as the opening word does */
+.r{font-family:"GPR",Georgia,serif;font-size:calc(var(--t,var(--b,1))*1em);line-height:1.04;letter-spacing:-.012em;text-wrap:balance}
+.r.run{line-height:1.2;letter-spacing:-.004em;text-wrap:pretty}
+.low{justify-content:flex-end}
+.v{font-family:"GPR",Georgia,serif;font-size:1.25em;line-height:1.16}
+.t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:"GPR",Georgia,serif;font-size:1.3em;line-height:1.05}
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .facts{justify-content:flex-start;gap:.75em}
 .top{justify-content:flex-start}
@@ -45,11 +52,11 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 
 /* the opening tile and its changing word (headline.js) */
 .t[data-id=say]{user-select:none;-webkit-user-select:none}
-/* on the narrowest phones it follows the tile down in size, so the longer word still fits */
-.t[data-id=say] h1{position:relative;white-space:nowrap;font-size:min(1em,calc(var(--u)*.174))}
+/* sized from the tile, so the longer word always just fits */
+.t[data-id=say] h1{position:relative;white-space:nowrap;font-family:"GPR",Georgia,serif;font-size:calc(var(--u)*.176)}
 /* its letters are always these spans, moving or not, so they never change hands. The clipped line is where they step in and out */
-/* the changing word is in Reckless, everything around it in Saans */
-.mw{position:relative;display:inline-block;white-space:nowrap;font-family:"GPR",Georgia,serif;font-size:1.035em;line-height:1.275}
+/* the line is in Reckless and the changing word in Saans, a touch smaller so their lowercase letters match */
+.mw{position:relative;display:inline-block;white-space:nowrap;font-family:"GP",system-ui,sans-serif;font-size:.965em;line-height:1.37}
 .mw.on .mw-t{visibility:hidden}
 .mw-a{display:inline-block;white-space:pre}
 .mw-c,.mw-f{position:absolute;left:0;top:0;height:100%;width:100%}
@@ -61,7 +68,9 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 
 /* the essay */
 .read{position:relative;inset:auto;display:block;line-height:1.5;padding:calc(var(--u)*.2) calc(var(--u)*.22)}
-.read h2{margin-bottom:1.1em}
+.read p,.read ul{font-family:"GPR",Georgia,serif;font-size:1.16em;line-height:1.42}
+.read h2{margin-bottom:.7em;font-size:2.1em;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.t[data-id=e0] .read>p:first-child,.t[data-id=e1] .read>p:first-child{font-size:1.7em;line-height:1.18}
 .read p+p,.read ul+p,.read p+ul{margin-top:1em}
 .read ul{padding-left:1.1em}
 .read a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}

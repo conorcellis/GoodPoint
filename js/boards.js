@@ -27,12 +27,12 @@ const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), 
 /* on a phone, websites get a tile close to their own shape */
 const shape = (k, D) => D.order.indexOf(k) % 6 === 0 || D.order.indexOf(k) % 6 === 2 ? [0, 4, 3] : [1, 3, 2];
 const all = (x, y) => at(x, y, 1, 1, { id: 'all', text: 'All work', to: 'work' });
-const talk = (D, x, y) => at(x, y, 1, 1, { id: 'end', text: D.site.hero.button || 'Get in touch', to: 'contact', bg: '#000', ink: '#fff', cms: { text: 'hero.button' } });
+const talk = (D, x, y) => at(x, y, 1, 1, { id: 'end', text: D.site.hero.button || 'Get in touch', fit: 2, to: 'contact', bg: '#000', ink: '#fff', cms: { text: 'hero.button' } });
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
 const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: k, bg: on ? '#000' : undefined, ink: on ? '#fff' : undefined, here: on });
 const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
 const nav = (tall, on) => [at(0, 0, 1, 1, LOGO), ...NAV.map(([k], i) => tall && i === 3 ? at(3, 1, 1, 1, tab(k, on === k)) : at(i + 1, 0, 1, 1, tab(k, on === k)))];
-const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1 });
+const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2.6, low: 1 });
 
 /* the Ideas cards: an essay with its cover, or one that is still to come */
 const cards = D => D.cards.map(c => {
@@ -88,12 +88,12 @@ export function work(tall, D) {
 /* ---- one project. Every other one is mirrored */
 export function project(k, tall, D, rows) {
   const c = D.cases[k], K = picks(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k, m = (id, o) => o && { id: `${k}-${id}`, ...o };
-  const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, cms: { text: `case:${k}:story:${j}` } })); if ((c.awards || []).length) story.push({ id: `${k}-aw`, text: c.awards.map(a => a.title + (a.org ? `, ${a.org}` : '')).join('. ') + '.' });
+  const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, ...(j % 3 === 0 ? { fit: 1.75, base: 1.25 } : { low: j % 3 === 1 }), cms: { text: `case:${k}:story:${j}` } })); if ((c.awards || []).length) story.push({ id: `${k}-aw`, text: c.awards.map(a => a.title + (a.org ? `, ${a.org}` : '')).join('. ') + '.' });
   const p = j => story[j], facts = { id: `${k}-facts`, facts: [...(c.details || []).map((r, j) => ({ ...r, cms: `case:${k}:details:${j}` })).filter(r => D.edit || r.label || r.value), ...((c.services || []).length || D.edit ? [{ label: 'Services', list: c.services || [], cms: `case:${k}:services` }] : [])], bg: c.tile?.bg, ink: c.tile?.ink };
   const head = { ...title(k, D), h1: 1 }, F = facts.facts.length ? facts : null;
   if (tall) {
     const S = shape(k, D), out = [...nav(1, 'work'), at(0, 1, 3, 1, { ...head, sub: '', cms: { name: head.cms.name } }), at(S[0], 2, S[1], S[2], mainFilm(k, D))]; let y = 2 + S[2]; const put = (x, w, h, o) => { if (o) { out.push(at(x, y, w, h === 't' ? rows(o, w) : h, o)); y += out.at(-1).h; } };
-    put(0, 3, 't', { id: `${k}-lede`, text: c.lede, cms: { text: `case:${k}:lede` } }); put(0, 4, 3, m('l0', K.L[0])); put(1, 3, 't', p(0)); put(1, 2, 3, m('u0', K.P[0])); put(0, 3, 't', p(1)); put(1, 3, 2, m('l1', K.L[1])); put(1, 3, 't', p(2)); if (K.P[1]) { put(2, 2, 3, m('u1', K.P[1])); if (K.S[0]) out.push(at(1, y - 1, 1, 1, m('s0', K.S[0]))); }
+    put(0, 3, 't', { id: `${k}-lede`, text: c.lede, fit: 1.9, base: 1.4, cms: { text: `case:${k}:lede` } }); put(0, 4, 3, m('l0', K.L[0])); put(1, 3, 't', p(0)); put(1, 2, 3, m('u0', K.P[0])); put(0, 3, 't', p(1)); put(1, 3, 2, m('l1', K.L[1])); put(1, 3, 't', p(2)); if (K.P[1]) { put(2, 2, 3, m('u1', K.P[1])); if (K.S[0]) out.push(at(1, y - 1, 1, 1, m('s0', K.S[0]))); }
     put(0, 3, 't', p(3)); put(0, 4, 3, m('l2', K.L[2])); put(1, 3, 't', p(4)); put(1, 3, 2, m('l3', K.L[3])); put(0, 3, 't', p(5)); for (let j = 6; p(j); j++) put(j % 2 ? 0 : 1, 3, 't', p(j)); put(1, 3, 't', F);
     if (more) { put(...shape(nx, D), filmLink(nx, D)); out.push(at(1, y, 2, 2, nameLink(nx, D)), all(0, y + 1), talk(D, 3, y + 1)); } else out.push(all(1, y), talk(D, 2, y)); return settle(out, 4);
   }
@@ -130,9 +130,9 @@ export function essay(slug, tall, D, rows, E) {
 
 /* ---- about. The label and the logos are one even block, in the order the editor lists them, with nothing in between. A hidden logo closes up and a new
    one takes the next place. The greys alternate like a checkerboard */
-const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o, tone: (c + r) % 2 }); });
+const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2.4, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o, tone: (c + r) % 2 }); });
 export function about(tall, D) {
-  const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = trusted(D, tall ? 0 : 3, tall ? 11 : 8, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
+  const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 3.4, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = trusted(D, tall ? 0 : 3, tall ? 11 : 8, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
   if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(1, 8, 3, 3, clip('sy', '7539')), at(0, 10, 1, 1, clip('sky', '7477')), ...by, at(0, y, 3, 3, DOG), at(0, y + 3, 3, 1, mail(D)), talk(D, 3, y + 3)], 4);
   return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 3, clip('sy', '7539')), at(9, 4, 3, 2, clip('sky', '7477')), at(2, 5, 3, 3, DOG), at(1, 6, 1, 1, clip('c2', '7498')), ...by, at(4, y, 3, 1, mail(D)), talk(D, 7, y)], 12);
 }
