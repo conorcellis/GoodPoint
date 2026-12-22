@@ -653,6 +653,14 @@ if(filmTest){document.documentElement.classList.add('film');const w=document.que
 const sceneName=new URLSearchParams(location.search).get('hero'),sceneTest=['walk','sheet','slip'].includes(sceneName)&&!reduce&&!!$('#home')&&!$('#home').hidden;
 if(sceneTest){const fold=$('#home .fold'),st=document.createElement('div'),sc=document.createElement('div');st.className='hs-stage';sc.className='hs-scene';fold.prepend(st);st.append($('#home .fold>h1'),sc);
   Promise.all([import('./scenes.js'),fetch('media/ambient/clips.json?v=3').then(r=>r.json())]).then(([m,l])=>m.scene(sceneName,st,sc,l))}
+/* ?word=fold, ?word=serif, ?word=window try other ways of changing the word in the headline (word.js), with a switch to compare them; ?word=now is the current one */
+const wordQ=new URLSearchParams(location.search).get('word'),wordTest=!!wordQ&&!filmTest&&!sceneTest&&!reduce&&!!$('#home')&&!$('#home').hidden;let fieldRun=null;
+if(wordTest){const h=$('#home .fold>h1'),w=h.querySelector('.mw[data-words]'),list=w.dataset.words.split('|'),live=wordQ!=='now';if(live)w.removeAttribute('data-words');
+  const sw=document.createElement('div');sw.className='lettest';for(const[k,n]of[['now','Now'],['fold','Fold'],['serif','Serif'],['window','Window']]){const b=document.createElement('button');b.textContent=n;b.dataset.w=k;b.setAttribute('aria-pressed',String(k===wordQ));sw.append(b)}document.body.append(sw);
+  const root=document.documentElement,opened=new Promise(r=>{const ok=()=>root.classList.contains('field-in');if(ok())return r();const mo=new MutationObserver(()=>{if(ok()){mo.disconnect();r()}});mo.observe(root,{attributes:true,attributeFilter:['class']});setTimeout(r,3500)});
+  let undo=null,turn=0;const show=async k=>{const n=++turn;[...sw.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===k)));const m=await import('./word.js');await opened;if(n!==turn)return;undo?.();undo=null;const u=await m.treat(k,h,list,()=>fieldRun);if(n!==turn)u?.();else undo=u};
+  sw.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.w;if(!k)return;const u=new URL(location);u.searchParams.set('word',k);if(!live||k==='now')location.href=u;else{history.replaceState(history.state,'',u);show(k)}});
+  if(live)show(wordQ)}
 const field=!filmTest&&!sceneTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
 if(!field)document.documentElement.classList.remove('field-on','field-ribbon');   // no clips: the still pile shows under the headline
 if(field){
@@ -666,7 +674,7 @@ if(field){
     if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const t=g.getBoundingClientRect().bottom-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
     return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json?v=3').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).catch(()=>root.classList.remove('field-on','field-ribbon','field-below'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).then(f=>{fieldRun=f}).catch(()=>root.classList.remove('field-on','field-ribbon','field-below'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }

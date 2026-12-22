@@ -5,6 +5,8 @@
 // seen from above that turns in the space under a headline, 'band', a staggered row of clips that drifts sideways, or
 // 'ribbon', a row that glides past. words() returns the height of the text in pixels; middle() the centre line of the ribbon;
 // scroll() the page's scroll position, so scrolling spins it faster.
+// Returns a handle: pick(x) finds a window near x that is free to leave the row, and guest = { i, kx, ky, kh, to } takes window i toward
+// to (centre and size, in the canvas's own pixels), by kx sideways and in width, ky up and down, kh in height. A guest is drawn above the headline.
 
 const VS = `#version 300 es
 in vec2 a; uniform vec4 box; uniform vec2 res; out vec2 px;
@@ -75,6 +77,7 @@ export function carousel(cv, clips, opt = {}) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   const tex = (min = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  const api = { guest: null }; let row = [], over = null, ox = null;
   let W = 0, H = 0, D = 1, Q = 1; const A = tex(), B = tex(), fb = gl.createFramebuffer();
   const front = opt.look !== 'ribbon' && opt.front || null, fx = front?.getContext('2d');
   function fit() {
@@ -198,6 +201,13 @@ export function carousel(cv, clips, opt = {}) {
       if (!s.b && s.a.left < 0) s.b = start(); if (s.b?.ar && (s.melt += dt / MELT) >= 1) { stop(s.a); s.a = s.b; s.b = null; s.melt = 0; }
     }
 
+    row = spots;
+    const G = api.guest, g = G && spots.find(p => p.i === G.i && p.s.a?.ar) || null;                     // the window that has left the row, on its way to somewhere else
+    if (g) {
+      g.x = mix(g.x, G.to.x, G.kx); g.w = mix(g.w, G.to.w, G.kx); g.y = mix(g.y, G.to.y, G.ky); g.h = mix(g.h, G.to.h, G.kh); g.haze *= 1 - G.kx; g.tilt *= 1 - G.kx; g.show = 1;
+      if (!g.s.b) g.s.a.left = Math.max(g.s.a.left, .4); spots.push(spots.splice(spots.indexOf(g), 1)[0]);
+    }
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, W, H);
     gl.useProgram(glass.p); const u = glass.u; gl.uniform1i(u.vid, 0); gl.uniform1i(u.under, 1); gl.uniform1i(u.vid2, 2); gl.uniform2f(u.res, W, H); gl.uniform1f(u.time, now % 1000); gl.uniform1f(u.dpr, D);
@@ -211,6 +221,15 @@ export function carousel(cv, clips, opt = {}) {
       gl.activeTexture(gl.TEXTURE1); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x0, H - y1, x0, H - y1, x1 - x0, y1 - y0);   // the next pane sees this one through its glass
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(copy.p); gl.uniform1i(copy.u.under, 1); gl.uniform2f(copy.u.res, W, H); gl.uniform4f(copy.u.box, 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (g || over?.width) {                                                   // the guest again, on a layer above the headline
+      if (!over) { over = document.createElement('canvas'); over.setAttribute('aria-hidden', 'true'); over.style.cssText = 'position:absolute;pointer-events:none;z-index:2'; cv.parentElement.append(over); ox = over.getContext('2d'); }
+      if (!g) { over.width = 0; over.style.display = 'none'; }
+      else {
+        const s = .9 + .1 * ease(g.s.show), hw = g.w / 2 * s * D, hh = g.h / 2 * s * D, m = 2, x = Math.floor(g.x * D - hw) - m, y = Math.floor(g.y * D - hh) - m, w = Math.ceil(hw * 2) + m * 2 + 1, h = Math.ceil(hh * 2) + m * 2 + 1;
+        over.width = w; over.height = h; Object.assign(over.style, { display: 'block', width: w / D + 'px', height: h / D + 'px', left: cv.offsetLeft - cv.clientWidth / 2 + x / D + 'px', top: cv.offsetTop + y / D + 'px' });
+        ox.beginPath(); ox.roundRect(g.x * D - hw - x, g.y * D - hh - y, hw * 2, hh * 2, Math.min(34 * D, Math.min(hw, hh) * .34)); ox.clip(); ox.drawImage(cv, -x, -y);
+      }
+    }
     if (front) {                                                              // the near half of the orbit, copied onto the layer above the statement, pane by pane
       if (front.width !== W || front.height !== H) { front.width = W; front.height = H; }
       fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, H);
@@ -227,5 +246,10 @@ export function carousel(cv, clips, opt = {}) {
   const run = v => { if (v === on) return; on = v; if (v) arm(); for (const q of slots.flatMap(s => [s.a, s.b])) if (q) v ? !q.v.ended && q.v.play().catch(() => { }) : q.v.pause(); if (v) { last = performance.now() / 1000; lastY = opt.scroll?.() ?? 0; requestAnimationFrame(frame); } };
   let near = false; const check = () => run(near && !document.hidden);
   new IntersectionObserver(e => { near = e.at(-1).isIntersecting; check(); }).observe(cv); document.addEventListener('visibilitychange', check);
-  return true;
+  api.box = () => cv.getBoundingClientRect();
+  api.pick = x => {                                                           // the nearest window that is fully in, not melting into another clip, and has time left to play
+    const w = cv.clientWidth, free = row.filter(p => p.s.a?.ar && p.s.show >= 1 && !p.s.b && p.x - p.w / 2 > -p.w * .35 && p.x + p.w / 2 < w + p.w * .35), long = free.filter(p => p.s.a.left > 2.2);
+    return (long.length ? long : free).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]?.i ?? -1;
+  };
+  return api;
 }

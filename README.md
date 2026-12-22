@@ -30,6 +30,8 @@ Write a word group in braces in the homepage headline, like `A {creative|technol
 
 The letters are placed with the spacing and kerning in `fonts/saans-outlines.json`, made from the same Saans file the page uses. Each word's colour is `--mw-0`, `--mw-1`… on `.mw` in index.html. If the site's font changes, remake it with `python3 tools/saans-outlines.py <font.ttf> fonts/saans-outlines.json` (needs fonttools and uharfbuzz; decompress a woff2 to ttf first). It covers a–z, A–Z, 0–9 and a few marks; a word with any other character stays still.
 
+Three other ways of changing the word are up for comparison in `word.js`: `?word=fold`, `?word=serif` and `?word=window` (`?word=now` is `morph.js`). `serif` uses `fonts/reckless-saans.json`, made by `python3 tools/serif-sans.py fonts/reckless-m-outlines.json fonts/saans-outlines.json fonts/reckless-saans.json`. `window` borrows a clip from the band through the handle `carousel()` returns.
+
 ## Changing things by hand
 
 1. Change copy in `content/`, or the design in `index.html` outside the marked regions.
