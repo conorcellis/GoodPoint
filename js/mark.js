@@ -5,13 +5,16 @@
 export const COLORS = [
   ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: at rest
   ['#ff8d84', '#c3ceda', '#3c4c64', '#fbb1b1', '#919dae'],   // sidewalk: creative
-  ['#acc868', '#e0f59a', '#6d8b37', '#b1c8e3', '#f598b8'],   // ivy: technology
+  ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste: technology
+  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps: the closing tile's own, which never changes. Every one is light enough for black words
+];
+/* spare sets, for a season or a project. Nothing uses them until one is moved into COLORS */
+export const MORE = [
+  ['#acc868', '#e0f59a', '#6d8b37', '#b1c8e3', '#f598b8'],   // ivy
   ['#4177be', '#c7e3f7', '#163970', '#8acafa', '#2d61ad'],   // scaffolding
-  ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste
   ['#7b93b4', '#f7e493', '#3e4346', '#afc0da', '#ccb786'],   // dusk
   ['#4594cd', '#fdebc6', '#af9544', '#99c7dc', '#ffda8a'],   // plant
   ['#7295cc', '#e4d4bc', '#804c3f', '#d19289', '#6581ad'],   // paper bag
-  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps: the closing tile's own, which never changes. Every one is light enough for black words
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes
 const BLUR = .46;
@@ -53,7 +56,7 @@ void main(){
   vec2 seed=floor(t*24.)*vec2(113.,71.),q=gl_FragCoord.xy/1.25+seed;float n=(vnoise(q)+.6*vnoise(q*1.9+17.)+.45*hash2(gl_FragCoord.xy+seed*.37))/2.05-.5,l=dot(col,vec3(.299,.587,.114));col+=n*.06*(.5+2.*l*(1.-l));
   o=vec4(clamp(col,0.,1.),1.);}`;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), NEVER = 1e6;
-/* all but the last take turns */
+/* the first three take turns. The last belongs to the closing tile */
 const TURNS = COLORS.length - 1;
 export function mark(still, own = 0) {
   const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = own, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [own, own, own], cut = [NEVER, NEVER];
