@@ -23,65 +23,76 @@
     "We designed the inquiry form as a tailor’s ticket. You tick a service, circle a date, and your notes appear in handwriting. The ticket opens from the word “appointment” in the header of every page.",
     "We also added structured data to each service page and the FAQ, so search engines and AI tools describe the studio accurately."
   ],
+  "filmMat": "#f6efe3",
+  "mini": {
+    "i": "drape-muslin",
+    "ar": "2/3"
+  },
   "gallery": [
-    {
-      "i": "drape-studio",
-      "ar": "3/2",
-      "c": "The studio on West 38th Street.",
-      "slot": "l"
-    },
-    {
-      "v": "drape-ticket",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "Filling in the inquiry ticket.",
-      "slot": "l",
-      "pos": "0% 0%"
-    },
     {
       "i": "drape-team",
       "ar": "3/2",
-      "c": "Ariel, Ethan and Giovanni.",
-      "slot": "l"
-    },
-    {
-      "v": "drape-service",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "A service page.",
-      "slot": "l",
-      "pos": "0% 0%"
+      "with": 2,
+      "c": "Ariel, Ethan and Giovanni."
     },
     {
       "i": "drape-muslin",
       "ar": "2/3",
-      "c": "Draping muslin in the studio.",
-      "slot": "p"
+      "with": 3,
+      "size": "tall",
+      "c": "Draping muslin in the studio."
     },
     {
       "v": "drape-phone",
       "ar": "540/1168",
+      "with": 3,
       "c": "On a phone.",
-      "slot": "p"
+      "size": "square",
+      "mat": "#f6efe3"
     },
     {
       "v": "drape-type",
       "sm": 1,
       "ar": "16/9",
+      "with": 4,
       "c": "The services menu, set in words.",
-      "slot": "s",
-      "pos": "0% 0%"
+      "mat": "#f6efe3"
+    },
+    {
+      "v": "drape-ticket-square",
+      "sm": 1,
+      "ar": "1/1",
+      "with": 5,
+      "c": "Filling in the inquiry ticket."
+    },
+    {
+      "v": "drape-service",
+      "sm": 1,
+      "ar": "16/9",
+      "with": 6,
+      "c": "A service page.",
+      "mat": "#f6efe3"
+    },
+    {
+      "i": "drape-studio",
+      "ar": "3/2",
+      "c": "The studio on West 38th Street."
     },
     {
       "v": "drape-open",
       "sm": 1,
       "ar": "16/9",
       "c": "The homepage."
+    },
+    {
+      "v": "drape-ticket",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The inquiry ticket on the homepage."
     }
   ],
   "tile": {
     "bg": "#f6efe3",
     "ink": "#7c1f1f"
-  },
-  "filmPos": "0% 0%"
+  }
 }

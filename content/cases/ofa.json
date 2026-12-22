@@ -23,52 +23,60 @@
     "Along the way we moved their email from Campaign Monitor to Mailchimp, designed branded templates and a welcome sequence, and connected event registrations to their mailing list.",
     "In 2027 we stay on as their communications partner, setting strategy and planning the year with them."
   ],
+  "mini": {
+    "v": "ofa-event",
+    "ar": "4/5",
+    "pos": "50% 25%"
+  },
   "gallery": [
     {
       "v": "ofa-open",
       "sm": 1,
       "ar": "16/9",
-      "c": "Open fields.",
-      "slot": "l"
-    },
-    {
-      "v": "ofa-home",
-      "sm": 1,
-      "c": "The homepage.",
-      "slot": "l",
-      "pos": "0% 0%"
+      "with": 2,
+      "c": "Open fields."
     },
     {
       "v": "ofa-programs",
       "sm": 1,
+      "ar": "16/10",
+      "with": 3,
       "c": "Programs, each with its own color.",
-      "slot": "l",
       "pos": "0% 0%"
+    },
+    {
+      "i": "ofa-spotlight",
+      "ar": "1556/892",
+      "with": 3,
+      "c": "Community spotlight on the homepage.",
+      "pos": "50% 0%"
+    },
+    {
+      "v": "ofa-phone",
+      "ar": "540/1168",
+      "with": 3,
+      "c": "On a phone."
     },
     {
       "v": "ofa-conf",
       "sm": 1,
+      "ar": "16/10",
+      "with": 4,
       "c": "The Annual Conference page.",
-      "slot": "l",
       "pos": "0% 0%"
     },
     {
       "v": "ofa-event",
       "ar": "4/5",
+      "with": 5,
       "c": "The Open Fields Alliance community.",
-      "slot": "p"
+      "pos": "50% 25%"
     },
     {
-      "v": "ofa-phone",
-      "ar": "540/1168",
-      "c": "On a phone.",
-      "slot": "p"
-    },
-    {
-      "i": "cs:ofa-1",
+      "v": "ofa-home",
+      "sm": 1,
       "ar": "16/10",
-      "c": "Community spotlight on the homepage.",
-      "slot": "s"
+      "c": "The homepage."
     }
   ],
   "tile": {

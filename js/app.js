@@ -15,7 +15,9 @@ const SIGN = mark(less), CLOSE = mark(less, COLORS.length - 1);     // the closi
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. Type is a seventh of a tile, a little more on small screens */
-function measure() { tall = innerWidth < 1000; const C = tall ? 4 : 12, m = innerWidth <= 600 ? 12 : 24; U = Math.min(tall ? 180 : 150, (root.clientWidth - m * 2) / C); U = Math.floor(U); root.style.setProperty('--u', U + 'px'); root.style.setProperty('--fs', (tall ? clamp(U * .174, 15, 18) : clamp(U * .138, 13, 19)) + 'px'); board.style.width = C * U + 'px'; board.style.marginLeft = Math.floor((root.clientWidth - C * U) / 2) + 'px'; }
+/* on a screen scaled by a fraction (125%, 150%, 175%) every edge has to land on a whole pixel of the screen, or a pale line shows between tiles. So there the grid counts in twos or fours */
+const unit = () => [1, 2, 4].find(m => Math.abs(m * devicePixelRatio - Math.round(m * devicePixelRatio)) < .001) || 1, down = v => Math.floor(v / unit()) * unit(), near = v => Math.round(v / unit()) * unit();
+function measure() { tall = innerWidth < 1000; const C = tall ? 4 : 12, m = innerWidth <= 600 ? 12 : 24; U = Math.min(tall ? 180 : 150, (root.clientWidth - m * 2) / C); U = down(U); root.style.setProperty('--u', U + 'px'); root.style.setProperty('--fs', (tall ? clamp(U * .174, 15, 18) : clamp(U * .138, 13, 19)) + 'px'); board.style.width = C * U + 'px'; board.style.marginLeft = down((root.clientWidth - C * U) / 2) + 'px'; }
 /* how many squares tall a tile has to be to hold its words */
 function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; p.style.removeProperty('--t'); document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
 
@@ -37,7 +39,7 @@ const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b
 function el(b) { const e = document.createElement(kind(b)); if (e.tagName === 'BUTTON') e.type = 'button'; e.append(face(b)); dress(e, b); return e; }
 function dress(e, b) {
   const i = e.firstChild, a = e.tagName === 'A', on = (k, v) => v === undefined || v === null || v === false ? e.removeAttribute(k) : e.setAttribute(k, v), goes = b.to !== undefined || b.href;
-  e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : ''); e.dataset.id = b.id;
+  e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : ''); e.dataset.id = b.id;
   if (a) { on('href', b.href || (b.to !== undefined ? b.to || './' : null)); on('target', b.href ? '_blank' : null); on('rel', b.href ? 'noopener' : null); on('aria-current', b.here ? 'page' : null); }
   on('aria-label', b.label); if (b.opt) on('aria-pressed', String(!!b.on));
   i.style.backgroundColor = b.off ? '#a8a8a8' : b.on ? '#000' : b.bg || '#ededed'; i.style.color = b.on ? '#fff' : b.ink || '';
@@ -55,11 +57,13 @@ if (GRAIN) {
   for (let y = 0, i = 0; y < n; y++) for (let z = 0; z < n; z++, i++) { const v = Math.max(-2, Math.min(2, a[i] * .8 + (a[y * n + (z + 1) % n] + a[((y + 1) % n) * n + z]) * .33)); d.data.fill(v > 0 ? 255 : 0, i * 4, i * 4 + 3); d.data[i * 4 + 3] = Math.min(255, Math.abs(v) * (v > 0 ? 9 : 12) * GRAIN); }
   x.putImageData(d, 0, 0); c.toBlob(b => root.style.setProperty('--grain', `url(${URL.createObjectURL(b)})`));
 }
+/* shown whole, with half a square on either side */
+const whole = b => b.w > b.h ? 'whole wide' : 'whole';
 function face(b) {
   const i = document.createElement('div'); i.className = 'in'; const big = (n, base = 1) => ` class="r${n < 2 ? ' run' : ''}" data-fit="${n}" style="--b:${base}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
-  if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; i.append(v); }
+  if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; if (b.whole) v.className = whole(b); i.append(v); }
   if (b.mark) i.append(SIGN.cv); if (b.cta !== undefined) i.append(CLOSE.cv);
-  if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
+  if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.strip ? ' strip' : '') + (b.whole ? ' ' + whole(b) : '') + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; if (b.strip) m.style.objectPosition = `calc(var(--w) * ${1 - b.strip}) 50%`; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
   if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
@@ -120,9 +124,9 @@ let first = true, word = null, wordZ = 1, deep = 0, came = null;                
 function lay(list, { from, scroll = 0, seen } = {}) {
   tint(list);
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
-  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = Math.round(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
+  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : 2) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * V), Math.round(oy + b.y * V), b.w * V, b.h * V];
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : 2) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds);
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
@@ -153,7 +157,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
 }
 /* the letters are measured at rest, not part way through a change of size */
 function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
-const KEEP = ['film', 'photo', 'pos', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
+const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 /* tiles further down slide out as you reach them */
 const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
 

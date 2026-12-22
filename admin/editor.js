@@ -330,6 +330,7 @@ const fld=(label,path,o={})=>{const v=getPath(path)||(o.type==='color'?/:ink$/.t
 const tog=(label,path,inv)=>{const v=!!getPath(path);return `<label class="chk"><input type="checkbox" data-bind="${h(path)}" data-bool="${inv?'not':'yes'}"${(inv?!v:v)?' checked':''}><span>${h(label)}</span></label>`};
 const tools=(list,i,n,extra='')=>`<div class="tools">${extra}<button class="ic" type="button" data-act="move" data-list="${h(list)}" data-i="${i}" data-d="-1" aria-label="Move up"${i===0?' disabled':''}>${ICON.up}</button><button class="ic" type="button" data-act="move" data-list="${h(list)}" data-i="${i}" data-d="1" aria-label="Move down"${i===n-1?' disabled':''}>${ICON.down}</button><button class="ic" type="button" data-act="del" data-list="${h(list)}" data-i="${i}" aria-label="Remove">${ICON.x}</button></div>`;
 const inl=(path,ph,area)=>area?`<textarea class="in-line ta" data-bind="${h(path)}" rows="1" placeholder="${h(ph)}" aria-label="${h(ph)}">${h(getPath(path))}</textarea>`:`<input class="in-line" data-bind="${h(path)}" value="${h(getPath(path))}" placeholder="${h(ph)}" aria-label="${h(ph)}">`;
+const pickOne=(path,label,opts)=>{const v=String(getPath(path));return `<select class="in-line" data-bind="${h(path)}" aria-label="${h(label)}">${opts.map(([k,t])=>`<option value="${h(k)}"${k===v?' selected':''}>${h(t)}</option>`).join('')}</select>`};
 const backBtn=`<button class="back" type="button" data-act="list">${ICON.back}All pages</button>`;
 
 function listName(k){return S.cases[k].name||'Untitled case study'}
@@ -381,14 +382,14 @@ function renderCase(k){
   const story=(c.story||[]).map((t,i)=>`<div class="it">${inl(`${P}:story:${i}`,'A paragraph of the story',true)}${tools(`${P}:story`,i,c.story.length)}</div>`).join('');
   const det=(c.details||[]).map((r,i)=>`<div class="it"><div class="pair">${inl(`${P}:details:${i}:label`,'Label, like Client or Industry')}${inl(`${P}:details:${i}:value`,'Value, one per line',true)}</div>${tools(`${P}:details`,i,c.details.length)}</div>`).join('');
   const aw=(c.awards||[]).map((a,i)=>`<div class="it"><div class="pair">${inl(`${P}:awards:${i}:title`,'Award or honor')}${inl(`${P}:awards:${i}:org`,'Who gave it')}</div>${tools(`${P}:awards`,i,c.awards.length)}</div>`).join('');
-  const gal=(c.gallery||[]).map((m,i)=>`<div class="it">${mediaThumb(m)}<div class="pair">${inl(`${P}:gallery:${i}:c`,'Caption')}${inl(`${P}:gallery:${i}:ar`,'Shape, like 16/9')}</div>${tools(`${P}:gallery`,i,c.gallery.length)}</div>`).join('');
+  const gal=(c.gallery||[]).map((m,i)=>`<div class="it">${mediaThumb(m)}<div class="pair">${inl(`${P}:gallery:${i}:c`,'Caption')}${pickOne(`${P}:gallery:${i}:with`,'Goes with',[['','Not on the page'],...(c.story||[]).map((t,j)=>[String(j+1),`Paragraph ${j+1}`])])}${pickOne(`${P}:gallery:${i}:size`,'Shape',[['','Its own shape'],['film','Film, 7 by 4'],['square','Square, 4 by 4'],['tall','Tall, 4 by 7'],['slim','Slim, 2 by 4'],['small','Small, 2 by 2'],['strip','Strip, 10 by 4']])}${inl(`${P}:gallery:${i}:mat`,'Background, like #f6efe3')}</div>${tools(`${P}:gallery`,i,c.gallery.length)}</div>`).join('');
   const main=c.film||`work-${k}`,hasFilm=!!S.tree[`media/${main}.mp4`];
   panel.innerHTML=`${backBtn}<h1 class="ftitle">${h(listName(k))}</h1><p class="fsub">Click any text on the page to change it, or use these fields.</p>
   <div class="sec">${tog('Show on the site',`${P}:hidden`,true)}${fld('Name',`${P}:name`)}${fld('One line about it',`${P}:lede`,{area:1})}${fld('Services',`${P}:services`,{area:1,hint:'One per line. They show in the details tile.'})}</div>
   <div class="sec"><h3>Details</h3><div class="items">${det}</div><button class="txt add" type="button" data-act="add" data-list="${P}:details">Add a detail</button></div>
   <div class="sec"><h3>Recognition</h3><div class="items">${aw}</div><button class="txt add" type="button" data-act="add" data-list="${P}:awards">Add an award</button></div>
   <div class="sec"><h3>Story</h3><p class="hint">Each paragraph gets its own tile, up to about 400 characters. A tile with too many words gets a red outline.</p><div class="items">${story}</div><button class="txt add" type="button" data-act="add" data-list="${P}:story">Add a paragraph</button></div>
-  <div class="sec gal"><h3>Gallery</h3><p class="hint">The page shows the first four wide pictures, the first two tall ones, and two small squares, in this order. The rest stay here until you move them up.</p><div class="items">${gal||'<p class="g">No pictures or films yet.</p>'}</div><button class="txt add" type="button" data-act="lib" data-key="${h(k)}">Add from the media library</button><p class="note">New photos and films come through chat. Ask Claude to add them to ${h(listName(k))}, and they’ll appear in the library.</p></div>
+  <div class="sec gal"><h3>Gallery</h3><p class="hint">Each picture sits with the paragraph it goes with, in this order. Leave the shape alone unless a picture is cropped badly. A background color shows a picture whole, with that color around it, which suits white screens, covers, and sketches.</p><div class="items">${gal||'<p class="g">No pictures or films yet.</p>'}</div><button class="txt add" type="button" data-act="lib" data-key="${h(k)}">Add from the media library</button><p class="note">New photos and films come through chat. Ask Claude to add them to ${h(listName(k))}, and they’ll appear in the library.</p></div>
   <div class="sec"><h3>Main film</h3>${hasFilm?`<span class="thumb v" style="background-image:url('/media/${h(main)}.webp');width:120px;height:68px;margin:0 0 12px"></span>`:`<p class="note" style="margin:0 0 12px">No main film yet. Ask Claude in chat to add one for ${h(listName(k))}.</p>`}${fld('What the film shows',`${P}:filmLabel`,{area:1,hint:'Read aloud by screen readers.'})}</div>
   <div class="sec"><h3>Tile color</h3><div class="pair2">${fld('Tile',`${P}:tile:bg`,{type:'color'})}${fld('Words',`${P}:tile:ink`,{type:'color'})}</div></div>
   <div class="sec">${fld('Page address',`${P}:slug`,{hint:'goodpoint.nyc/work/'+c.slug+'. Changing it breaks links people have already shared.'})}</div>
@@ -433,14 +434,16 @@ panel.addEventListener('change',e=>{const t=e.target;if(!t.dataset.bind)return;c
   if(t.tagName==='SELECT'){const r=ref(p);if(t.value)r.o[r.k]=t.value;else delete r.o[r.k];changed(true);rerender();return}
   if(/:slug$/.test(p)){const k=p.split(':')[1],v=S.GP.slugify(t.value);if(Object.keys(S.cases).some(x=>x!==k&&S.cases[x].slug===v)){toast('Another case study already uses that address.',true);t.value=S.cases[k].slug;return}
     S.cases[k].slug=v;t.value=v;changed(true,S.frameView.kind==='case'&&S.frameView.key===k?{kind:'case',key:k}:null);rerender();return}
-  if(p.endsWith(':ar')||p.includes('.options')||/:tile:/.test(p))changed(true);
+  if(p.endsWith(':mat')||p.includes('.options')||/:tile:/.test(p))changed(true);
 });
+/* pictures stay with their paragraph when it moves. If it's removed, they join the one before it */
+function follow(list,to){const m=list.match(/^case:([^:]+):story$/);if(m)for(const g of S.cases[m[1]].gallery||[])if(g.with)g.with=to(+g.with)}
 panel.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='list')openView({kind:'list'});
   if(a==='open')openView({kind:b.dataset.kind,key:b.dataset.key});
   if(a==='move'||a==='del'||a==='add'){const r=ref(b.dataset.list),arr=r.o[r.k]||(r.o[r.k]=[]),i=+b.dataset.i;
-    if(a==='move'){const j=i+ +b.dataset.d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
-    if(a==='del'){const it=arr[i];const empty=typeof it==='string'?!it.trim():false;if(!empty&&!(await ask({title:'Remove this?',text:'You can undo by not saving. Nothing changes on the site until you save.',ok:'Remove'})))return;arr.splice(i,1)}
+    if(a==='move'){const j=i+ +b.dataset.d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];follow(b.dataset.list,n=>n===i+1?j+1:n===j+1?i+1:n)}
+    if(a==='del'){const it=arr[i];const empty=typeof it==='string'?!it.trim():false;if(!empty&&!(await ask({title:'Remove this?',text:'You can undo by not saving. Nothing changes on the site until you save.',ok:'Remove'})))return;arr.splice(i,1);follow(b.dataset.list,n=>n>i?Math.max(1,n-1):n)}
     if(a==='add'){const l=b.dataset.list;arr.push(l.endsWith(':story')?'':l.endsWith(':details')?{label:'',value:''}:l.endsWith(':awards')?{title:''}:l.endsWith('contact.steps')?{label:'Question',question:'',hint:'Pick one.',options:[]}:'')}
     changed(true);rerender();
     if(a==='add'){const ins=$$('.items',panel).find(x=>x.nextElementSibling===b)||b.previousElementSibling;const last=ins&&ins.lastElementChild&&ins.lastElementChild.querySelector('input,textarea');if(last)last.focus()}}
@@ -505,7 +508,7 @@ function library(k){
   dlg.onclick=async e=>{if(e.target.closest('[value=cancel]')){dlg.close();return}const b=e.target.closest('.libg button');if(!b)return;
     const m=clone(items[+b.dataset.i]);const th=b.querySelector('.thumb'),url=th.style.backgroundImage.slice(5,-2);
     try{const im=new Image();im.src=url;await im.decode();m.ar=`${im.naturalWidth}/${im.naturalHeight}`}catch(_){}
-    (S.cases[k].gallery||(S.cases[k].gallery=[])).push(m);dlg.close();changed(true);rerender();toast('Added to the gallery.')};
+    m.with=Math.max(1,(S.cases[k].story||[]).length);(S.cases[k].gallery||(S.cases[k].gallery=[])).push(m);dlg.close();changed(true);rerender();toast('Added to the last paragraph.')};
   dlg.showModal();
 }
 

@@ -23,6 +23,11 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .t.go:focus-visible::after{content:"";position:absolute;inset:5px;border:2px solid currentColor;z-index:3}
 .t.lt{color:#fff}
 .in>video,.in>img.fill{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;display:block}
+/* shown whole, on a color from the project: a printed page, a sketch, a post. It has half a square on either side */
+.in>.whole,.in>img.fill.whole{left:calc((100% - 2px)*.125);top:calc((100% - 2px)*.125);width:calc((100% - 2px)*.75);height:calc((100% - 2px)*.75);object-fit:contain}
+.in>.whole.wide,.in>img.fill.whole.wide{left:calc((100% - 2px)/14);width:calc((100% - 2px)*6/7);top:calc((100% - 2px)*.078);height:calc((100% - 2px)*.844)}
+/* the tiles of a strip each run a pixel under the next one, so the picture never shows a joint */
+.t.joined{overflow:clip;overflow-clip-margin:1px}.in>img.fill.strip{width:calc(100% - 1px)}
 .mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
 .p{position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);padding:calc(var(--u)*.11) calc(var(--u)*.115);display:flex;flex-direction:column;justify-content:space-between;gap:.6em;text-wrap:pretty}

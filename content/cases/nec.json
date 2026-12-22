@@ -34,56 +34,71 @@
     "We designed a brand for the series, The New Energy Crisis, and built a microsite to hold every part as it published. We also laid out a printed edition, so the series could reach readers on paper.",
     "Since launch, the site has drawn over 30,000 unique visitors and 45,000 page views."
   ],
+  "mini": {
+    "v": "nec-open",
+    "sm": 1,
+    "ar": "16/9"
+  },
   "gallery": [
     {
       "v": "nec-open",
       "sm": 1,
       "ar": "16/9",
-      "c": "Inside a data center.",
-      "slot": "l"
+      "with": 2,
+      "c": "Inside a data center."
     },
     {
       "v": "nec-build",
       "sm": 1,
       "ar": "16/9",
-      "c": "From the series’ video reporting.",
-      "slot": "l"
-    },
-    {
-      "i": "cs:nec-1",
-      "ar": "16/10",
-      "c": "The printed edition.",
-      "slot": "l"
+      "with": 2,
+      "c": "From the series’ video reporting."
     },
     {
       "v": "nec-site",
       "sm": 1,
+      "ar": "16/10",
+      "with": 3,
       "c": "Every part of the series in one place.",
-      "slot": "l",
       "pos": "0% 0%"
     },
     {
       "i": "bk:b0",
       "ar": "710/940",
+      "with": 3,
       "c": "The cover of the print edition.",
-      "slot": "p"
+      "mat": "#e4335a"
     },
     {
-      "i": "cs:nec-2",
-      "ar": "16/10",
+      "i": "bk:b3",
+      "ar": "1400/940",
+      "with": 3,
+      "size": "square",
       "c": "A spread from the print edition.",
-      "slot": "p"
-    },
-    {
-      "i": "cs:nec-3",
-      "ar": "16/10",
-      "c": "The microsite.",
-      "slot": "s"
+      "mat": "#12202a"
     },
     {
       "i": "bk:b5",
       "ar": "1400/940",
-      "c": "A spread from the printed edition."
+      "with": 3,
+      "size": "square",
+      "c": "Another spread, with a diagram of the grid.",
+      "mat": "#ecebe8"
+    },
+    {
+      "i": "cs:nec-1",
+      "ar": "16/10",
+      "c": "The printed edition."
+    },
+    {
+      "i": "cs:nec-2",
+      "ar": "16/10",
+      "c": "A spread from the print edition."
+    },
+    {
+      "i": "cs:nec-3",
+      "ar": "16/10",
+      "c": "The microsite."
     }
   ],
   "tile": {

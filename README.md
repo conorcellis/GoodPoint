@@ -22,7 +22,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 ## How it fits together
 
 - `content/site.json` holds the words on the main pages, the order of the work, the Ideas tiles, and the Get in touch questions.
-- `content/cases/<key>.json` is one case study. `hidden: true` keeps it off the site. `tile` is its color. The page shows the first four wide pictures in `gallery`, the first two tall ones, and two small squares. `slot` (`l`, `p`, `s`) overrides which is which, and `pos` says which part of a picture to keep when it's cropped.
+- `content/cases/<key>.json` is one case study. `hidden: true` keeps it off the site. `tile` is its color. In `gallery`, `with` is the number of the paragraph a picture goes with, counting from one. A picture without it stays off the page. `size` names its shape (`film`, `square`, `tall`, `slim`, `small`, `strip`); without one, its own shape (`ar`) decides. `pos` says which part to keep when it's cropped, and `mat` is a color that shows it whole. `mini` is the one square that stands for the project on Work and the homepage, and `filmMat` puts the main film on a color.
 - `content/ideas/<slug>.json` is an essay's details, `<slug>.html` its body, and optional `<slug>.css` and `<slug>.js` hold its charts and animations.
 - `js/boards.js` says where every tile sits on every page, in squares: twelve across on a wide screen, four on a phone or tablet. Change the layout here.
 - `js/app.js` lays the tiles, slides them between pages, and sets the type size from the tile size. A tile that keeps its id from one page to the next travels there.
@@ -33,6 +33,10 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 ## The rules
 
 - Every tile is the square, doubled: 1x1, 2x1, 1x2, 2x2, 4x2, 2x4, 4x4. Film gets 7x4, which is within 2% of 1920x1080, and 4x7 for 1080x1920. Essays are four or eight wide and an even number of squares tall.
+- Every picture on a case study sits with the paragraph it's about, beside or under it. `SETS` in `js/boards.js` has one arrangement for each mix of shapes, and every other one is mirrored. Don't add a picture that repeats the one before it.
+- Photos and film fill their tile. Anything that would lose its edges is shown whole on a color from the project, with half a square on either side: white websites, covers, spreads, sketches.
+- If the interesting part of a recording is a square, cut the recording to that square. The Drape House ticket and the NAIHC post were made this way.
+- A long picture can cross five slim tiles as one strip, like the App Store screenshots.
 - Motion follows the same rule on one beat (`BEAT` in `js/app.js`, 110 ms) and one curve. A tile opens as one square and doubles until it's whole. It closes the same way backwards. It travels along its row, then its column.
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
 - Two typefaces with two jobs. Reckless says things: names, statements, questions, and essay text. It grows to fill its tile (`fit` in `js/app.js`; a tile's `fit` in `js/boards.js` is the largest it may get). Saans labels things: navigation, descriptions, and essay headings.

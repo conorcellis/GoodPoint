@@ -11,24 +11,34 @@ const at = (x, y, w, h, o) => ({ x, y, w, h, ...o }), link = (o, to, label) => (
 
 /* ---- pictures and films */
 const src = s => { const [k, n] = s.includes(':') ? s.split(':') : ['st', s]; return `media/${{ st: 'st', cs: 'cs', bk: 'book' }[k]}/${n}`; };
-const media = m => m && (m.v ? { film: src(m.v), nosm: !m.sm, pos: m.pos, cap: m.c, foot: m.footage } : { photo: src(m.i), pos: m.pos, cap: m.c });
+/* a white page would melt into the site, and a cover or a sketch would lose its edges. `mat` shows those whole, on a color: the project's own if it only says true */
+const ground = (v, c) => v ? { bg: v === true ? c.tile?.bg : v, whole: 1 } : {};
+const media = (m, c) => m && { ...(m.v ? { film: src(m.v), nosm: !m.sm, foot: m.footage } : { photo: src(m.i) }), pos: m.pos, cap: m.c, ...ground(m.mat, c) };
 /* our own footage, made by tools/film.py. foot adds the grain, and most is the widest the clip ever gets, since it keeps one file as it travels */
 const clip = (id, n, most) => ({ id, film: 'media/film/' + n, foot: 1, most });
 const CITY = clip('a-city', 'city', 2), DOG = clip('a-dog', 'dog', 2), HANDS = clip('a-hands', 'hands-tall', 2);
-/* a case study shows four wide pictures, two tall ones, and two small squares, taken from its gallery in order. A picture's own shape decides
-   where it goes unless the gallery says so with slot: 'l', 'p', or 's' */
-export function picks(c) {
-  const G = c.gallery || [], ar = m => { const [a, b] = String(m.ar || '16/10').split('/').map(Number); return a / b || 1.6; }, kind = m => m.slot || (ar(m) >= 1.15 ? 'l' : ar(m) <= .85 ? 'p' : 's');
-  const by = k => G.filter(m => kind(m) === k), L = by('l'), P = by('p'), S = by('s'), spare = [...P.splice(2), ...L.splice(4), ...S.splice(2)];
-  while (L.length < 4 && spare.some(m => ar(m) >= 1.15)) L.push(...spare.splice(spare.findIndex(m => ar(m) >= 1.15), 1)); while (P.length < 2 && spare.some(m => ar(m) < 1)) P.push(...spare.splice(spare.findIndex(m => ar(m) < 1), 1)); while (S.length < 2 && spare.length) S.push(spare.shift());
-  /* the big standing place is for something shot that way. Phone screens, which are narrower, take the small one */
-  if (P[1] && ar(P[0]) < .53 && ar(P[1]) >= .53) P.reverse();
-  return { L: L.map(media), P: P.map(media), S: S.map(media) };
-}
+/* the shapes a picture can take. Film is for anything shot or recorded wide, tall for anything shot standing up, slim for a phone's screen,
+   and square for the rest. A strip is one long picture across five slim tiles. The content file can name one, or the picture's own shape decides */
+export const SHAPES = { film: [7, 4], square: [4, 4], tall: [4, 7], slim: [2, 4], small: [2, 2], strip: [10, 4] };
+const LETTER = { film: 'F', square: 'S', tall: 'T', slim: 'N', small: 's', strip: 'P' };
+export const shape = m => { if (SHAPES[m.size]) return m.size; const [a, b] = String(m.ar || '16/10').split('/').map(Number), r = a / b || 1.6; return r >= 1.45 ? 'film' : r > .7 ? 'square' : r > .5 ? 'tall' : 'slim'; };
+/* the pictures that go with each paragraph. `with` is the paragraph's number, counting from one. A picture without one stays in the gallery, off the page */
+const goes = c => (c.story || ['']).map((t, j) => (c.gallery || []).map((m, i) => ({ m, i, k: LETTER[shape(m)] })).filter(g => +g.m.with === j + 1));
+/* the picture that stands for a project in one square, and its first wide one */
+const mini = c => media(c.mini || (c.gallery || []).find(m => shape(m) !== 'film') || (c.gallery || [])[0], c), wide = c => media((c.gallery || []).find(m => shape(m) === 'film' && +m.with), c);
+
+/* how a paragraph and its pictures sit together. Each picture is [x, y] in the order the gallery lists them, and `t` is the words.
+   The words are always beside or under the pictures they're about. Drawn with the pictures on the left; every other one is mirrored, unless it ends on the far side already (`back`) */
+const SETS = {
+  F: { at: [[0, 0]], t: [7, 2] }, S: { at: [[2, 0]], t: [6, 2] }, T: { at: [[1, 0]], t: [5, 5] }, N: { at: [[3, 0]], t: [5, 2] }, s: { at: [[5, 0]], t: [7, 0] },
+  FS: { at: [[0, 0], [7, 0]], t: [7, 4] }, FN: { at: [[0, 0], [7, 0]], t: [7, 4] }, TF: { at: [[0, 0], [4, 0]], t: [4, 4] }, TN: { at: [[1, 0], [5, 3]], t: [5, 1] }, TS: { at: [[1, 0], [5, 3]], t: [5, 1] }, SN: { at: [[0, 0], [4, 0]], t: [6, 2] }, SS: { at: [[0, 0], [4, 0]], t: [8, 2] },
+  FF: { at: [[0, 0], [5, 4]], t: [7, 2], back: 1 }, FNF: { at: [[0, 0], [7, 0], [3, 6]], t: [7, 4] }, FFN: { at: [[0, 0], [5, 4], [3, 4]], t: [7, 2], back: 1 }, FSS: { at: [[0, 0], [2, 4], [6, 4]], t: [7, 2] }, FSSS: { at: [[0, 0], [0, 4], [4, 4], [8, 4]], t: [7, 2] },
+  SSF: { at: [[0, 0], [4, 0], [5, 4]], t: [8, 2] }, SSs: { at: [[0, 0], [4, 0], [8, 0]], t: [8, 2] }, SSss: { at: [[0, 0], [4, 0], [8, 0], [10, 0]], t: [8, 2] }, SSS: { at: [[0, 0], [4, 0], [8, 0]], t: [4, 4] }, P: { at: [[0, 0]], t: [6, 4] },
+};
 
 /* ---- the pieces every page shares */
 const to = c => 'work/' + c.slug;
-const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/' + (D.cases[k].film || 'work-' + k), pos: D.cases[k].filmPos, dim: D.cases[k].hidden });
+const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/' + (D.cases[k].film || 'work-' + k), pos: D.cases[k].filmPos, dim: D.cases[k].hidden, ...ground(D.cases[k].filmMat, D.cases[k]) });
 const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.name || (D.edit ? '' : 'Untitled'), sub: c.lede, bg: c.tile?.bg, ink: c.tile?.ink, dim: c.hidden, cms: { name: `case:${k}:name`, sub: `case:${k}:lede` } }; };
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y) => at(x, y, 1, 1, { id: 'all', text: 'All work', to: 'work' });
@@ -67,7 +77,7 @@ export function settle(list, across) {
 /* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
 export const STEPS = 3;
 export function home(tall, D, n, said = true) {
-  const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o), still = (i, f) => { const p = K[i] && f(picks(D.cases[K[i]])); return p && film(i, { film: undefined, nosm: undefined, pos: undefined, ...p, cap: undefined }); };
+  const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o), still = (i, f) => { const p = K[i] && f(D.cases[K[i]]); return p && film(i, { film: undefined, nosm: undefined, pos: undefined, bg: undefined, whole: undefined, ...p, cap: undefined }); };
   const steps = tall ? [
     [at(0, 0, 1, 1, LOGO), at(0, 1, 1, 1, MARK), said && at(0, 2, 4, 2, S)],
     [at(3, 4, 1, 1, tab('work')), film(0) && at(2, 5, 2, 2, film(0))],
@@ -77,7 +87,7 @@ export function home(tall, D, n, said = true) {
     [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
     [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
-    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), K[4] && at(0, 4, 1, 1, still(4, p => p.P[0])), K[3] && at(9, 3, 2, 1, still(3, p => p.L[0]))],
+    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), K[4] && at(0, 4, 1, 1, still(4, mini)), K[3] && at(9, 3, 2, 1, still(3, wide))],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
@@ -86,30 +96,47 @@ export function home(tall, D, n, said = true) {
 export function work(tall, D) {
   const out = nav(tall, 'work'), n = D.order.length;
   D.order.forEach((k, i) => {
-    const l = i % 2, small = picks(D.cases[k]).P[0], pic = (x, y) => small && out.push(at(x, y, 1, 1, { id: 'w-' + k, ...small, cap: undefined }));
+    const l = i % 2, small = mini(D.cases[k]), pic = (x, y) => small && out.push(at(x, y, 1, 1, { id: 'w-' + k, ...small, cap: undefined }));
     if (tall) { const y = 2 + i * 4; out.push(at(0, y, 4, 2, filmLink(k, D)), at(l ? 2 : 0, y + 2, 2, 2, nameLink(k, D))); pic(l ? 1 : 2, y + 2); return; }
     const y = 1 + i * 4, x = [4, 0, 5, 1][i % 4]; out.push(at(x, y, 7, 4, filmLink(k, D)), at(l ? x + 7 : x - 2, y + 1, 2, 2, nameLink(k, D))); pic(l ? x + 7 : x - 1, y + 3);
   });
   out.push(tall ? talk(D, 0, 2 + n * 4) : talk(D, n % 2 ? 5 : 4, 1 + n * 4)); return settle(out, tall ? 4 : 12);
 }
 
-/* ---- one project. Every other one is mirrored */
+/* ---- one project. It opens with the name, the first paragraph, and the main film. Then each paragraph comes with the pictures it's about (SETS).
+   Each set is laid under the last one and pushed up until it touches, so they lock together */
+const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, meets = (a, b) => (Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && (a.y + a.h === b.y || b.y + b.h === a.y)) || (Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y) && (a.x + a.w === b.x || b.x + b.w === a.x));
+/* one picture as tiles. A strip is five slim ones that each show a fifth of it */
+const tiles = (k, g, c, x, y, tall) => { const o = { id: `${k}-g${g.i}`, ...media(g.m, c) }, z = shape(g.m); if (z === 'strip') return Array.from({ length: tall ? 2 : 5 }, (_, n) => at(x + n * 2, y, 2, 4, { ...o, id: `${o.id}-${n}`, strip: n + 1, cap: n ? undefined : o.cap })); const [w, h] = tall && z === 'film' ? [4, 2] : SHAPES[z]; return [at(x, y, w, h, o)]; };
 export function project(k, tall, D, rows) {
-  const c = D.cases[k], K = picks(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k, m = (id, o) => o && { id: `${k}-${id}`, ...o };
+  const c = D.cases[k], G = goes(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k;
   const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, ...(j % 3 === 0 ? { fit: 1.75, base: 1.25 } : { low: j % 3 === 1 }), cms: { text: `case:${k}:story:${j}` } })); if ((c.awards || []).length) story.push({ id: `${k}-aw`, text: c.awards.map(a => a.title + (a.org ? `, ${a.org}` : '')).join('. ') + '.' });
-  const p = j => story[j], facts = { id: `${k}-facts`, facts: [...(c.details || []).map((r, j) => ({ ...r, cms: `case:${k}:details:${j}` })).filter(r => D.edit || r.label || r.value), ...((c.services || []).length || D.edit ? [{ label: 'Services', list: c.services || [], cms: `case:${k}:services` }] : [])], bg: c.tile?.bg, ink: c.tile?.ink };
+  const facts = { id: `${k}-facts`, facts: [...(c.details || []).map((r, j) => ({ ...r, cms: `case:${k}:details:${j}` })).filter(r => D.edit || r.label || r.value), ...((c.services || []).length || D.edit ? [{ label: 'Services', list: c.services || [], cms: `case:${k}:services` }] : [])], bg: c.tile?.bg, ink: c.tile?.ink };
   const head = { ...title(k, D), h1: 1 }, F = facts.facts.length ? facts : null;
   if (tall) {
-    const out = [...nav(1, 'work'), at(0, 2, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } }), at(0, 4, 4, 2, mainFilm(k, D))]; let y = 6; const put = (x, w, h, o) => { if (o) { h = h || hold(rows, o, w); out.push(at(x, y, w, h, o)); y += h; } }, L = i => put(0, 4, 2, m('l' + i, K.L[i])), T = i => put(0, 4, 0, p(i));
-    put(0, 4, 0, { id: `${k}-lede`, text: c.lede, fit: 2.2, base: 1.4, cms: { text: `case:${k}:lede` } }); L(0); T(0); put(0, 4, 7, m('u0', K.P[0])); T(1); L(1); T(2);
-    if (K.P[1]) { if (K.S[0]) out.push(at(1, y + 1, 1, 1, m('s0', K.S[0]))); put(2, 2, 4, m('u1', K.P[1])); } T(3); L(2); T(4); L(3); for (let j = 5; p(j); j++) T(j); put(2, 2, 0, F);
+    const out = [...nav(1, 'work'), at(0, 2, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } }), at(0, 4, 4, 2, mainFilm(k, D))]; let y = 6; const put = (x, w, h, o) => { if (o) { h = h || hold(rows, o, w); out.push(at(x, y, w, h, o)); y += h; } };
+    put(0, 4, 0, { id: `${k}-lede`, text: c.lede, fit: 2.2, base: 1.4, cms: { text: `case:${k}:lede` } });
+    /* the first picture, the words, then the rest, so words always sit between pictures. Half-width ones pair up when they're the same height, and a lone one changes sides each time */
+    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { put(0, 4, 0, p); words = null; }
+      while (Q.length) { const g = Q.shift(), T = []; if (!/[Ns]/.test(g.k)) T.push(...tiles(k, g, c, 0, y, 1)); else { const n = Q.findIndex(q => q.k === g.k); if (n >= 0) T.push(...tiles(k, g, c, 0, y, 1), ...tiles(k, Q.splice(n, 1)[0], c, 2, y, 1)); else { T.push(...tiles(k, g, c, side ? 0 : 2, y, 1)); side ^= 1; } } out.push(...T); y += T[0].h; if (words) { put(0, 4, 0, words); words = null; } } });
+    put(2, 2, 0, F);
     if (more) { put(0, 4, 2, filmLink(nx, D)); out.push(at(1, y, 2, 2, nameLink(nx, D)), all(0, y + 1), talk(D, 0, y + 2)); } else out.push(all(0, y), talk(D, 0, y + 1)); return settle(out, 4);
   }
-  const flip = i % 2 === 1, X = (x, y, w, h, o) => o && at(flip ? 12 - x - w : x, y, w, h, o), extra = story.slice(6), z = 25 + 2 * Math.ceil(extra.length / 2);
-  return settle([...nav(0, 'work'), X(3, 1, 2, 2, head), X(5, 1, 7, 4, mainFilm(k, D)), X(1, 3, 4, 2, p(0)), X(0, 5, 7, 4, m('l0', K.L[0])), X(7, 5, 4, 7, m('u0', K.P[0])), X(3, 9, 4, 2, p(1)), X(2, 9, 1, 1, m('s0', K.S[0])), X(1, 11, 4, 2, p(2)),
-    X(5, 12, 7, 4, m('l1', K.L[1])), X(3, 13, 2, 4, m('u1', K.P[1])), X(7, 16, 4, 2, p(3)), X(0, 17, 7, 4, m('l2', K.L[2])), X(8, 18, 4, 2, p(4)), X(7, 18, 1, 1, m('s1', K.S[1])), X(4, 21, 7, 4, m('l3', K.L[3])), X(0, 21, 4, 2, p(5)), F && X(2, 23, 2, hold(rows, F, 2), F),
-    ...extra.map((o, j) => X(4 + (j % 2) * 4, 25 + 2 * Math.floor(j / 2), 4, 2, o)), more && X(5, z, 7, 4, filmLink(nx, D)), more && X(3, z + 2, 2, 2, nameLink(nx, D)), X(more ? 2 : 5, z + (more ? 2 : 0), 1, 1, { ...all(0, 0), x: 0 }), talk(D, more ? (flip ? 5 : 3) : flip ? 2 : 6, z + (more ? 4 : 0))]
-    .filter(Boolean).map(t => t.id === 'all' ? { ...t, w: 1, h: 1, x: more ? (flip ? 9 : 2) : flip ? 6 : 5, y: z + (more ? 2 : 0) } : t), 12);
+  const turn = (T, on) => on ? T.map(t => ({ ...t, x: 12 - t.x - t.w })) : T, out = nav(0, 'work'); let side = i % 2 === 1, last = [], end = out;
+  /* pictures of one size in one row keep their order when the set is mirrored, so a cover still comes before its pages and a strip stays whole */
+  const mirror = (T, on) => { const R = turn(T, on), P = R.filter(t => /-g\d/.test(t.id)); if (on) for (const a of P) { const same = P.filter(b => b.y === a.y && b.w === a.w && b.h === a.h); if (same[0] === a) { const X = same.map(t => t.x).sort((p, q) => p - q); same.forEach((t, n) => { t.x = X[n]; }); } } return R; };
+  const drop = T => { let y = Math.max(...out.map(t => t.y + t.h)); const go = d => T.map(t => ({ ...t, y: t.y + d })); while (y > 0 && !go(y - 1).some(a => out.some(b => hits(a, b)))) y--; const R = go(y); out.push(...R); return R; };
+  /* a tile on its own goes in the first gap beside the last set, in line with its words if it can */
+  const tuck = (w, h, o) => { const t = last.find(b => b.text !== undefined), top = Math.min(...last.map(b => b.y)), spots = []; for (let y = top; y <= Math.max(...last.map(b => b.y + b.h)); y++) for (let x = 0; x + w <= 12; x++) { const b = { x, y, w, h }; if (!out.some(a => hits(a, b)) && last.some(a => meets(a, b))) spots.push(b); } spots.sort((a, b) => a.y - b.y || Math.abs(a.x - (t?.x ?? 6)) - Math.abs(b.x - (t?.x ?? 6))); const s = spots[0], b = at(s.x, s.y, w, h, o); out.push(b); return [b]; };
+  last = drop(turn([at(3, 0, 2, 2, head), at(5, 0, 7, 4, mainFilm(k, D)), ...(story[0] ? [at(1, 2, 4, 2, story[0])] : [])], side));
+  /* the paragraphs after the last picture close the page in one row, with the details */
+  const tail = story.reduce((n, p, j) => G[j]?.length ? j + 1 : n, 1);
+  story.forEach((p, j) => {
+    if (j >= tail) return; let Q = [...(G[j] || [])], words = j ? p : null; if (!Q.length) { if (words) last = tuck(4, 2, words); return; }
+    while (Q.length) { let n = Q.length; while (n > 1 && !SETS[Q.slice(0, n).map(g => g.k).join('')]) n--; const S = SETS[Q.slice(0, n).map(g => g.k).join('')], row = Q.splice(0, n); last = drop(mirror([...row.flatMap((g, q) => tiles(k, g, c, ...S.at[q])), ...(words ? [at(...S.t, 4, 2, words)] : [])], side)); words = null; if (!S.back) side = !side; }
+  });
+  const rest = story.slice(Math.max(1, tail)); if (rest.length) { const T = rest.map((p, n) => at((n % 2) * 4, 2 * Math.floor(n / 2), 4, 2, p)); if (F) T.push(at(rest.length > 1 ? 8 : 4, 0, 2, hold(rows, F, 2), F)); last = drop(turn(T, side)); side = !side; } else if (F) tuck(2, hold(rows, F, 2), F);
+  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return settle(out, 12);
 }
 
 /* ---- ideas: the newest is large, the rest step down the page */

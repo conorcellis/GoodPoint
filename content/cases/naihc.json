@@ -22,52 +22,69 @@
     "Guidelines help when people use them, so we built a tool on top. Pick a template, add your words and a photo, and download a finished graphic in every size, already on brand.",
     "Now staff make an event announcement or a policy update in a few minutes, without waiting on a designer, and every piece looks like NAIHC."
   ],
+  "mini": {
+    "v": "naihc-mark",
+    "sm": 1,
+    "ar": "16/9"
+  },
   "gallery": [
+    {
+      "i": "naihc-capitol",
+      "ar": "3/4",
+      "with": 2,
+      "size": "tall",
+      "c": "NAIHC members at the Capitol."
+    },
     {
       "i": "naihc-open",
       "ar": "3/2",
-      "c": "A new home.",
-      "slot": "l"
+      "with": 2,
+      "c": "A new home."
     },
     {
       "v": "naihc-guide",
       "sm": 1,
+      "ar": "16/10",
+      "with": 3,
       "c": "The guidelines open on the logo.",
-      "slot": "l",
       "pos": "0% 0%"
-    },
-    {
-      "i": "naihc-training",
-      "ar": "3/2",
-      "c": "NAIHC members at a training.",
-      "slot": "l"
-    },
-    {
-      "v": "naihc-photo",
-      "sm": 1,
-      "c": "Picking a photo in the tool.",
-      "slot": "l",
-      "pos": "0% 0%"
-    },
-    {
-      "i": "naihc-capitol",
-      "ar": "3/4",
-      "c": "NAIHC members at the Capitol.",
-      "slot": "p"
-    },
-    {
-      "v": "naihc-type",
-      "sm": 1,
-      "c": "Typing a headline into the social graphics tool.",
-      "slot": "p",
-      "pos": "42% 0%"
     },
     {
       "v": "naihc-mark",
       "sm": 1,
       "ar": "16/9",
-      "c": "The animated mark.",
-      "slot": "s"
+      "with": 3,
+      "size": "square",
+      "c": "The animated mark."
+    },
+    {
+      "v": "naihc-photo",
+      "sm": 1,
+      "ar": "16/10",
+      "with": 4,
+      "c": "Picking a photo in the tool.",
+      "mat": "#2a2d7e"
+    },
+    {
+      "v": "naihc-post",
+      "sm": 1,
+      "ar": "4/5",
+      "with": 4,
+      "c": "A post, as its headline is typed.",
+      "mat": "#eceef5"
+    },
+    {
+      "i": "naihc-training",
+      "ar": "3/2",
+      "with": 5,
+      "c": "NAIHC members at a training.",
+      "pos": "50% 20%"
+    },
+    {
+      "v": "naihc-type",
+      "sm": 1,
+      "ar": "16/10",
+      "c": "Typing a headline into the social graphics tool."
     }
   ],
   "tile": {
