@@ -38,7 +38,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - Two typefaces with two jobs. Reckless says things: names, statements, questions, and essay text. It grows to fill its tile (`fit` in `js/app.js`; a tile's `fit` in `js/boards.js` is the largest it may get). Saans labels things: navigation, descriptions, and essay headings.
 - Whatever is active changes from Saans to Reckless: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
-- Color comes from the work. Plain tiles take one of a few grays, never the same as a tile they touch.
+- Color comes from the work. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`.
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 

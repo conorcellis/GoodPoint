@@ -122,7 +122,7 @@ export function essay(slug, tall, D, rows, E) {
   const e = D.ideas[slug], dom = new DOMParser().parseFromString(E.html, 'text/html'), art = dom.querySelector('.art') || dom.body, top = dom.querySelector('figure.hero'), parts = top && !art.contains(top) ? [{ fig: top.outerHTML }] : []; let cur = '', n = 0;
   const end = () => { if (cur) parts.push({ read: cur, part: n++ }); cur = ''; };
   for (const q of [...art.children]) { if (q.tagName === 'FIGURE') { end(); parts.push({ fig: q.outerHTML, part: n++ }); } else { if (q.tagName === 'H2') end(); cur += q.outerHTML + '\n'; } } end(); if (!parts.length) parts.push({ read: '<p></p>', part: 0 });
-  const card = cards(D).find(c => c.cover.id === 'f-' + slug), cover = card && (card.cover.film || card.cover.photo) ? { ...card.cover, to: undefined, label: undefined } : null, tone = e.tile?.accents || ['#dcdcdc', '#e8e8e8', '#cfcfcf'];
+  const card = cards(D).find(c => c.cover.id === 'f-' + slug), cover = card && (card.cover.film || card.cover.photo) ? { ...card.cover, to: undefined, label: undefined } : null, tone = e.tile?.accents || [''];
   const T = { id: 'n-' + slug, name: e.title, sub: e.lede, by: e.byline, bg: e.tile?.bg, ink: e.tile?.ink, h1: 1, dim: e.hidden, cms: { name: `idea:${slug}:title`, sub: `idea:${slug}:lede`, by: `idea:${slug}:byline` } };
   const BY = { id: 'by', text: e.byline, cms: { text: `idea:${slug}:byline` } };
   const out = tall ? [...nav(1, 'ideas'), at(0, 2, 4, 2, { ...T, sub: '', by: '', cms: { name: T.cms.name } }), cover ? at(0, 4, 4, 4, cover) : null, at(2, cover ? 8 : 4, 2, 1, BY)].filter(Boolean) : [...nav(0, 'ideas'), at(4, 1, 4, 2, T), cover && at(8, 1, 4, 4, cover)].filter(Boolean); let y = tall ? cover ? 9 : 5 : 3;
@@ -135,8 +135,8 @@ export function essay(slug, tall, D, rows, E) {
 }
 
 /* ---- about. The label and the logos are one even block, in the order the editor lists them, with nothing in between. A hidden logo closes up and a new
-   one takes the next place. The greys alternate like a checkerboard */
-const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2.4, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o, tone: (c + r) % 2 }); });
+   one takes the next place. */
+const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2.4, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o }); });
 export function about(tall, D) {
   const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 3.4, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, by = trusted(D, tall ? 0 : 3, tall ? 12 : 7, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
   if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, 2, what), at(2, 4, 2, 4, CITY), at(0, 6, 2, 1, place), at(0, 7, 2, 4, clip('sy', 'synth')), at(2, 8, 2, 2, clip('sky', 'sky')), at(2, 10, 2, 2, DOG), ...by, at(0, y, 4, 2, mail(D)), talk(D, 3, y + 2)], 4);

@@ -108,9 +108,9 @@ function slideOut(o, delay = 0) {
   wait ? wait.then(go) : go();
 }
 
-/* the plain tiles take one of a few greys, never the same as a tile they touch */
-const GREY = ['#f3f3f3', '#e8e8e8', '#dcdcdc', '#f9f9f9'], plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
-function tint(list) { const done = []; for (const b of list) { if (b.bg === '#000' || !plain(b)) continue; const used = done.filter(o => edge(b, o)).map(o => o.bg), k = b.tone ?? b.x + b.y; b.bg = [0, 1, 2, 3].map(i => i < 3 ? GREY[(k + i) % 3] : GREY[3]).find(g => !used.includes(g)) || GREY[k % 3]; done.push(b); } return list; }
+/* every plain tile is the same light, slightly warm grey (--wash). One that has a color of its own, or black, keeps it */
+const WASH = getComputedStyle(root).getPropertyValue('--wash').trim(), plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
+function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = WASH; return list; }
 
 const zoom = () => 1;
 
