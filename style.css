@@ -24,12 +24,6 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .t.lt{color:#fff}
 .in>video,.in>img.fill{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;display:block}
 .mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block}
-/* the name, a letter to a square of a five by five grid (logo.js) */
-@font-face{font-family:"GPM";font-weight:400;font-style:normal;font-display:block;src:url(fonts/saans-medium.woff2) format("woff2")}
-.lg{position:absolute;left:var(--lo);top:var(--lo);width:calc(var(--lc)*5);height:calc(var(--lc)*5);font:400 calc(var(--lc)*.74)/1 "GPM","GP",system-ui,sans-serif}
-.lg>span{position:absolute;left:0;top:0;width:var(--lc);height:var(--lc);display:flex;align-items:center;justify-content:center;padding:1px 0 0 1px;will-change:transform}
-/* each box runs a pixel over its square, so two that touch share one line */
-.lg>span::before{content:"";position:absolute;inset:0 -1px -1px 0;border:1px solid currentColor}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
 .p{position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);padding:calc(var(--u)*.11) calc(var(--u)*.115);display:flex;flex-direction:column;justify-content:space-between;gap:.6em;text-wrap:pretty}
 .p.c{align-items:center;justify-content:center}
@@ -43,8 +37,8 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* a film's still covers it until the film has a frame to show */
 .still{transition:opacity .4s ease}.still.off{opacity:0}
 .old{z-index:2;pointer-events:none}
-/* the logo is three quarters of its tile, on every screen */
-.mark{width:calc(var(--u)*.74);height:auto;fill:currentColor;overflow:visible;display:block;align-self:flex-start;margin-top:.02em}
+/* the logo is three quarters of its tile, on every screen, and stands on the same line as the menu's words */
+.mark{width:calc(var(--u)*.74);height:auto;fill:currentColor;overflow:visible;display:block;align-self:flex-start;margin-top:calc(1em - var(--u)*.1183)}
 /* two voices. Reckless (.r) says things: names, statements, questions, sized to fill the tile (fit, in app.js). Saans labels them.
    Whatever is chosen changes from Saans to Reckless, as the opening word does */
 .r{font-family:"GPR",Georgia,serif;font-size:calc(var(--t,var(--b,1))*1em);line-height:1.04;letter-spacing:-.012em;text-wrap:balance}
