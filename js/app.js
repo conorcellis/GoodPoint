@@ -4,6 +4,7 @@
    anyone without JavaScript; the board takes its place. Where the tiles sit is in boards.js. */
 import * as B from './boards.js';
 import { mark } from './mark.js';
+import { logo, SHAPES } from './logo.js';
 import { letters, particles } from './headline.js';
 const $ = s => document.querySelector(s), board = $('#board'), root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = new URLSearchParams(location.search);
 const ROOT = new URL($('base').getAttribute('href'), location.href); $('base').href = ROOT.href;     // pages live at different depths, so fix the base before moving between them
@@ -11,7 +12,7 @@ const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').in
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
-const SIGN = mark(less);
+const SIGN = mark(less), NAMED = q.get('logo') === 'word' ? null : logo(calm, BEAT, EASE);     // ?logo=word shows the drawn wordmark instead
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. Type is a seventh of a tile, a little more on small screens */
@@ -64,7 +65,7 @@ function face(b) {
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
   if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
-  if (b.logo) h = `<svg class="mark" viewBox="0 0 132 28" aria-hidden="true">${MARK}</svg>` + (at === '' && !laid && !D.edit ? '<p class="g" data-hint></p>' : ''); else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
+  if (b.logo && NAMED) { i.append(NAMED.el); p.classList.add('low'); h = at === '' && !laid && !D.edit ? '<p class="g" data-hint></p>' : ''; } else if (b.logo) h = `<svg class="mark" viewBox="0 0 132 28" aria-hidden="true">${MARK}</svg>` + (at === '' && !laid && !D.edit ? '<p class="g" data-hint></p>' : ''); else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2.7)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
   else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(3.2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.base) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
@@ -164,7 +165,8 @@ let trip = 0;
 async function show(p, o = {}) {
   const me = ++trip; if (!(await ready(p))) { location.href = url(p); return; } if (me !== trip) return;
   if (p === 'contact' && at !== 'contact') { answers = []; pick = []; } at = p; if (p !== '') laid = B.STEPS; if (laid) remember();
-  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; lay(PAGES[p](), o);
+  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
+  if (NAMED) { if (cold && !calm) { NAMED.start((SPOT(p) + 1) % SHAPES.length); setTimeout(() => NAMED.to(SPOT(at)), 7 * BEAT); } else NAMED.to(SPOT(p)); }
 }
 addEventListener('popstate', () => { const p = here(); if (p !== at) show(p, { scroll: history.state?.y || 0 }); });
 function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; } try { history.replaceState({ y: scrollY }, ''); history.pushState({}, '', url(p) + (D.edit ? location.search : '')); } catch { } show(p, { from: id }); }
@@ -181,6 +183,9 @@ async function swap() { const t = board.querySelector('.mw-t'); if (word) return
 function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); for (const h of board.querySelectorAll('[data-hint]')) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 5 * BEAT); }
 /* nothing says what to do at first. If five seconds go by without a press, a line fades in: in the logo's tile at the start, then in the line's own */
 let idle = 0;
+/* each kind of page has its own arrangement of the name, and pointing at it shows another */
+const SPOT = p => ({ '': 0, work: 1, ideas: 2, about: 3, contact: 4 })[p] ?? (p.startsWith('work/') ? 5 : 6);
+for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { const t = v.target.closest?.('[data-id=logo]'); if (NAMED && t && v.pointerType === 'mouse' && !t.contains(v.relatedTarget) && (laid || at !== '')) NAMED.to(on ? (SPOT(at) + 1 + Math.floor(Math.random() * (SHAPES.length - 1))) % SHAPES.length : SPOT(at)); });
 function nudge() {
   clearTimeout(idle); for (const h of board.querySelectorAll('[data-hint]')) h.style.opacity = 0; if (laid || at !== '' || D.edit) return;
   idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(`[data-id=${clicks ? 'say' : 'logo'}] [data-hint]`); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);

@@ -24,6 +24,10 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .t.lt{color:#fff}
 .in>video,.in>img.fill{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;display:block}
 .mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block}
+/* the name, a letter to a square of a five by five grid (logo.js) */
+@font-face{font-family:"GPM";font-weight:400;font-style:normal;font-display:block;src:url(fonts/saans-medium.woff2) format("woff2")}
+.lg{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);font:400 calc(var(--u)*.185)/1 "GPM","GP",system-ui,sans-serif}
+.lg>span{position:absolute;left:0;top:0;width:20%;height:20%;display:flex;align-items:center;justify-content:center;will-change:transform}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
 .p{position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);padding:calc(var(--u)*.11) calc(var(--u)*.115);display:flex;flex-direction:column;justify-content:space-between;gap:.6em;text-wrap:pretty}
 .p.c{align-items:center;justify-content:center}

@@ -44,6 +44,8 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The logo
 
+`js/logo.js` sets the name as nine letters in Saans Medium on an undrawn 5x5 grid that fills the logo's tile. `SHAPES` holds the arrangements, one for each kind of page. `?logo=word` shows the drawn wordmark described next.
+
 The outlines are in `tools/templates/page.html` (`#markup`). "Good" is the Reckless Bold logo with the foot of the d removed. "Point" is Saans, carried on to a bold from Regular and Medium. This is a trial: redraw "Point" from the real Saans Bold before it's final. The logo before it is on the branch `draft-before-doubling`.
 
 ## The moving mark
