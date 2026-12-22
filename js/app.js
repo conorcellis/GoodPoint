@@ -3,7 +3,7 @@
    The words and the order of things come with the page, in #data. Every page is also a plain document underneath, for search and for
    anyone without JavaScript; the board takes its place. Where the tiles sit is in boards.js. */
 import * as B from './boards.js';
-import { mark } from './mark.js';
+import { mark, COLORS } from './mark.js';
 import { letters, particles } from './headline.js';
 const $ = s => document.querySelector(s), board = $('#board'), root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = new URLSearchParams(location.search);
 const ROOT = new URL($('base').getAttribute('href'), location.href); $('base').href = ROOT.href;     // pages live at different depths, so fix the base before moving between them
@@ -11,7 +11,7 @@ const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').in
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
-const SIGN = mark(less), CLOSE = mark(less, 3);     // the closing tile has a gradient of its own
+const SIGN = mark(less), CLOSE = mark(less, COLORS.length - 1);     // the closing tile has a gradient of its own
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. Type is a seventh of a tile, a little more on small screens */

@@ -44,7 +44,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The closing tile
 
-Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's four squares by two with a black button, two by one, in the corner. Its orange gradient is the moving mark with its own colors, the last set in `COLORS`. Keep that orange for this tile, so it always means "start here". The words are `hero.button` and `hero.action` in `content/site.json`.
+Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's four squares by two with a black button, two by one, in the corner. Its amber gradient is the moving mark with its own colors, the last set in `COLORS`. Keep that amber for this tile, so it always means "start here". The words are `hero.button` and `hero.action` in `content/site.json`.
 
 ## The logo
 
@@ -54,7 +54,7 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its three color sets are `COLORS`: blue at rest, one for creative, one for technology. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board. After that a press changes the color. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. The first is blue, at rest. The second goes with creative and the third with technology. After the opening, each press moves to the next set. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
 
 ## The changing word
 

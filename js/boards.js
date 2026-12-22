@@ -33,7 +33,7 @@ const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.n
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y) => at(x, y, 1, 1, { id: 'all', text: 'All work', to: 'work' });
 /* the closing tile: the one thing every page asks for. It's always four by two, with a two by one button in its corner */
-const talk = (D, x, y) => at(x, y, 4, 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', bg: '#ff8d5c', ink: '#000', cms: { name: 'hero.button', cta: 'hero.action' } });
+const talk = (D, x, y) => at(x, y, 4, 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', bg: '#fbb047', ink: '#000', cms: { name: 'hero.button', cta: 'hero.action' } });
 /* under the lowest tile, a step to one side */
 const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
