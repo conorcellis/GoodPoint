@@ -54,7 +54,7 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: screen (blue) at rest, sidewalk (coral and slate) with creative, toothpaste (green and violet) with technology, and lamps (amber) only for the closing tile. After the opening, each press moves between the first three. Five spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: screen (blue) at rest, ivy (pink and lime) with creative, toothpaste (green and violet) with technology, and lamps (amber) only for the closing tile. After the opening, each press moves between the first three. Six spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to blue and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
 
 ## The changing word
 

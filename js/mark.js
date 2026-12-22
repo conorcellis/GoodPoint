@@ -4,13 +4,14 @@
 /* each set is five colors from one Poetic Palettes capture */
 export const COLORS = [
   ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: at rest
-  ['#ff8d84', '#c3ceda', '#3c4c64', '#fbb1b1', '#919dae'],   // sidewalk: creative
+  ['#f598b8', '#e4e9ea', '#7e5861', '#e0f59a', '#b88291'],   // ivy, led by pink: creative
   ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste: technology
   ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps: the closing tile's own, which never changes. Every one is light enough for black words
 ];
 /* spare sets, for a season or a project. Nothing uses them until one is moved into COLORS */
 export const MORE = [
-  ['#acc868', '#e0f59a', '#6d8b37', '#b1c8e3', '#f598b8'],   // ivy
+  ['#acc868', '#e0f59a', '#6d8b37', '#b1c8e3', '#f598b8'],   // ivy, led by green
+  ['#ff8d84', '#c3ceda', '#3c4c64', '#fbb1b1', '#919dae'],   // sidewalk
   ['#4177be', '#c7e3f7', '#163970', '#8acafa', '#2d61ad'],   // scaffolding
   ['#7b93b4', '#f7e493', '#3e4346', '#afc0da', '#ccb786'],   // dusk
   ['#4594cd', '#fdebc6', '#af9544', '#99c7dc', '#ffda8a'],   // plant
