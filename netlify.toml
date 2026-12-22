@@ -27,14 +27,8 @@
   status = 404
   force = true
 
-# the doubling test (branch: doubling) sits beside the draft and shares its films. Delete this, and the folder, once it's decided
+# the test address this version was first shown at
 [[redirects]]
-  from = "/doubling/media/*"
-  to = "/media/:splat"
-  status = 200
-
-[[headers]]
-  for = "/doubling/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-    Cache-Control = "no-cache"
+  from = "/doubling/*"
+  to = "/:splat"
+  status = 302
