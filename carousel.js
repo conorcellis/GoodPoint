@@ -222,7 +222,7 @@ export function carousel(cv, clips, opt = {}) {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(copy.p); gl.uniform1i(copy.u.under, 1); gl.uniform2f(copy.u.res, W, H); gl.uniform4f(copy.u.box, 0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (g || over?.width) {                                                   // the guest again, on a layer above the headline
-      if (!over) { over = document.createElement('canvas'); over.setAttribute('aria-hidden', 'true'); over.style.cssText = 'position:absolute;pointer-events:none;z-index:2'; cv.parentElement.append(over); ox = over.getContext('2d'); }
+      if (!over) { over = document.createElement('canvas'); over.setAttribute('aria-hidden', 'true'); over.style.cssText = 'position:absolute;pointer-events:none;z-index:2;animation:none'; cv.parentElement.append(over); ox = over.getContext('2d'); }
       if (!g) { over.width = 0; over.style.display = 'none'; }
       else {
         const s = .9 + .1 * ease(g.s.show), hw = g.w / 2 * s * D, hh = g.h / 2 * s * D, m = 2, x = Math.floor(g.x * D - hw) - m, y = Math.floor(g.y * D - hh) - m, w = Math.ceil(hw * 2) + m * 2 + 1, h = Math.ceil(hh * 2) + m * 2 + 1;

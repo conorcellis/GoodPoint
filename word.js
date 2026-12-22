@@ -39,7 +39,7 @@ function shape(F, face, ch) { return shapes[face + ch] ||= (() => { const g = F[
 
 /* a canvas laid over the headline, with room round it for letters that leave the line */
 function sheet(h1, padX = .3, padY = .35) {
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;pointer-events:none;left:0;top:0;z-index:1'; h1.after(cv);   // beside the headline, not in it: the band measures the headline's contents
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;pointer-events:none;left:0;top:0;z-index:1;animation:none'; h1.after(cv);   // beside the headline, not in it: the band measures the headline's contents
   const S = { cv, g, D: 1, px: 0, py: 0, w: 0, h: 0, fit(fs, w, h) { S.D = Math.min(devicePixelRatio || 1, 2); S.px = Math.ceil(fs * padX); S.py = Math.ceil(fs * padY); S.w = w + S.px * 2; S.h = h + S.py * 2; cv.width = Math.round(S.w * S.D); cv.height = Math.round(S.h * S.D); Object.assign(cv.style, { width: S.w + 'px', height: S.h + 'px', left: h1.offsetLeft - S.px + 'px', top: h1.offsetTop - S.py + 'px' }); } };
   return S;
 }
