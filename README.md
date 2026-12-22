@@ -2,52 +2,59 @@
 
 Static site for goodpoint.nyc. Netlify serves this folder as it is, with no build step on Netlify.
 
+The site is one board of flat square tiles on white. It opens with two tiles, the logo and "GoodPoint is a creative company". Clicking either one changes the word, and the first three clicks lay down the rest.
+
+The site before the tiles (footage hero, morphing headline, signature button) is on the `old-draft` branch.
+
 ## Editing
 
 Open `/admin` on the draft preview (https://draft--goodpoint-site-preview.netlify.app/admin) and sign in with a GitHub fine-grained token that has Contents read and write on this repo.
 
-- Click text on the page to change it, or use the fields in the sidebar.
-- Case studies: add, hide, reorder (drag in the list), edit details, recognition, story and gallery captions and order.
-- Ideas essays: write on the page. Return starts a paragraph, and the bar above the page sets headings, lists, bold, italic and links.
+- Click words on any tile to change them, or use the fields in the sidebar.
+- Case studies: add, hide, reorder (drag in the list), edit details, recognition, story, tile color, and gallery captions and order.
+- Essays: write on the page. Return starts a paragraph, and the bar above the page sets headings, lists, bold, italic, and links. Each heading starts a new tile.
+- A tile with more words than it can hold gets a red outline.
 - Save commits to the `draft` branch, and Netlify deploys the draft preview.
 - Publish merges `draft` into `main`.
 
-New photos, films, logos and essay figures are added through chat with Claude, then arranged in the editor.
+New photos, films, logos, and essay figures are added through chat with Claude, then arranged in the editor.
 
 ## How it fits together
 
-- `content/site.json` holds the homepage copy, the order of the work, the Ideas cards and the Get in touch form.
-- `content/cases/<key>.json` is one case study. `hidden: true` keeps it off the site.
+- `content/site.json` holds the words on the main pages, the order of the work, the Ideas tiles, and the Get in touch questions.
+- `content/cases/<key>.json` is one case study. `hidden: true` keeps it off the site. `tile` is its color. The page shows the first four wide pictures in `gallery`, the first two tall ones, and two small squares. `slot` (`l`, `p`, `s`) overrides which is which, and `pos` says which part of a picture to keep when it's cropped.
 - `content/ideas/<slug>.json` is an essay's details, `<slug>.html` its body, and optional `<slug>.css` and `<slug>.js` hold its charts and animations.
-- `index.html` is the design. The build fills its marked regions (`<!--cms:…-->` in the markup, `/*cms:…*/` in the script) from content/.
-- `tools/site-build.js` is the build. It runs in node and in the editor, so both make the same pages.
-- `tools/templates/idea.html` is the frame for an essay.
+- `js/boards.js` says where every tile sits on every page, in squares: twelve across on a wide screen, four on a phone or tablet. Change the layout here.
+- `js/app.js` lays the tiles, slides them between pages, and sets the type size from the tile size. A tile that keeps its id from one page to the next travels there.
+- `js/headline.js` is the changing word (below).
+- `tools/templates/page.html` is the frame of every page, and `tools/site-build.js` fills it from content/. It runs in node and in the editor, so both make the same pages. Each page also carries a plain version of itself for search engines and anyone without JavaScript.
 - `admin/` is the editor.
 
-## The changing word in the headline
+## The rules
 
-Write a word group in braces in the homepage headline, like `A {creative|technology} company`. On the site the word changes into the next one (`headline.js`): the letters both words share step to their new places, the others break into tiny pixels that cross over in colours taken from the clips on screen and land as the new letters. Screen readers and search engines read "creative and technology". The editor shows the braces so the words can be changed as text.
+- Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
+- One type size, about a seventh of a tile. For bigger type, use fewer tiles across.
+- Color comes from the work. Plain tiles take one of a few grays, never the same as a tile they touch.
+- Motion is flat. Tiles slide out from the one beside them.
 
-The letters are drawn from `fonts/reckless-m-outlines.json` and `fonts/saans-outlines.json`. If a font changes, remake its file with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz; decompress a woff2 to ttf first). They cover a–z, A–Z, 0–9 and a few marks; a word with any other character stays still.
+## The changing word
 
-The hero's layout is `.field-arch` in index.html: `--peek` is how much of the clips shows at the foot of the first screen, `--clip` their height, `--drop` how far the arch falls by the sides (the script next to `carousel()` uses the same figure).
+Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black.
 
-Three other ways of changing the word are up for comparison in `word.js`: `?word=fold`, `?word=serif` and `?word=window` (`?word=now` is the earlier `morph.js`). `serif` uses `fonts/reckless-saans.json`, made by `python3 tools/serif-sans.py fonts/reckless-m-outlines.json fonts/saans-outlines.json fonts/reckless-saans.json`. `window` borrows a clip from the band through the handle `carousel()` returns.
+An earlier version, where the letters break into tiny squares that cross over and gather into the new word, is kept in the same file. Add `?letters=particles` to the homepage address to see it. To use it on the site, change `'click'` to `'particles'` where `js/app.js` calls `headline()`.
 
-`?letters=film` and `?letters=click` compare the pixels with a plainer version, where the letters just step in and out.
-
-## The signature button
-
-`<button class="sigb" type="button" data-open="start">Make anything</button>` (`button.js`, styles beside `.field-arch` in index.html). A flat black pill that turns into one flat shape after another while you hover or focus it, in colours from the clips on screen. Add a shape by adding a line to `SHAPES`. The label is "Button" on the homepage in the editor, and it opens the Get in touch form.
+The letters are drawn from `fonts/saans-outlines.json`. If the font changes, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
 
 ## Changing things by hand
 
-1. Change copy in `content/`, or the design in `index.html` outside the marked regions.
-2. Run `node tools/build.js` to rebuild `index.html`, `work/*.html`, `ideas/*.html`, `sitemap.xml` and `robots.txt`.
+1. Change words in `content/`, or the design in `js/`, `style.css`, and `tools/templates/page.html`.
+2. Run `node tools/build.js` to rebuild the pages, `sitemap.xml`, and `robots.txt`.
 3. Commit the content and the built pages together.
 
-Never edit `work/*.html` or `ideas/*.html` directly. They are rebuilt from content.
+Never edit the `.html` pages directly. They are rebuilt from content.
 
-Media naming: a case study's homepage film is `media/work-<key>.mp4` with `media/work-<key>-sm.mp4` and a `media/work-<key>.webp` poster. Gallery media lives in `media/st/` (`<name>.webp`, and for films `<name>.mp4` and `<name>-sm.mp4`).
+`?new=1` on the homepage starts from the two tiles again.
+
+Media naming: a case study's main film is `media/work-<key>.mp4` with `media/work-<key>-sm.mp4` and a `media/work-<key>.webp` still. Gallery media lives in `media/st/` (`<name>.webp`, and for films `<name>.mp4` and `<name>-sm.mp4`). After adding pictures or stills, run `python3 tools/small.py` to make the small versions phones use.
 
 Pushes to `main` deploy to https://goodpoint-site-preview.netlify.app. `draft` deploys to https://draft--goodpoint-site-preview.netlify.app.

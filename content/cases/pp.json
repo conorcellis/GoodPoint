@@ -2,7 +2,6 @@
   "key": "pp",
   "slug": "poetic-palettes",
   "name": "Poetic Palettes",
-  "hidden": false,
   "services": [
     "App Design",
     "Generative Music",
@@ -31,55 +30,67 @@
   ],
   "gallery": [
     {
-      "v": "pp-street",
-      "sm": 1,
-      "ar": "9/16",
-      "c": "Capturing the colors on Duane Street."
-    },
-    {
       "v": "pp-hexmap",
       "sm": 1,
       "ar": "16/9",
-      "c": "Each color you capture lights up on the Hex Map."
+      "c": "Each color you capture lights up on the Hex Map.",
+      "slot": "l"
     },
     {
       "i": "pp-store",
       "ar": "2760/1200",
-      "c": "The App Store screenshots run together as one strip."
+      "c": "The App Store screenshots run together as one strip.",
+      "slot": "l"
+    },
+    {
+      "i": "pp-header",
+      "ar": "7680/3292",
+      "c": "The App Store header.",
+      "slot": "l"
+    },
+    {
+      "v": "pp-every",
+      "sm": 1,
+      "ar": "4/5",
+      "c": "A second carousel, about the Hex Map.",
+      "slot": "l"
+    },
+    {
+      "v": "pp-street",
+      "sm": 1,
+      "ar": "9/16",
+      "c": "Capturing the colors on Duane Street.",
+      "slot": "p"
     },
     {
       "v": "pp-grid",
       "sm": 1,
       "ar": "9/16",
-      "c": "A motion study of the capture grid on Canal Street."
+      "c": "A motion study of the capture grid on Canal Street.",
+      "slot": "p"
+    },
+    {
+      "v": "pp-red",
+      "sm": 1,
+      "ar": "9/16",
+      "c": "The grid follows a stack of red crates.",
+      "slot": "s"
+    },
+    {
+      "i": "pp-mark",
+      "ar": "4/5",
+      "c": "The mark is the grid itself, in white.",
+      "slot": "s"
     },
     {
       "v": "pp-building",
       "sm": 1,
       "ar": "4/5",
       "c": "A launch carousel that reads as one picture."
-    },
-    {
-      "v": "pp-red",
-      "sm": 1,
-      "ar": "9/16",
-      "c": "The grid follows a stack of red crates."
-    },
-    {
-      "i": "pp-header",
-      "ar": "7680/3292",
-      "c": "The App Store header."
-    },
-    {
-      "v": "pp-every",
-      "sm": 1,
-      "ar": "4/5",
-      "c": "A second carousel, about the Hex Map."
-    },
-    {
-      "i": "pp-mark",
-      "ar": "4/5",
-      "c": "The mark is the grid itself, in white."
     }
-  ]
+  ],
+  "tile": {
+    "bg": "#f0a385",
+    "ink": "#000000"
+  }
 }

@@ -2,7 +2,6 @@
   "key": "drape",
   "slug": "drape-house",
   "name": "Drape House",
-  "hidden": false,
   "services": [
     "Web Design",
     "Interaction Design"
@@ -26,48 +25,63 @@
   ],
   "gallery": [
     {
-      "v": "drape-open",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "The homepage."
-    },
-    {
       "i": "drape-studio",
       "ar": "3/2",
-      "c": "The studio on West 38th Street."
-    },
-    {
-      "v": "drape-type",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "The services menu, set in words."
+      "c": "The studio on West 38th Street.",
+      "slot": "l"
     },
     {
       "v": "drape-ticket",
       "sm": 1,
       "ar": "16/9",
-      "c": "Filling in the inquiry ticket."
+      "c": "Filling in the inquiry ticket.",
+      "slot": "l",
+      "pos": "0% 0%"
     },
     {
-      "i": "drape-muslin",
-      "ar": "2/3",
-      "c": "Draping muslin in the studio."
+      "i": "drape-team",
+      "ar": "3/2",
+      "c": "Ariel, Ethan and Giovanni.",
+      "slot": "l"
     },
     {
       "v": "drape-service",
       "sm": 1,
       "ar": "16/9",
-      "c": "A service page."
+      "c": "A service page.",
+      "slot": "l",
+      "pos": "0% 0%"
+    },
+    {
+      "i": "drape-muslin",
+      "ar": "2/3",
+      "c": "Draping muslin in the studio.",
+      "slot": "p"
     },
     {
       "v": "drape-phone",
       "ar": "540/1168",
-      "c": "On a phone."
+      "c": "On a phone.",
+      "slot": "p"
     },
     {
-      "i": "drape-team",
-      "ar": "3/2",
-      "c": "Ariel, Ethan and Giovanni."
+      "v": "drape-type",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The services menu, set in words.",
+      "slot": "s",
+      "pos": "0% 0%"
+    },
+    {
+      "v": "drape-open",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The homepage."
     }
-  ]
+  ],
+  "tile": {
+    "bg": "#f6efe3",
+    "ink": "#7c1f1f"
+  },
+  "filmPos": "0% 0%"
 }

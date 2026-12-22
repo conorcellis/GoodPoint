@@ -2,7 +2,6 @@
   "key": "naihc",
   "slug": "naihc",
   "name": "National American Indian Housing Council",
-  "hidden": false,
   "services": [
     "Brand Guidelines",
     "Custom Design Software"
@@ -27,38 +26,52 @@
     {
       "i": "naihc-open",
       "ar": "3/2",
-      "c": "A new home."
+      "c": "A new home.",
+      "slot": "l"
     },
     {
       "v": "naihc-guide",
       "sm": 1,
-      "c": "The guidelines open on the logo."
+      "c": "The guidelines open on the logo.",
+      "slot": "l",
+      "pos": "0% 0%"
+    },
+    {
+      "i": "naihc-training",
+      "ar": "3/2",
+      "c": "NAIHC members at a training.",
+      "slot": "l"
+    },
+    {
+      "v": "naihc-photo",
+      "sm": 1,
+      "c": "Picking a photo in the tool.",
+      "slot": "l",
+      "pos": "0% 0%"
+    },
+    {
+      "i": "naihc-capitol",
+      "ar": "3/4",
+      "c": "NAIHC members at the Capitol.",
+      "slot": "p"
     },
     {
       "v": "naihc-type",
       "sm": 1,
-      "c": "Typing a headline into the social graphics tool."
+      "c": "Typing a headline into the social graphics tool.",
+      "slot": "p",
+      "pos": "42% 0%"
     },
     {
       "v": "naihc-mark",
       "sm": 1,
       "ar": "16/9",
-      "c": "The animated mark."
-    },
-    {
-      "v": "naihc-photo",
-      "sm": 1,
-      "c": "Picking a photo in the tool."
-    },
-    {
-      "i": "naihc-training",
-      "ar": "3/2",
-      "c": "NAIHC members at a training."
-    },
-    {
-      "i": "naihc-capitol",
-      "ar": "3/4",
-      "c": "NAIHC members at the Capitol."
+      "c": "The animated mark.",
+      "slot": "s"
     }
-  ]
+  ],
+  "tile": {
+    "bg": "#2a2d7e",
+    "ink": "#ffffff"
+  }
 }

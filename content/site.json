@@ -4,9 +4,11 @@
     "description": "GoodPoint is a creative studio in Tribeca, New York. We build brands, websites, and the systems behind them for associations, foundations, newsrooms, and nonprofits."
   },
   "hero": {
-    "headline": "A {creative|technology} company",
-    "intro": "",
+    "headline": "GoodPoint is a {creative|technology} company",
     "button": "Make anything"
+  },
+  "about": {
+    "text": "We build brands, websites, and the systems behind them for associations, foundations, newsrooms, and nonprofits."
   },
   "trusted": {
     "label": "Trusted by",
@@ -63,18 +65,16 @@
     ]
   },
   "work": {
-    "label": "Work and ideas",
     "order": [
       "pp",
       "naihc",
+      "rafi",
       "ofa",
       "drape",
-      "nec",
-      "rafi"
+      "nec"
     ]
   },
   "ideas": {
-    "label": "Ideas",
     "cards": [
       {
         "title": "The Three Levels of Agentic Creative Work",
@@ -82,8 +82,7 @@
         "essay": "agentic-creative-work",
         "cover": {
           "video": "media/ideas/agentic-teal"
-        },
-        "new": true
+        }
       },
       {
         "title": "Make Guidelines Your Team Actually Uses",
@@ -170,6 +169,8 @@
     "end": {
       "question": "Pick a time to talk.",
       "hint": "Thirty minutes with Conor. Bring whatever you have."
-    }
+    },
+    "email": "hello@goodpoint.nyc",
+    "booking": "https://calendar.app.google/5S49PwSvtAmK8soN9"
   }
 }

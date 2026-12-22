@@ -2,7 +2,6 @@
   "key": "ofa",
   "slug": "open-fields-alliance",
   "name": "Open Fields Alliance",
-  "hidden": false,
   "services": [
     "Website",
     "Communications Strategy",
@@ -29,37 +28,51 @@
       "v": "ofa-open",
       "sm": 1,
       "ar": "16/9",
-      "c": "Open fields."
+      "c": "Open fields.",
+      "slot": "l"
     },
     {
       "v": "ofa-home",
       "sm": 1,
-      "c": "The homepage."
-    },
-    {
-      "i": "cs:ofa-1",
-      "ar": "16/10",
-      "c": "Community spotlight on the homepage."
-    },
-    {
-      "v": "ofa-event",
-      "ar": "4/5",
-      "c": "The Open Fields Alliance community."
+      "c": "The homepage.",
+      "slot": "l",
+      "pos": "0% 0%"
     },
     {
       "v": "ofa-programs",
       "sm": 1,
-      "c": "Programs, each with its own color."
-    },
-    {
-      "v": "ofa-phone",
-      "ar": "540/1168",
-      "c": "On a phone."
+      "c": "Programs, each with its own color.",
+      "slot": "l",
+      "pos": "0% 0%"
     },
     {
       "v": "ofa-conf",
       "sm": 1,
-      "c": "The Annual Conference page."
+      "c": "The Annual Conference page.",
+      "slot": "l",
+      "pos": "0% 0%"
+    },
+    {
+      "v": "ofa-event",
+      "ar": "4/5",
+      "c": "The Open Fields Alliance community.",
+      "slot": "p"
+    },
+    {
+      "v": "ofa-phone",
+      "ar": "540/1168",
+      "c": "On a phone.",
+      "slot": "p"
+    },
+    {
+      "i": "cs:ofa-1",
+      "ar": "16/10",
+      "c": "Community spotlight on the homepage.",
+      "slot": "s"
     }
-  ]
+  ],
+  "tile": {
+    "bg": "#f4ed3a",
+    "ink": "#000000"
+  }
 }

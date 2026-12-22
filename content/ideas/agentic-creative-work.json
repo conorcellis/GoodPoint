@@ -8,5 +8,14 @@
   "date": "2026-12-11",
   "description": "AI will make brands either more coherent or less. A way to think about it in three levels, recipes, procedural systems, and open composition, and who in an organization should use which.",
   "image": "media/ideas/agentic-teal.webp",
-  "hidden": false
+  "tile": {
+    "bg": "#1d6594",
+    "ink": "#ffffff",
+    "accents": [
+      "#76cbc5",
+      "#a6d9d4",
+      "#1d6594",
+      "#84e0da"
+    ]
+  }
 }

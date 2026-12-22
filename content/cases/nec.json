@@ -2,7 +2,6 @@
   "key": "nec",
   "slug": "the-new-energy-crisis",
   "name": "The New Energy Crisis",
-  "hidden": false,
   "services": [
     "Brand Identity",
     "Web Design",
@@ -40,28 +39,46 @@
       "v": "nec-open",
       "sm": 1,
       "ar": "16/9",
-      "c": "Inside a data center."
-    },
-    {
-      "i": "cs:nec-3",
-      "ar": "16/10",
-      "c": "The microsite."
-    },
-    {
-      "v": "nec-site",
-      "sm": 1,
-      "c": "Every part of the series in one place."
+      "c": "Inside a data center.",
+      "slot": "l"
     },
     {
       "v": "nec-build",
       "sm": 1,
       "ar": "16/9",
-      "c": "From the series’ video reporting."
+      "c": "From the series’ video reporting.",
+      "slot": "l"
     },
     {
       "i": "cs:nec-1",
       "ar": "16/10",
-      "c": "The printed edition."
+      "c": "The printed edition.",
+      "slot": "l"
+    },
+    {
+      "v": "nec-site",
+      "sm": 1,
+      "c": "Every part of the series in one place.",
+      "slot": "l",
+      "pos": "0% 0%"
+    },
+    {
+      "i": "bk:b0",
+      "ar": "710/940",
+      "c": "The cover of the print edition.",
+      "slot": "p"
+    },
+    {
+      "i": "cs:nec-2",
+      "ar": "16/10",
+      "c": "A spread from the print edition.",
+      "slot": "p"
+    },
+    {
+      "i": "cs:nec-3",
+      "ar": "16/10",
+      "c": "The microsite.",
+      "slot": "s"
     },
     {
       "i": "bk:b5",
@@ -69,11 +86,8 @@
       "c": "A spread from the printed edition."
     }
   ],
-  "extra": {
-    "h": "In print",
-    "t": "A sample of the printed edition. Click a page to turn it.",
-    "m": {
-      "book": 1
-    }
+  "tile": {
+    "bg": "#12202a",
+    "ink": "#ffffff"
   }
 }

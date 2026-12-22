@@ -2,7 +2,6 @@
   "key": "rafi",
   "slug": "rafi-haikal",
   "name": "Rafi Haikal",
-  "hidden": false,
   "services": [
     "Brand Identity",
     "Web Design",
@@ -26,53 +25,69 @@
   ],
   "gallery": [
     {
+      "v": "rafi-home",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The homepage film.",
+      "slot": "l"
+    },
+    {
+      "i": "rafi-building",
+      "ar": "3/2",
+      "c": "The mark on one of his buildings.",
+      "slot": "l"
+    },
+    {
+      "v": "rafi-motion",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "The hero film.",
+      "slot": "l"
+    },
+    {
+      "v": "rafi-about",
+      "sm": 1,
+      "ar": "16/9",
+      "c": "From the About film.",
+      "slot": "l"
+    },
+    {
+      "i": "rafi-sketch-home",
+      "ar": "1700/2338",
+      "c": "The first homepage sketch.",
+      "slot": "p"
+    },
+    {
+      "i": "rafi-journal-1",
+      "ar": "612/792",
+      "c": "A cover for his published research.",
+      "slot": "p"
+    },
+    {
+      "i": "rafi-post-2",
+      "ar": "4/5",
+      "slot": "s"
+    },
+    {
+      "i": "rafi-sketch-map",
+      "ar": "1700/2338",
+      "c": "The sitemap.",
+      "slot": "s"
+    },
+    {
       "v": "rafi-open",
       "sm": 1,
       "ar": "16/9",
       "c": "Water moving through the mark."
     },
     {
-      "i": "rafi-building",
-      "ar": "3/2",
-      "c": "The mark on one of his buildings."
-    },
-    {
-      "v": "rafi-motion",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "The hero film."
-    },
-    {
-      "i": "rafi-sketch-home",
-      "ar": "1700/2338",
-      "c": "The first homepage sketch."
-    },
-    {
-      "i": "rafi-sketch-map",
-      "ar": "1700/2338",
-      "c": "The sitemap."
-    },
-    {
-      "v": "rafi-home",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "The homepage film."
-    },
-    {
-      "v": "rafi-about",
-      "sm": 1,
-      "ar": "16/9",
-      "c": "From the About film."
-    },
-    {
-      "i": "rafi-journal-1",
-      "ar": "612/792",
-      "c": "A cover for his published research."
-    },
-    {
       "i": "rafi-post-1",
       "ar": "4/5",
       "c": "A post for social."
     }
-  ]
+  ],
+  "tile": {
+    "bg": "#5b666b",
+    "ink": "#ffffff"
+  }
 }
