@@ -39,11 +39,11 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The changing word
 
-Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift.
+Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift. The changing word is set in Saans Medium, the heaviest weight in GoodPoint's Displaay license, and everything else is Regular.
 
 An earlier version, where the letters break into tiny squares that cross over and gather into the new word, is kept in the same file. Add `?letters=particles` to the homepage address to see it. To use it on the site, change `letters` to `particles` where `js/app.js` sets `word`.
 
-The squares are drawn from `fonts/saans-outlines.json`. If the font changes and you want to use them, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
+The squares are drawn from `fonts/saans-outlines.json`, which is Regular, so remake it from Medium before using them. If the font changes and you want to use them, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
 
 ## Changing things by hand
 

@@ -74,20 +74,20 @@ const GREY = ['#f3f3f3', '#e8e8e8', '#dcdcdc', '#f9f9f9'], plain = b => !b.film 
 function tint(list) { const done = []; for (const b of list) { if (b.bg === '#000' || !plain(b)) continue; const used = done.filter(o => edge(b, o)).map(o => o.bg), k = b.x + b.y; b.bg = [0, 1, 2, 3].map(i => i < 3 ? GREY[(k + i) % 3] : GREY[3]).find(g => !used.includes(g)) || GREY[k % 3]; done.push(b); } return list; }
 
 /* ---- laying a page */
-let first = true, word = null, came = null;                                                      // came: the page the tiles on the board belong to
-function lay(list, { from, scroll = 0, slow = 1 } = {}) {
+let first = true, word = null, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
+function lay(list, { from, scroll = 0, slow = 1, seen } = {}) {
   tint(list);
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? (C - (x0 + x1)) / 2 * U : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * U) / 2) - y0 * U : m, H = home ? Math.max(innerHeight, (y1 - y0) * U + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * U), Math.round(oy + b.y * U), b.w * U, b.h * U];
+  const ox = home && !tall ? (C - (x0 + x1)) / 2 * U : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * U) / 2) - y0 * U : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * U + m * 2) : y1 * U + m * 2 + U; const box = b => [Math.round(ox + b.x * U), Math.round(oy + b.y * U), b.w * U, b.h * U];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds);
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
   for (const b of list) {
     if (next.has(b.id)) console.error('two tiles called ' + b.id);
     const o = { b, side: far.get(b)?.side }, w = was.get(b.id), [x, y, W, h] = box(b); next.set(b.id, o);
-    if (!w) { o.e = el(b); board.append(o.e); }
+    if (!w) { o.e = el(b); board.append(o.e); o.shown = !!seen?.has(b.id); }
     else {
       /* the same thing on both pages: the tile itself carries on. If it shows something else now, the new face waits underneath, fully drawn, and the old one fades off it */
       o.e = w.e; const old = w.e.firstChild, turn = !same(w.b, b); if (turn || kind(b).toUpperCase() !== w.e.tagName) {
@@ -98,7 +98,7 @@ function lay(list, { from, scroll = 0, slow = 1 } = {}) {
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px');
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate([{ transform: `translate(${X}px,${Y + s1}px)`, width: A + 'px', height: Z + 'px' }, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px' }], { duration: 900 * slow, easing: GLIDE }).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(14, far.get(b)?.n ?? 6) * 70 * slow; }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : Math.min(14, far.get(b)?.n ?? 6) * 70 * slow; }
   }
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
@@ -153,7 +153,12 @@ board.addEventListener('click', async e => {
 });
 function grow() { lay(PAGES.contact(), { scroll: scrollY }); const n = live.get('q' + answers.length)?.e; if (n) { const bottom = Math.max(...[...live.values()].map(o => o.b.y + o.b.h)) * U; if (bottom - scrollY > innerHeight) scrollTo({ top: bottom - innerHeight + 48, behavior: calm ? 'auto' : 'smooth' }); } }
 addEventListener('keydown', e => { if (e.key === 'Escape' && at !== '' && !D.edit) go('', 'logo'); });
-let rt = 0, rw = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === rw && at !== '') return; rw = innerWidth; measure(); for (const o of live.values()) o.e.remove(); live = new Map(); first = true; delete board.dataset.ran; lay(PAGES[at](), { scroll: scrollY }); }, 120); });
+/* a phone's address bar hides and shows as you scroll, which changes the height of the window and nothing else, so the board has to sit still for it.
+   Only a new width lays the tiles again, and the ones already seen are simply there. A new height at most moves home back to the middle */
+let rt = 0, rw = root.clientWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+  if (root.clientWidth === rw) { if (at === '' && !(tall && laid) && Math.max(innerHeight, deep) !== board.offsetHeight) lay(PAGES[''](), { scroll: scrollY }); return; }
+  rw = root.clientWidth; measure(); const seen = new Set([...live.values()].filter(o => o.shown).map(o => o.b.id)); for (const o of live.values()) o.e.remove(); live = new Map(); first = true; delete board.dataset.ran; lay(PAGES[at](), { scroll: scrollY, seen });
+}, 120); });
 
 /* ---- in the editor: tiles grow with their words, and one that can't is outlined so it's clear the words won't fit */
 function over() { for (const o of live.values()) { const p = o.e.querySelector('.p:not(.c):not(.fig)'); if (!p) continue; const r = document.createRange(); r.selectNodeContents(p); const T = o.e.getBoundingClientRect(), R = r.getBoundingClientRect(); o.e.classList.toggle('full', R.height > 0 && (R.bottom > T.bottom + 1 || R.right > T.right + 1)); } }
@@ -162,5 +167,5 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await document.fonts.ready; history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); sheen();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('500 1em GP').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); sheen();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };
