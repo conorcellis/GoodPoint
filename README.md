@@ -26,11 +26,13 @@ New photos, films, logos and essay figures are added through chat with Claude, t
 
 ## The changing word in the headline
 
-Write a word group in braces in the homepage headline, like `A {creative|technology} company`. On the site the word changes into the next one (`morph.js`): the letters they share slide to their new places and the rest float up and away; screen readers and search engines read "creative and technology". The editor shows the braces so the words can be changed as text.
+Write a word group in braces in the homepage headline, like `A {creative|technology} company`. On the site the word changes into the next one (`headline.js`): the letters both words share step to their new places, the others break into tiny pixels that rise and fall, and the new letters gather out of pixels in colours taken from the clips on screen, then snap into place and turn black. Screen readers and search engines read "creative and technology". The editor shows the braces so the words can be changed as text.
 
-The letters are placed with the spacing and kerning in `fonts/saans-outlines.json`, made from the same Saans file the page uses. Each word's colour is `--mw-0`, `--mw-1`… on `.mw` in index.html. If the site's font changes, remake it with `python3 tools/saans-outlines.py <font.ttf> fonts/saans-outlines.json` (needs fonttools and uharfbuzz; decompress a woff2 to ttf first). It covers a–z, A–Z, 0–9 and a few marks; a word with any other character stays still.
+The letters are drawn from `fonts/reckless-m-outlines.json` and `fonts/saans-outlines.json`. If a font changes, remake its file with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz; decompress a woff2 to ttf first). They cover a–z, A–Z, 0–9 and a few marks; a word with any other character stays still.
 
-Three other ways of changing the word are up for comparison in `word.js`: `?word=fold`, `?word=serif` and `?word=window` (`?word=now` is `morph.js`). `serif` uses `fonts/reckless-saans.json`, made by `python3 tools/serif-sans.py fonts/reckless-m-outlines.json fonts/saans-outlines.json fonts/reckless-saans.json`. `window` borrows a clip from the band through the handle `carousel()` returns.
+The hero's layout is `.field-arch` in index.html: `--peek` is how much of the clips shows at the foot of the first screen, `--clip` their height, `--drop` how far the arch falls by the sides (the script next to `carousel()` uses the same figure).
+
+Three other ways of changing the word are up for comparison in `word.js`: `?word=fold`, `?word=serif` and `?word=window` (`?word=now` is the earlier `morph.js`). `serif` uses `fonts/reckless-saans.json`, made by `python3 tools/serif-sans.py fonts/reckless-m-outlines.json fonts/saans-outlines.json fonts/reckless-saans.json`. `window` borrows a clip from the band through the handle `carousel()` returns.
 
 ## Changing things by hand
 

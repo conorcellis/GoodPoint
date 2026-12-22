@@ -1,12 +1,14 @@
 // A carousel of short clips that turns by itself. Clips come forward clear and large, then go small, pale and soft as they move
 // away, and each one melts into another clip when it ends. A sideways drag or swipe spins it.
 // Use: carousel(canvasElement, [{ src, d, x, y, g }], { look, words, middle, scroll }). d is the length in seconds, x and y say where the
-// subject sits (0 to 1), and clips that share a g are never on screen together. look is 'ring', which circles the text, 'arc', a ring
+// subject sits (0 to 1), and clips that share a g are never on screen together. look is 'arch', a row that rides over a shallow arch and
+// fills the canvas from the top, given arch() = { top, h, drop }; 'ring', which circles the text, 'arc', a ring
 // seen from above that turns in the space under a headline, 'band', a staggered row of clips that drifts sideways, or
 // 'ribbon', a row that glides past. words() returns the height of the text in pixels; middle() the centre line of the ribbon;
 // scroll() the page's scroll position, so scrolling spins it faster.
 // Returns a handle: pick(x) finds a window near x that is free to leave the row, and guest = { i, kx, ky, kh, to } takes window i toward
 // to (centre and size, in the canvas's own pixels), by kx sideways and in width, ky up and down, kh in height. A guest is drawn above the headline.
+// shown() lists the stills of the clips now on screen, [{ img, x }], left to right in no particular order.
 
 const VS = `#version 300 es
 in vec2 a; uniform vec4 box; uniform vec2 res; out vec2 px;
@@ -88,7 +90,7 @@ export function carousel(cv, clips, opt = {}) {
 
   // ---- the clips
   const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), deck = [], ready = [], slots = [];
-  const L = opt.look || 'ring', ring = L === 'ring' || L === 'arc', arc = L === 'arc', band = L === 'band', SHAPE = [.68, .8, .5625, .74, .92, .62, .8, .6], GROW = [1, .84, .95, .78, .74, 1, .78, .92], MELT = 1.7;
+  const L = opt.look || 'ring', ring = L === 'ring' || L === 'arc', arc = L === 'arc', arch = L === 'arch', band = L === 'band' || arch, SHAPE = [.68, .8, .5625, .74, .92, .62, .8, .6], GROW = [1, .84, .95, .78, .74, 1, .78, .92], MELT = 1.7;
   const live = () => [...ready, ...slots.flatMap(s => [s.a, s.b])].filter(Boolean);
   function deal() {                                                           // every clip gets its turn; one that has to wait, because its twin is showing, goes to the front of the line
     const shuffled = () => clips.filter(c => !deck.includes(c)).map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -129,9 +131,9 @@ export function carousel(cv, clips, opt = {}) {
   /* the band is one row, the same gap between every pair of windows: each slot's width is fixed, so the row's length L is too */
   let lay = null;
   const band_ = () => {
-    const w = cv.clientWidth, bh = opt.middle?.()[1] || 300, key = w + '|' + bh; if (lay?.key === key) return lay;
+    const w = cv.clientWidth, bh = arch ? opt.arch().h : opt.middle?.()[1] || 300, key = w + '|' + bh; if (lay?.key === key) return lay;
     const G = Math.max(14, Math.min(30, w * .02)), hs = [], ws = [], at = []; let L = 0;
-    for (let i = 0; i < N; i++) { const hh = Math.min(bh * TALL[i % 10] * 1.32, small() ? w * .62 / SHAPE[i % 8] : 1e9); hs.push(hh); ws.push(hh * SHAPE[i % 8]); at.push(L + ws[i] / 2); L += ws[i] + G; }
+    for (let i = 0; i < N; i++) { const hh = arch ? bh : Math.min(bh * TALL[i % 10] * 1.32, small() ? w * .62 / SHAPE[i % 8] : 1e9); hs.push(hh); ws.push(hh * SHAPE[i % 8]); at.push(L + ws[i] / 2); L += ws[i] + G; }
     return lay = { key, hs, ws, at, L };
   }, bandGap = () => band_().L / N, arcRx = () => small() ? cv.clientWidth * .58 : Math.min(cv.clientWidth * .4, 820);
   function spot(i) {
@@ -142,6 +144,11 @@ export function carousel(cv, clips, opt = {}) {
       const [cy, bh] = opt.middle?.() || [h * .65, h * .5], a = (i + far) / N * Math.PI * 2, z = Math.sin(a), near = (z + 1) / 2;
       const big = Math.min(bh * (small() ? .66 : .8), w * (small() ? .66 : .3)), hh = big * GROW[i % 8] * mix(.4, 1, near ** 1.2), ry = Math.max(bh * .5 - big * .46, bh * .12);
       return { x: w / 2 + Math.cos(a) * arcRx(), y: cy + z * ry + bob, w: hh * SHAPE[i % 8], h: hh, haze: .82 * (1 - near) ** 1.05, z, tilt: -Math.cos(a) * .035 * near };
+    }
+    if (arch) {
+      /* the arch: one row of clips of the same height riding over the top of a very large wheel, each leaning with the curve */
+      const { top, h: hh, drop } = opt.arch(), B = band_(), X = (((B.at[i] - far * B.L / N) % B.L) + B.L) % B.L - B.L / 2, R = (w / 2) ** 2 / (2 * drop), a = X / (R - hh * .8), t = Math.abs(X) / (w / 2);
+      return { x: w / 2 + Math.sin(a) * (R - hh / 2), y: top + R - Math.cos(a) * (R - hh / 2), w: hh * SHAPE[i % 8], h: hh, haze: ease((t - .8) / .7) * .5, z: -t, tilt: a };
     }
     if (band) {
       /* the band: clips of different heights at different rises, all clear, drifting sideways and fading only at the edges */
@@ -251,5 +258,6 @@ export function carousel(cv, clips, opt = {}) {
     const w = cv.clientWidth, free = row.filter(p => p.s.a?.ar && p.s.show >= 1 && !p.s.b && p.x - p.w / 2 > -p.w * .35 && p.x + p.w / 2 < w + p.w * .35), long = free.filter(p => p.s.a.left > 2.2);
     return (long.length ? long : free).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]?.i ?? -1;
   };
+  api.shown = () => row.filter(p => p.s.a?.img && p.s.show > .3 && p.haze < .5 && p.x > 0 && p.x < cv.clientWidth).map(p => ({ img: (p.s.melt > .5 && p.s.b?.img) || p.s.a.img, x: p.x }));
   return api;
 }

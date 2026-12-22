@@ -1,4 +1,4 @@
-// Tests for the changing word in the headline, on the real homepage. ?word=fold, ?word=serif, ?word=window; ?word=now is morph.js.
+// Tests for the changing word in the headline, on the real homepage. ?word=fold, ?word=serif, ?word=window; ?word=now is morph.js. All of them use the band hero.
 // fold:   the line is a pleated sheet with one word on each side of every fold. Which one you read depends on where you stand, so it
 //         turns as someone would walk past it, and follows the pointer.
 // serif:  "creative" sets the whole line in Reckless, "technology" sets it in Saans. Every letter changes from one into the other as the
@@ -6,56 +6,7 @@
 // window: a clip from the band rises into the line and takes the word's place, then drops back and the next word is behind it.
 // Use: treat(name, h1, words, field). field() is the carousel's handle once it is running. Returns a function that puts everything back.
 
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
-const io = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);          // slow, quick, slow
-const soft = t => (t = clamp(t), t * t * (3 - 2 * t)), out = t => 1 - (1 - clamp(t)) ** 4;
-const small = () => innerWidth <= 600;
-const SERIF = '"GP Reckless",Georgia,serif', SANS = '"GP",system-ui,sans-serif';
-const got = {}, json = n => got[n] ||= fetch(`fonts/${n}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status));
-
-/* where every letter of the line sits, for a given word and setting, read from the page itself so it wraps and kerns as real type does.
-   how: 'mix' (the word in Saans, the rest in Reckless, as the page is), 'serif' or 'sans' (the whole line in one face) */
-const probe = document.createElement('canvas').getContext('2d');
-function read(h1, word, how) {
-  const mw = h1.querySelector('.mw'), t = mw.querySelector('.mw-t'), was = [t.textContent, mw.style.cssText, h1.style.cssText];
-  mw.style.width = ''; t.textContent = word;
-  if (how === 'serif') Object.assign(mw.style, { fontFamily: SERIF, letterSpacing: '-.03em' });
-  if (how === 'sans') { Object.assign(h1.style, { fontFamily: SANS, letterSpacing: '-.05em' }); Object.assign(mw.style, { fontFamily: SANS, letterSpacing: '-.05em' }); }
-  const box = h1.getBoundingClientRect(), fs = parseFloat(getComputedStyle(h1).fontSize), L = [], r = document.createRange();
-  const walk = (n, inside) => {
-    if (n.nodeType === 1) { if (!n.classList.contains('vh') && !n.classList.contains('mw-l')) for (const c of n.childNodes) walk(c, inside || n === mw); return; }
-    if (n.nodeType !== 3) return;
-    const face = how === 'mix' ? (inside ? 'sans' : 'serif') : how; probe.font = `400 100px ${face === 'sans' ? SANS : SERIF}`;
-    const down = probe.measureText('x').fontBoundingBoxDescent / 100 * fs;
-    for (let i = 0; i < n.data.length; i++) { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getClientRects()[0]; if (!b) continue; const ch = n.data[i]; if (/\s/.test(ch) && b.width < 1) continue; L.push({ ch, x: b.left - box.left, y: b.bottom - box.top - down, w: b.width, face, inside, space: /\s/.test(ch) }); }
-  };
-  for (const c of h1.childNodes) walk(c, false);
-  t.textContent = was[0]; mw.style.cssText = was[1]; h1.style.cssText = was[2];
-  const ys = [...new Set(L.map(l => Math.round(l.y / fs * 2)))]; L.forEach(l => { l.line = ys.indexOf(Math.round(l.y / fs * 2)); });
-  return { L, fs, box, deep: Math.max(...L.map(l => l.y)) + fs * .3 };       // deep: the foot of the lowest line, descenders and all
-}
-const shapes = {};                                                            // a letter as a path, one unit to the em
-function shape(F, face, ch) { return shapes[face + ch] ||= (() => { const g = F[face].g[ch], p = new Path2D(), k = 1 / F[face].upm; for (const r of g?.[1] || []) { for (let i = 0; i < r.length; i += 2) p[i ? 'lineTo' : 'moveTo'](r[i] * k, -r[i + 1] * k); p.closePath(); } return p; })(); }
-
-/* a canvas laid over the headline, with room round it for letters that leave the line */
-function sheet(h1, padX = .3, padY = .35) {
-  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;pointer-events:none;left:0;top:0;z-index:1;animation:none'; h1.after(cv);   // beside the headline, not in it: the band measures the headline's contents
-  const S = { cv, g, D: 1, px: 0, py: 0, w: 0, h: 0, fit(fs, w, h) { S.D = Math.min(devicePixelRatio || 1, 2); S.px = Math.ceil(fs * padX); S.py = Math.ceil(fs * padY); S.w = w + S.px * 2; S.h = h + S.py * 2; cv.width = Math.round(S.w * S.D); cv.height = Math.round(S.h * S.D); Object.assign(cv.style, { width: S.w + 'px', height: S.h + 'px', left: h1.offsetLeft - S.px + 'px', top: h1.offsetTop - S.py + 'px' }); } };
-  return S;
-}
-const ink = el => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000';
-
-/* a clock shared by the three: waits for the opening, runs only while the headline can be seen, and changes on a tap */
-function cycle(h1, hold, first, change) {
-  let seen = true, timer = 0, busy = false, dead = false;
-  const next = ms => { clearTimeout(timer); if (!dead) timer = setTimeout(() => { timer = 0; if (seen && !document.hidden) go(); }, ms); };
-  const go = async () => { if (busy || dead) return; busy = true; clearTimeout(timer); timer = 0; try { await change(); } finally { busy = false; } next(hold); };
-  const io_ = new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; if (seen && !timer && !busy) next(700); }); io_.observe(h1);
-  const vis = () => { if (!document.hidden && seen && !timer && !busy) next(700); }; document.addEventListener('visibilitychange', vis);
-  const tap = () => go(); h1.addEventListener('click', tap); next(first);
-  return { stop() { dead = true; clearTimeout(timer); io_.disconnect(); document.removeEventListener('visibilitychange', vis); h1.removeEventListener('click', tap); }, get busy() { return busy; }, wait: next, get dead() { return dead; } };
-}
-const run = (ms, f, dead) => new Promise(done => { const t0 = performance.now(); requestAnimationFrame(function step(now) { const t = clamp((now - t0) / ms); f(t); if (t < 1 && !dead?.()) requestAnimationFrame(step); else done(); }); });
+import { clamp, mix, io, soft, out, small, json, read, shape, sheet, ink, cycle, run } from './headline.js';
 
 /* ---------------------------------------------------------------- fold */
 async function fold(h1, words, F) {

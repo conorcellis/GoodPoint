@@ -20,7 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Open Fields Alliance","headline":"A new website for LGBTQ+ people in food and agriculture, launched with their new name.","description":"Cultivating Change Foundation supports LGBTQ+ people in food and agriculture. They were about to become Open Fields Alliance, and the new name needed a website to carry it, live in time for their Summit in October. The old site had grown to about seventeen pages, and programs, events, and ways to join were hard to find. We rebuilt the site around one line, “You belong in agriculture,” and folded those pages into seven. The homepage leads with the community, and each program has its own color. Along the way we moved their email from Campaign Monitor to Mailchimp, designed branded templates and a welcome sequence, and connected event registrations to their mailing list. In 2027 we stay on as their communications partner, setting strategy and planning the year with them.","url":"https://goodpoint.nyc/work/open-fields-alliance","image":"https://goodpoint.nyc/media/work-ofa.webp","creator":{"@type":"Organization","name":"GoodPoint","url":"https://goodpoint.nyc"},"keywords":"Website, Communications Strategy, Email Marketing"}</script>
 <meta name="claude:search" content="A quiet holding site for a New York creative studio in black, white and soft grey, set in one sans. Get in touch, at the far right of the header, opens a short project form that floats over the page. Short looping films show client work; clicking one carries the film into its case study page, with a write-up, stills and a next project. Below sit client logos and an Ideas carousel of square cards with soft moving gradients.">
 <script>(function(){var d=document.documentElement;d.classList.add('js');})()</script>
-<script>/* the band's large headline from the first paint, on the homepage; the field script further down corrects this if the clips can't run */(function(){var d=document.documentElement,h=(/[?&]hero=([a-z]+)/.exec(location.search)||[])[1]||'band';if(/\/(index\.html)?$/.test(location.pathname)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(/^(band|arc|strip)$/.test(h))d.classList.add('field-on','field-ribbon','field-below');else if(/^(walk|sheet|slip)$/.test(h))d.classList.add('field-below','scene-on')}})()</script>
+<script>/* the large headline from the first paint, on the homepage; the field script further down corrects this if the clips can't run */(function(){var d=document.documentElement,q=location.search,h=(/[?&]hero=([a-z]+)/.exec(q)||[])[1]||(/[?&]word=/.test(q)?'band':'arch');if(/\/(index\.html)?$/.test(location.pathname)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(/^(arch|band|arc|strip)$/.test(h)){d.classList.add('field-on','field-ribbon','field-below');if(h==='arch')d.classList.add('field-arch')}else if(/^(walk|sheet|slip)$/.test(h))d.classList.add('field-below','scene-on')}})()</script>
 <style>
 /*
 VOICE: a hand-made early web page with one well-made machine on top of it.
@@ -271,7 +271,7 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   }
   </style>
   <style>
-  /* the field: a slow carousel of short clips. The band (the default) drifts under a very large headline; the ring (?hero=ring) turns around the statement; the ribbon (?hero=ribbon) glides above it.
+  /* the field: a slow carousel of short clips. The arch (the default) peeks up under a very large headline; the band (?hero=band) drifts below it; the ring (?hero=ring) turns around the statement; the ribbon (?hero=ribbon) glides above it.
      The pile below stays for people who ask for less motion and for browsers without WebGL */
   .fold{position:relative}
   .field{display:none}
@@ -310,7 +310,20 @@ footer.sitefoot{text-align:center;padding:280px 0 120px}
   .field-below .fold>h1.big{order:-1;left:calc(50% - 50vw + 24px);translate:none;width:calc(100vw - 48px);margin:0;text-align:left;font-size:min(9.2vw,190px);line-height:.98;letter-spacing:-.03em}
   .field-below .pile{margin:4svh 0 0;width:100vw}
   @media (max-width:600px){.field-below .fold{padding-top:calc(72px + 6svh);--ph:max(300px,calc(100svh - 72px - 6svh - 2.2 * min(14vw,64px) - 5svh))}.field-below .fold>h1.big{left:0;width:auto;margin:0 18px;font-size:min(14vw,64px);line-height:1}}
-  /* the flat ring (the default on wider screens): the statement small, at reading size, in the middle of the ring */
+  /* the arch hero (the default): the statement in the middle of the screen, a little above centre, where the eye lands. On wider screens the clips only
+     just show at the foot of it, over a shallow arch, and come up in full as you scroll: --peek is how much shows in the middle, --clip a clip's height,
+     --drop how far the arch falls by the sides. On phones the statement is centred above the strip of clips */
+  .field-arch .fold{--peek:clamp(96px,17svh,190px);--clip:clamp(260px,48svh,540px);--drop:4.3vw}
+  .field-arch .fold>h1.big{text-align:center;text-wrap:nowrap}
+  @media (min-width:601px){
+    .field-arch .fold{display:block;padding:0;min-height:0;height:calc(100vh - var(--peek) + var(--clip) + var(--drop) + 70px);height:calc(100svh - var(--peek) + var(--clip) + var(--drop) + 70px)}
+    .field-arch .fold>h1.big{position:absolute;left:calc(50% - 50vw);width:100vw;height:auto;top:calc(43vh - .49em);top:calc(43svh - .49em)}
+    .field-arch .field{top:auto;bottom:0;height:calc(60px + var(--clip) + var(--drop) + 70px)}
+    .field-arch .pile{display:none}
+    .field-arch .trusted{margin-top:90px}
+  }
+  @media (max-width:600px){.field-arch .fold{padding-top:calc(72px + 9svh)}.field-arch .fold>h1.big{text-wrap:wrap}}
+  /* the flat ring: the statement small, at reading size, in the middle of the ring */
   </style>
   <div class="fold">
   <canvas class="field" id="field" role="img" aria-label="Short silent clips of New York and life at GoodPoint"></canvas>
@@ -653,7 +666,7 @@ if(filmTest){document.documentElement.classList.add('film');const w=document.que
 const sceneName=new URLSearchParams(location.search).get('hero'),sceneTest=['walk','sheet','slip'].includes(sceneName)&&!reduce&&!!$('#home')&&!$('#home').hidden;
 if(sceneTest){const fold=$('#home .fold'),st=document.createElement('div'),sc=document.createElement('div');st.className='hs-stage';sc.className='hs-scene';fold.prepend(st);st.append($('#home .fold>h1'),sc);
   Promise.all([import('./scenes.js'),fetch('media/ambient/clips.json?v=3').then(r=>r.json())]).then(([m,l])=>m.scene(sceneName,st,sc,l))}
-/* ?word=fold, ?word=serif, ?word=window try other ways of changing the word in the headline (word.js), with a switch to compare them; ?word=now is the current one */
+/* the changing word (headline.js). ?word=fold, ?word=serif, ?word=window try other ways of changing it, on the band hero (word.js), with a switch to compare them; ?word=now and the older test heroes use morph.js */
 const wordQ=new URLSearchParams(location.search).get('word'),wordTest=!!wordQ&&!filmTest&&!sceneTest&&!reduce&&!!$('#home')&&!$('#home').hidden;let fieldRun=null;
 if(wordTest){const h=$('#home .fold>h1'),w=h.querySelector('.mw[data-words]'),list=w.dataset.words.split('|'),live=wordQ!=='now';if(live)w.removeAttribute('data-words');
   const sw=document.createElement('div');sw.className='lettest';for(const[k,n]of[['now','Now'],['fold','Fold'],['serif','Serif'],['window','Window']]){const b=document.createElement('button');b.textContent=n;b.dataset.w=k;b.setAttribute('aria-pressed',String(k===wordQ));sw.append(b)}document.body.append(sw);
@@ -661,11 +674,14 @@ if(wordTest){const h=$('#home .fold>h1'),w=h.querySelector('.mw[data-words]'),li
   let undo=null,turn=0;const show=async k=>{const n=++turn;[...sw.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===k)));const m=await import('./word.js');await opened;if(n!==turn)return;undo?.();undo=null;const u=await m.treat(k,h,list,()=>fieldRun);if(n!==turn)u?.();else undo=u};
   sw.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.w;if(!k)return;const u=new URL(location);u.searchParams.set('word',k);if(!live||k==='now')location.href=u;else{history.replaceState(history.state,'',u);show(k)}});
   if(live)show(wordQ)}
+if(!wordQ&&!filmTest&&!sceneTest&&!reduce&&/^(arch|)$/.test(new URLSearchParams(location.search).get('hero')||'')){const h=$('#home .fold>h1'),w=h.querySelector('.mw[data-words]'),root=document.documentElement;if(w){const list=w.dataset.words.split('|');w.removeAttribute('data-words');
+  const opened=new Promise(r=>{const ok=()=>root.classList.contains('field-in');if(ok())return r();const mo=new MutationObserver(()=>{if(ok()){mo.disconnect();r()}});mo.observe(root,{attributes:true,attributeFilter:['class']});setTimeout(r,3500)});
+  import('./headline.js').then(m=>m.headline(h,list,{opened,clips:()=>fieldRun?.shown()})).catch(()=>{})}}
 const field=!filmTest&&!sceneTest&&!reduce&&!!document.createElement('canvas').getContext('webgl2');
-if(!field)document.documentElement.classList.remove('field-on','field-ribbon');   // no clips: the still pile shows under the headline
+if(!field)document.documentElement.classList.remove('field-on','field-ribbon','field-below','field-arch');   // no clips: the still pile shows under the headline
 if(field){
-  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero')||'band',below=['arc','band','strip'].includes(hero),look=hero==='arc'||hero==='band'?hero:hero==='ribbon'||hero==='strip'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // the band is the hero: the headline very large in Reckless, the clips drifting under it. ?hero=ring, orbit, arc and strip show the others
-  root.classList.add('field-on');root.classList.toggle('field-ribbon',look!=='ring');root.classList.toggle('field-below',below);   // the changing word is set in Saans, so its letters use Saans's spacing (fonts/saans-outlines.json); fonts/reckless-m-outlines.json is there for a Reckless wordroot.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
+  const root=document.documentElement,cv=$('#field'),sm=innerWidth<=600,hero=new URLSearchParams(location.search).get('hero')||(wordQ?'band':'arch'),below=['arch','arc','band','strip'].includes(hero),look=hero==='arch'&&sm?'band':hero==='arch'||hero==='arc'||hero==='band'?hero:hero==='ribbon'||hero==='strip'||sm?'ribbon':'ring',orbit=look==='ring'&&hero==='orbit';   // the band is the hero: the headline very large in Reckless, the clips drifting under it. ?hero=ring, orbit, arc and strip show the others
+  root.classList.add('field-on');root.classList.toggle('field-ribbon',look!=='ring');root.classList.toggle('field-below',below);root.classList.toggle('field-arch',hero==='arch');   // the changing word is set in Saans, so its letters use Saans's spacing (fonts/saans-outlines.json); fonts/reckless-m-outlines.json is there for a Reckless wordroot.classList.toggle('field-ring',look==='ring'&&!orbit);   // ?hero=orbit shows the tilted orbit with the large headline
   const words=()=>{const t=$('.fold>h1'),h=t.getBoundingClientRect(),p=$('.fold>p');return (p.offsetParent?p.getBoundingClientRect().bottom:h.bottom)-h.top+parseFloat(getComputedStyle(t).fontSize)*.26},   // with room for the descenders of g, y and p
       span=()=>{const r=document.createRange();r.selectNodeContents($('.fold>h1'));return r.getBoundingClientRect().width};   // how wide the statement actually runs, so the ring can pass around it
   /* scrolling spins the ring faster */
@@ -674,7 +690,7 @@ if(field){
     if(below){const g=document.createRange();g.selectNodeContents($('.fold>h1'));const t=g.getBoundingClientRect().bottom-f.top+innerHeight*.03,b=f.height-innerHeight*.04;return [(t+b)/2,(b-t)*.98]}   // the space between the headline and the bottom of the screen
     return [q.top-f.top+q.height/2,q.height*.94]};
   Promise.all([import('./carousel.js'),fetch('media/ambient/clips.json?v=3').then(r=>r.json()),document.fonts.ready]).then(([m,list])=>
-    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).then(f=>{fieldRun=f}).catch(()=>root.classList.remove('field-on','field-ribbon','field-below'));
+    m.carousel(cv,list.map(c=>({...c,src:`media/ambient/${c.f}${sm?'-sm':''}.mp4`,still:`media/ambient/${c.f}.jpg`})),{look,words,span,middle,scroll,arch:()=>{const drop=innerWidth*.043;return{top:60,h:cv.clientHeight-130-drop,drop}},front:orbit&&(()=>{const f=document.createElement('canvas');f.className='field-front';f.setAttribute('aria-hidden','true');cv.after(f);return f})(),fail:()=>root.classList.remove('field-on','field-ribbon','field-below','field-arch'),onIn:()=>root.classList.add('field-in')})||Promise.reject()).then(f=>{fieldRun=f}).catch(()=>root.classList.remove('field-on','field-ribbon','field-below','field-arch'));
   const atTop=()=>root.classList.toggle('field-top',scrollY<24&&!$('#home').hidden);atTop();addEventListener('scroll',atTop,{passive:true});
   new MutationObserver(atTop).observe($('#home'),{attributes:true,attributeFilter:['hidden']});
 }
