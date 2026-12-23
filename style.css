@@ -1,4 +1,4 @@
-/* GoodPoint. A white page, one square grid, one sans at one size. Colour comes only from the work */
+/* GoodPoint. A white page, one square grid, two typefaces at three sizes. Colour comes only from the work */
 @font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/saans-regular.woff2) format("woff2")}
 @font-face{font-family:"GPR";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/reckless-standard-m-regular.woff2) format("woff2")}
 :root{color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f7f6f4;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
@@ -44,13 +44,15 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .old{z-index:2;pointer-events:none}
 /* the logo is three quarters of its tile, on every screen, and stands on the same line as the menu's words */
 .mark{width:calc(var(--u)*.74);height:auto;fill:currentColor;overflow:visible;display:block;align-self:flex-start;margin-top:calc(1em - var(--u)*.1183)}
-/* two voices. Reckless (.r) says things: names, statements, questions, sized to fill the tile (fit, in app.js). Saans labels them.
+/* two voices. Reckless (.r) says things: names, statements, questions. Saans labels them. There are three sizes, 1em, 2em and 4em (SIZES, in app.js), and nothing in between.
    Whatever is chosen changes from Saans to Reckless, as the opening word does */
 .r{font-family:"GPR",Georgia,serif;font-size:calc(var(--t,var(--b,1))*1em);line-height:1.04;letter-spacing:-.012em;text-wrap:balance}
 .r.run{line-height:1.2;letter-spacing:-.004em;text-wrap:pretty}
+[data-size="1"]>.r{line-height:1.32;letter-spacing:0;text-wrap:pretty}
 .low{justify-content:flex-end}
-.v{font-family:"GPR",Georgia,serif;font-size:1.25em;line-height:1.16}
-.t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:"GPR",Georgia,serif;font-size:1.3em;line-height:1.05}
+.t[data-id=place] .p>p{white-space:nowrap}
+.v{font-family:"GPR",Georgia,serif;line-height:1.32}
+.t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:"GPR",Georgia,serif;}
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .facts{justify-content:flex-start;gap:.75em}
 .top{justify-content:flex-start}
@@ -60,16 +62,17 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 @media (hover:hover){.t.go:hover .shade{opacity:.09}.t:hover .cap{transform:none}.t.go:hover .u,.t.go:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 .t[data-id=mark] .shade,.t[data-id=end] .shade{display:none}
 /* the closing tile's words keep to the top half, clear of its button. That's two squares by one, flush in the corner. Under the pointer it turns over */
-.t[data-id=end] .p{bottom:calc(var(--u) + 2px);padding-bottom:0}.t[data-id=end] .p>p{white-space:nowrap}
-.act{position:absolute;right:2px;bottom:2px;width:calc(var(--u)*2);height:var(--u);display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-size:1.25em;transition:background-color .15s,color .15s}
+.t[data-id=end] .p{bottom:calc(var(--u) + 2px);padding-bottom:0}.t[data-id=end] .p>p{text-wrap:balance}
+.act{position:absolute;right:2px;bottom:2px;width:calc(var(--u)*2);height:var(--u);display:flex;align-items:center;justify-content:center;background:#000;color:#fff;transition:background-color .15s,color .15s}
 @media (hover:hover){.t[data-id=end]:hover .act{background:#fff;color:#000}}
 .t[data-id=end]:active .act,.t[data-id=end]:focus-visible .act{background:#fff;color:#000}
 .t.go:active .shade{opacity:.16}
 
 /* the opening tile and its changing word (headline.js) */
 .t[data-id=say]{user-select:none;-webkit-user-select:none}
-/* sized from the tile, so the longer word always just fits */
-.t[data-id=say] h1{position:relative;white-space:nowrap;font-family:"GPR",Georgia,serif;font-size:calc(var(--u)*.235)}
+/* twice the text size, on two lines, so the changing word always starts a line of its own */
+.gp-edit .t[data-id=say] h1{white-space:normal!important}
+.t[data-id=say] h1{position:relative;white-space:nowrap;font-family:"GPR",Georgia,serif;font-size:2em;line-height:1.04}
 /* its letters are always these spans, moving or not, so they never change hands. The clipped line is where they step in and out */
 /* the line is in Reckless and the changing word in Saans, a touch smaller so their lowercase letters match */
 .mw{position:relative;display:inline-block;white-space:nowrap;font-family:"GP",system-ui,sans-serif;font-size:.965em;line-height:1.37}
@@ -82,11 +85,11 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* one soft band of light, once, behind the words */
 .sheen{position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(100deg,transparent,rgb(255 255 255/.85) 50%,transparent);pointer-events:none}
 
-/* the essay */
-.read{position:relative;inset:auto;display:block;line-height:1.5;padding:calc(var(--u)*.2) calc(var(--u)*.22)}
-.read p,.read ul{font-family:"GPR",Georgia,serif;font-size:1.16em;line-height:1.42}
-.read h2{margin-bottom:.7em;font-size:2.1em;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
-.t[data-id=e0] .read>p:first-child,.t[data-id=e1] .read>p:first-child{font-size:1.7em;line-height:1.18}
+/* the essay. Its text never goes under 16px, even where the rest of the page is smaller */
+.read{font-size:max(1em,16px);position:relative;inset:auto;display:block;line-height:1.5;padding:calc(var(--u)*.2) calc(var(--u)*.22)}
+.read p,.read ul{font-family:"GPR",Georgia,serif;line-height:1.5}
+.read h2{margin-bottom:.7em;font-size:2em;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.t[data-id=e0] .read>p:first-child,.t[data-id=e1] .read>p:first-child{font-size:2em;line-height:1.18}
 .read p+p,.read ul+p,.read p+ul{margin-top:1em}
 .read ul{padding-left:1.1em}
 .read a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}

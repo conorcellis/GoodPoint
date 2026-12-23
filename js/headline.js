@@ -162,7 +162,7 @@ export function letters(h1, words, cur = 0) {
     await run(STEP, T => {
       if (dead) return;
       put(after, dw * ride(wide ? T / .5 : (T - .25) / .55), 0);
-      for (const m of move) { const w = ride((T - .06) / .6); put(m.e, (m.b.x - m.l.x) * w, -Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1)); }
+      for (const m of move) { const w = ride((T - .06) / .6); put(m.e, (m.b.x - m.l.x) * w, Math.sin(Math.PI * w) * fs * (m.over ? .72 : .1)); }       // under the line, since there are words above it
       gone.forEach((g, n) => put(g.e, 0, g.up * ride((T - n * .02) / .36) * fs * 1.1));
       for (const f of fresh) put(f.e, 0, f.up * (1 - ride((T - .2 - .34 * (f.l.x / span)) / .44)) * fs * 1.1);
     }, () => dead); if (dead) return;

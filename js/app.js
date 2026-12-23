@@ -14,15 +14,15 @@ const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less
 const SIGN = mark(less), CLOSE = mark(less, COLORS.length - 1);     // the closing tile has a gradient of its own
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
-/* ---- the grid, in whole pixels so tiles meet exactly. Type is a seventh of a tile, a little more on small screens */
+/* ---- the grid, in whole pixels so tiles meet exactly. The text size is a seventh of a tile in whole pixels, a little more on small screens. The other two sizes are twice and four times that (SIZES) */
 /* on a screen scaled by a fraction (125%, 150%, 175%) every edge has to land on a whole pixel of the screen, or a pale line shows between tiles. So there the grid counts in twos or fours */
 const unit = () => [1, 2, 4].find(m => Math.abs(m * devicePixelRatio - Math.round(m * devicePixelRatio)) < .001) || 1, down = v => Math.floor(v / unit()) * unit(), near = v => Math.round(v / unit()) * unit();
-function measure() { tall = innerWidth < 1000; const C = tall ? 4 : 12, m = innerWidth <= 600 ? 12 : 24; U = Math.min(tall ? 180 : 150, (root.clientWidth - m * 2) / C); U = down(U); root.style.setProperty('--u', U + 'px'); root.style.setProperty('--fs', (tall ? clamp(U * .174, 15, 18) : clamp(U * .138, 13, 19)) + 'px'); board.style.width = C * U + 'px'; board.style.marginLeft = down((root.clientWidth - C * U) / 2) + 'px'; }
+function measure() { tall = innerWidth < 1160; const C = tall ? 4 : 12, m = innerWidth <= 600 ? 12 : 24; U = Math.min(tall ? 180 : 150, (root.clientWidth - m * 2) / C); U = down(U); root.style.setProperty('--u', U + 'px'); root.style.setProperty('--fs', (tall ? clamp(Math.round(U * .174), U < 84 ? 14 : 16, 18) : clamp(Math.round(U * .138), 13, 19)) + 'px'); board.style.width = C * U + 'px'; board.style.marginLeft = down((root.clientWidth - C * U) / 2) + 'px'; }
 /* how many squares tall a tile has to be to hold its words */
 function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; p.style.removeProperty('--t'); document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
 
 /* ---- pages and their addresses */
-const PAGES = { '': () => B.home(tall, D, laid, !!laid || clicks > 0), work: () => B.work(tall, D), ideas: () => B.ideas(tall, D), about: () => B.about(tall, D), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
+const PAGES = { '': () => B.home(tall, D, laid, !!laid || clicks > 0), work: () => B.work(tall, D, rows), ideas: () => B.ideas(tall, D, rows), about: () => B.about(tall, D, rows), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
 for (const k of D.order) { const p = 'work/' + D.cases[k].slug; PAGES[p] = () => B.project(k, tall, D, rows); NAMES[p] = D.cases[k].name; }
 for (const s in D.ideas) { const p = 'ideas/' + s; PAGES[p] = () => B.essay(s, tall, D, rows, E[s]); NAMES[p] = D.ideas[s].title; }
 const url = p => ROOT.pathname + p, here = () => { let h = decodeURIComponent(location.pathname); h = h.startsWith(ROOT.pathname) ? h.slice(ROOT.pathname.length) : ''; h = h.replace(/\.html$/, '').replace(/\/$/, '').replace(/^index$/, ''); if (!(h in PAGES)) { laid = B.STEPS; return ''; } return h; };
@@ -32,7 +32,7 @@ async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s
 
 /* ---- one tile */
 const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square ${clicks > 1 ? 'once more' : 'again'}` : `${TAP} the square`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
-const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a)}<span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
+const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a.trimEnd())}<br><span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
 const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
@@ -60,7 +60,7 @@ if (GRAIN) {
 /* shown whole, with half a square on either side */
 const whole = b => b.w > b.h ? 'whole wide' : 'whole';
 function face(b) {
-  const i = document.createElement('div'); i.className = 'in'; const big = (n, base = 1) => ` class="r${n < 2 ? ' run' : ''}" data-fit="${n}" style="--b:${base}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
+  const i = document.createElement('div'); i.className = 'in'; const big = (n, run) => ` class="r${run ? ' run' : ''}" data-fit="${n}" style="--b:${n}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
   if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; if (b.whole) v.className = whole(b); i.append(v); }
   if (b.mark) i.append(SIGN.cv); if (b.cta !== undefined) i.append(CLOSE.cv);
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.strip ? ' strip' : '') + (b.whole ? ' ' + whole(b) : '') + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; if (b.strip) m.style.objectPosition = `calc(var(--w) * ${1 - b.strip}) 50%`; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
@@ -69,22 +69,24 @@ function face(b) {
   if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
   if (b.logo) h = `<svg class="mark" viewBox="0 0 128.85 21.2" aria-hidden="true">${MARK}</svg>` + (at === '' && !laid && !D.edit ? '<p class="g" data-hint></p>' : ''); else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
-  else if (b.cta !== undefined) h = `<p${big(3.9)}${ed('name')}>${esc(b.name)}</p>`;
-  else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2.7)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
+  else if (b.cta !== undefined) h = `<p${big(4)}${ed('name')}>${esc(b.name)}</p>`;
+  else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
-  else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(3.2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.base) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
+  else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.run) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
   if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined) i.insertAdjacentHTML('beforeend', `<span class="act"${ed('cta')}>${esc(b.cta)}</span>`); i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
 /* wait for a tile's picture before showing it, but never for long */
 const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 900))]) : null; };
 const now = () => new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }); setInterval(() => document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = now(); }), 5000);
 
-/* the large type grows until it fills its tile: the biggest size at which everything in the tile still fits */
+/* type doubles the way the tiles do. There are three sizes on the whole site: the text size, twice that, and four times that (16, 32 and 64 on a laptop).
+   A tile says the largest one it may use (`fit` in boards.js) and takes the first that holds all its words. Never add one in between */
+const SIZES = [4, 2, 1];
 function fit(e) {
   for (const p of e.querySelectorAll('.in:not(.old) > .p')) {
-    const R = [...p.querySelectorAll('[data-fit]')]; if (!R.length) continue; const c = getComputedStyle(p), room = p.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom), gap = parseFloat(c.rowGap) || 0, K = [...p.children];
-    const ok = t => { p.style.setProperty('--t', t); return K.reduce((s, k) => s + k.offsetHeight, gap * (K.length - 1)) <= room + 1 && R.every(r => r.scrollWidth <= r.clientWidth + 1); };
-    let a = .8, z = Math.max(...R.map(r => +r.dataset.fit)); if (ok(z)) continue; for (let i = 0; i < 7; i++) { const m = (a + z) / 2; ok(m) ? a = m : z = m; } ok(Math.floor(a * 50) / 50);
+    const R = [...p.querySelectorAll('[data-fit]')]; if (!R.length) continue; const c = getComputedStyle(p), room = p.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom), gap = parseFloat(c.rowGap) || 0, K = [...p.children], most = Math.max(...R.map(r => +r.dataset.fit));
+    const ok = t => { p.style.setProperty('--t', t); p.dataset.size = t; return K.reduce((s, k) => s + k.offsetHeight, gap * (K.length - 1)) <= room + 1 && R.every(r => r.scrollWidth <= r.clientWidth + 1); };
+    SIZES.filter(t => t <= most).some(ok);
   }
 }
 
