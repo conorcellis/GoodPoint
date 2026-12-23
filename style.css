@@ -136,4 +136,4 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .full::before{content:"";position:absolute;inset:0;border:2px solid #c8331f;z-index:4;pointer-events:none}
 
 /* the sound square on home */
-.speaker{position:absolute;inset:0;margin:auto;width:25%;height:25%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.sounding .speaker .no,html:not(.sounding) .speaker .yes{display:none}
+.speaker{position:absolute;inset:0 2px 2px 0;margin:auto;width:40%;height:40%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.sounding .speaker .no,html:not(.sounding) .speaker .yes{display:none}

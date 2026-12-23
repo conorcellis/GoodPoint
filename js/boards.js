@@ -102,14 +102,15 @@ export function home(tall, D, n, taps = 2) {
   /* the very first thing is the logo alone, filled by the moving mark. The first press slides the mark out from behind it, and the sound square follows. The second brings the line */
   const first = !n && !taps && [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, BACK), at(0, 0, 1, 1, { ...MARK, fill: 1 })]; if (first) return first;
   const steps = tall ? [
-    /* the sound square comes just after the mark. On a wide board it stays under the mark. On a phone it moves in among the pictures when the menu needs its place.
+    /* the sound square is the one tile smaller than the grid, half a square each way, because it's a control. It always sits in a corner between two others.
+       It comes just after the mark. On a wide board it stays under the mark. On a phone it moves in among the pictures when the menu needs its place.
        The menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */
-    [at(0, 0, 1, 1, LOGO), at(0, 0, 1, 1, BACK), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), !n && !D.edit && at(2, 0, 1, 1, SOUND)],
-    [...menu(1), !D.edit && at(1, 3, 1, 1, SOUND), at(2, 3, 2, 1, tab('contact'))],
+    [at(0, 0, 1, 1, LOGO), at(0, 0, 1, 1, BACK), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), !n && !D.edit && at(2, .5, .5, .5, SOUND)],
+    [...menu(1), at(1, 3, 2, 1, tab('contact')), !D.edit && at(3, 3.5, .5, .5, SOUND)],
     [film(2) && at(0, 4, 4, 2, film(2))],
     [film(0) && at(0, 6, 2, 2, film(0)), at(2, 6, 2, 2, HANDS), talk(D, 0, 8, 1)],
   ] : [
-    [at(3, 2, 1, 1, LOGO), at(3, 2, 1, 1, BACK), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), !D.edit && at(3, 4, 1, 1, SOUND)],
+    [at(3, 2, 1, 1, LOGO), at(3, 2, 1, 1, BACK), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), !D.edit && at(3.5, 4, .5, .5, SOUND)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
     [at(2, 3, 1, 1, tab('ideas')), at(5, 5, 1, 1, tab('about')), at(1, 4, 2, 4, HANDS)],
     [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6)],

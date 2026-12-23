@@ -114,7 +114,7 @@ Every page needs one main heading. If none of a page's tiles is an `h1`, `lay` i
 
 `js/sound.js` plays the site's few sounds. It's silent until someone turns it on, and their browser remembers the choice.
 
-The switch is a square with a speaker on it, on home only. It arrives on the first press, about a second after the moving mark comes out from behind the logo. On a wide screen it stays under the mark. On a phone it moves in among the pictures when the board opens.
+The switch is a square with a speaker on it, on home only. It's the one tile smaller than the grid, half a square each way, because it's a control and not content. It arrives on the first press, about a second after the moving mark comes out from behind the logo, and it always sits in the corner between two other tiles.
 
 Conor picked every sound, and each has one job:
 

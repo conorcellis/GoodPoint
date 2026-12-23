@@ -111,7 +111,7 @@ function spread(list, from) { const far = new Map(from.map(b => [b, { n: 0, side
 /* how a tile opens. It starts as one square, the one that touches its neighbour, and doubles until it's whole: one square, two, four, eight. The
    longer side goes first. Each doubling is a beat, and each beat ends on the grid. Closing is the same thing backwards */
 function unfold(b, side, by) {
-  const [sx, sy] = side || [0, -1], mid = (p, l, q, m) => by ? clamp(Math.max(p, q) - p, 0, l - 1) : 0, cx = sx < 0 ? 0 : sx > 0 ? b.w - 1 : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? b.h - 1 : mid(b.y, b.h, by?.y);
+  const [sx, sy] = side || [0, -1], mid = (p, l, q, m) => by ? clamp(Math.max(p, q) - p, 0, Math.max(0, l - 1)) : 0, cx = sx < 0 ? 0 : sx > 0 ? Math.max(0, b.w - 1) : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? Math.max(0, b.h - 1) : mid(b.y, b.h, by?.y);
   const cut = (c, s, l) => [Math.floor(c / s) * s, Math.min(l, Math.floor(c / s) * s + s)], shape = (p, q) => { const [a, c] = cut(cx, p, b.w), [d, e] = cut(cy, q, b.h); return [d / b.h, 1 - c / b.w, 1 - e / b.h, a / b.w]; };
   const css = v => ({ clipPath: `inset(${v.map(n => +(n * 100).toFixed(3) + '%').join(' ')})` }); let p = 1, q = 1; const one = shape(1, 1), none = [...one], K = [];
   if (sx < 0) none[1] = 1 - none[3]; else if (sx > 0) none[3] = 1 - none[1]; else if (sy > 0) none[0] = 1 - none[2]; else none[2] = 1 - none[0]; K.push(css(none), css(one));
@@ -146,7 +146,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - Math.ceil(y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), near(b.w * V), near(b.h * V)];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds); for (const k of list) if (k.back || (k.mark && k.fill)) far.set(k, far.get(list.find(b => b.logo)));     // what's behind the logo opens exactly as it does
  
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
