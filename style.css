@@ -135,7 +135,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 
 /* the sound square on home */
 .speaker{position:absolute;inset:0;margin:auto;width:25%;height:25%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.sounding .speaker .no,html:not(.sounding) .speaker .yes{display:none}
-.held .speaker .stop,html:not(.held) .speaker .go-on{display:none}.held .grain i{animation-play-state:paused}
-/* the switches for motion and sound. Plain words in the corner of the window, on the page's own white so they can be read over a picture */
-#corner{position:fixed;right:0;bottom:0;z-index:20;display:flex;background:var(--bg);padding:0 calc(8px + env(safe-area-inset-right)) env(safe-area-inset-bottom) 8px}#corner:not(:has(button:not([hidden]))){display:none}
-#corner button{min-width:44px;min-height:44px;padding:0 .5em;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}#corner button[hidden],.own-sound #sound,.own-pause #pause{display:none}.own-sound.own-pause #corner{display:none}#corner button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.held .grain i{animation-play-state:paused}
+/* the pause button: a small icon in the corner of the window. A thin edge of the page's white keeps it readable over a picture, and it can be pressed well outside its drawing */
+#pause{position:fixed;right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);z-index:20;width:44px;height:44px;padding:0;border:0;background:none;color:var(--g);cursor:pointer;display:grid;place-items:center}#pause[hidden]{display:none}#pause:hover,#pause:focus-visible{color:var(--ink)}#pause:focus-visible{outline:2px solid var(--ink);outline-offset:-8px}
+#pause svg{width:14px;height:14px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}#pause .halo{stroke:var(--bg);stroke-width:8}.held #pause .stop,html:not(.held) #pause .go-on{display:none}

@@ -46,13 +46,11 @@ export function hover(name, id, pan, e) {
   hovered = t; play(name, { pan }); if (now) now.soft = true;
 }
 
-/* the switch: a square on home, and words in the corner of the window everywhere else */
-let corner; export const isOn = () => on;
-function show() { document.documentElement.classList.toggle('sounding', on); if (corner) corner.textContent = on ? 'Sound on' : 'Sound off'; for (const b of [corner, document.querySelector('[data-id=sound]')]) b?.setAttribute('aria-pressed', on); }
+/* the switch is a square on home */
+export const isOn = () => on;
+function show() { document.documentElement.classList.toggle('sounding', on); document.querySelector('[data-id=sound]')?.setAttribute('aria-pressed', on); }
 export function toggle() { on = !on; show(); try { localStorage.setItem('gp-sound', on ? 'on' : 'off'); } catch { } if (on) start()?.then(() => play('on')); else ctx?.suspend(); }
-export function control(b) {
-  if (!b) return; corner = b; show(); b.hidden = false; if (on) load();
-  b.addEventListener('pointerenter', load, { once: true });
-  b.addEventListener('click', toggle);
+export function control() {
+  show(); if (on) load(); addEventListener('pointerover', e => { if (e.target.closest?.('[data-id=sound]')) load(); }, { passive: true });
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, start, { capture: true, passive: true });
 }

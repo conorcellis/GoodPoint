@@ -106,7 +106,7 @@ Phone pages are kept simple. The menu is one row of squares on every page, on pl
 
 ## Pausing
 
-Anything that moves by itself for more than five seconds has to have a way to stop it, for people who are distracted or made ill by motion. "Pause" sits beside the sound switch in the corner. On a wide screen, home has a square with a pause icon instead, under the sound square. It stops the films, their grain, the moving mark, and the figure in an essay, and the browser remembers. An essay's own script should check for the class `held` on `<html>` and stand still while it's there. For anyone whose device asks for less motion, nothing plays and there's no button.
+Anything that moves by itself for more than five seconds has to have a way to stop it, for people who are distracted or made ill by motion. A small pause icon sits in the corner of the window. It stops the films, their grain, the moving mark, and the figure in an essay, and the browser remembers. An essay's own script should check for the class `held` on `<html>` and stand still while it's there. For anyone whose device asks for less motion, nothing plays and there's no button.
 
 Every page needs one main heading. If none of a page's tiles is an `h1`, `lay` in `js/app.js` adds one that's only read aloud.
 
@@ -114,7 +114,7 @@ Every page needs one main heading. If none of a page's tiles is an `h1`, `lay` i
 
 `js/sound.js` plays the site's few sounds. It's silent until someone turns it on, and their browser remembers the choice.
 
-On home the switch is a square with a speaker on it. It arrives with the line, on the first press of the moving mark. On a wide screen it stays under the mark. On a phone the menu takes its place when the board opens. Everywhere else, the switch is the words "Sound off" in the corner.
+The switch is a square with a speaker on it, on home only. It arrives with the line, on the first press of the moving mark. On a wide screen it stays under the mark. On a phone it moves in among the pictures when the board opens.
 
 Conor picked every sound, and each has one job:
 
