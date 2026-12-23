@@ -76,7 +76,7 @@ The answers in Get in touch use colors from the moving mark's sets (`ANSWERS` in
 
 ## The logo
 
-The G on its own, filling its tile to the same margins as the menu's words. On home it's black. On every other page it's filled with the moving mark: the mark's tile slides onto the logo and closes until only the letter is left. Coming home, the logo turns black and the square slides out from under it. The outline is in `tools/templates/page.html` (`#markup`), and as a file at `logos/goodpoint-g.svg`.
+The G on its own, filling its tile to the same margins as the menu's words. On home it's black. On every other page it's filled with the moving mark: the letter is cut out of the logo's tile, the mark slides in behind it, and the black in the letter opens from the middle to show it. Coming home, the black closes and the mark slides out from behind. The outline is in `tools/templates/page.html` (`#markup`), and as a file at `logos/goodpoint-g.svg`.
 
 The full word it replaced, GoodPoint in Saans Medium with hand-set spacing, is kept at `logos/goodpoint-wordmark.svg`. The editor still uses it.
 

@@ -55,7 +55,7 @@ const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
 const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
 /* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
-/* away from home the moving mark lies on top of the logo and shows only through the letter (`fill`, and .filled in style.css) */
+/* away from home the moving mark lies behind the logo's tile and shows through the letter, which is cut out of it (`fill`, and .filled in style.css) */
 const menu = (tall, on) => NAV.slice(0, tall ? 3 : 9).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)));
 const nav = (tall, on) => [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, { ...MARK, fill: 1 }), ...menu(tall, on)];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });

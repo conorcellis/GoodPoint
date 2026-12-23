@@ -32,12 +32,14 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* the tiles of a strip each run a pixel under the next one, so the picture never shows a joint */
 .t.joined{overflow:clip;overflow-clip-margin:1px}.in>img.fill.strip{width:calc(100% - 1px)}
 .mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block}
-/* the moving mark is seen through two shapes, the logo's letter and a square over all of it. On home the square covers everything. Going to another page, the tile slides onto
-   the logo, the square closes to nothing, and what's left is the letter, filled. Coming home, it slides out from under the logo */
-.mk{--gx:calc(var(--u)*.115);--gy:calc(var(--u)*.11);--sq:101%;-webkit-mask:var(--g-shape) var(--gx) var(--gy)/calc(var(--w) - 2*var(--gx)) calc(var(--h) - 2*var(--gy)) no-repeat,linear-gradient(#000,#000) center/var(--sq) var(--sq) no-repeat;mask:var(--g-shape) var(--gx) var(--gy)/calc(var(--w) - 2*var(--gx)) calc(var(--h) - 2*var(--gy)) no-repeat,linear-gradient(#000,#000) center/var(--sq) var(--sq) no-repeat;transition:mask-size calc(var(--beat)*2) var(--e),-webkit-mask-size calc(var(--beat)*2) var(--e)}
-.t[data-id=mark].filled{pointer-events:none;overflow:visible}.filled .mk{--sq:0%;transition-duration:calc(var(--beat)*4);transition-delay:calc(var(--beat)*4)}.t[data-id=mark].filled>.in{background:none!important}
-.filled .mark{opacity:0;transition:opacity 0s calc(var(--beat)*4)}
-@media (prefers-reduced-motion:reduce){.mk,.filled .mk,.filled .mark{transition:none}}
+/* the logo's tile has the letter cut out of it, and the black letter sits in the hole. Going to another page, the moving mark slides in behind the tile, and then the black opens from
+   the middle and the mark shows through. Coming home the black closes, and the mark slides out from behind */
+.t[data-id=logo]{z-index:5!important;--gx:calc(var(--u)*.115);--gy:calc(var(--u)*.11)}.t[data-id=logo]>.in{background:none!important}
+.t[data-id=logo]>.in::before{content:"";position:absolute;inset:0 2px 2px 0;background:var(--plate);-webkit-mask:var(--g-shape) var(--gx) var(--gy)/calc(var(--w) - 2*var(--gx)) calc(var(--h) - 2*var(--gy)) no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask:var(--g-shape) var(--gx) var(--gy)/calc(var(--w) - 2*var(--gx)) calc(var(--h) - 2*var(--gy)) no-repeat,linear-gradient(#000,#000);mask-composite:exclude}
+.t[data-id=logo] .mark{--sq:0%;-webkit-mask:linear-gradient(#000,#000) center/var(--sq) var(--sq) no-repeat,linear-gradient(#000,#000) center/100% 100%;-webkit-mask-composite:xor;mask:linear-gradient(#000,#000) center/var(--sq) var(--sq) no-repeat,linear-gradient(#000,#000) center/100% 100%;mask-composite:exclude;transition:mask-size var(--beat) var(--e),-webkit-mask-size var(--beat) var(--e)}
+.t[data-id=logo].filled .mark{--sq:100%;transition-duration:calc(var(--beat)*4);transition-delay:calc(var(--beat)*4)}
+.t[data-id=mark].filled{pointer-events:none}.t[data-id=mark].filled>.in{background:none!important}.filled .mk{clip-path:inset(1px)}
+@media (prefers-reduced-motion:reduce){.t[data-id=logo] .mark,.t[data-id=logo].filled .mark{transition:none}}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
 .p{position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);padding:calc(var(--u)*.11) calc(var(--u)*.115);display:flex;flex-direction:column;justify-content:space-between;gap:.6em;text-wrap:pretty}
 .p.c{align-items:center;justify-content:center}
