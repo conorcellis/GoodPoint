@@ -31,10 +31,11 @@ function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return load(); }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); ctx.resume(); out = ctx.createGain(); out.gain.value = VOLUME; out.connect(ctx.destination); return load();
 }
-export function play(name, { vol = 1, wait = 0, pan = 0 } = {}) {
+/* `along` lets a sound play with the one before it. Only the third press of the mark does this, when the word changes back as the board opens */
+export function play(name, { vol = 1, wait = 0, pan = 0, along = false } = {}) {
   const b = buffers[name]; if (!on || !ctx || document.hidden || !b) return; const at = ctx.currentTime + Math.max(0, wait);
-  if (now && now.end > at) { now.g.gain.setTargetAtTime(0, at, .015); now.s.stop(at + .1); }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol * KIT[name]; s.connect(g); now = { s, g, end: at + b.duration };
+  if (!along && now && now.end > at) { now.g.gain.setTargetAtTime(0, at, .015); now.s.stop(at + .1); }
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol * KIT[name]; s.connect(g); if (!along) now = { s, g, end: at + b.duration };
   if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -.5, .5); g.connect(p); p.connect(out); } else g.connect(out); s.start(at);
 }
 

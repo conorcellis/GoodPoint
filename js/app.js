@@ -205,7 +205,7 @@ if (document.readyState === 'complete') setTimeout(quiet, 600); else addEventLis
 for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener(t, warm, { passive: true });
 
 /* ---- the opening. First the logo and the moving mark. Each press of the mark changes its color and does one thing:
-   the first opens the line, the second changes its word, and the third goes back to blue and opens the board.
+   the first opens the line, the second changes its word, and the third changes both back and opens the board.
    After that, a press changes the color, and the word too if it's on the page */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
@@ -224,7 +224,7 @@ for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addE
 function press() {
   SOUND.play(laid || at !== '' ? (at === '' ? 'word' : 'press') : ['start', 'word', 'board'][Math.min(2, clicks)]);
   if (laid || at !== '') { clicks++; SIGN.to(SIGN.color + 1); if (at === '') { swap(); if (laid < B.STEPS) open(); } return; }
-  clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else open(); nudge();
+  clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
 }
 
 board.addEventListener('click', async e => {

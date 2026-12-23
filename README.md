@@ -84,11 +84,11 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third brings back the first word and the resting color and opens the board. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
 
 ## The opening and the changing word
 
-First the logo and the moving mark. Each press of the mark changes its color and does one thing: the first opens the line, the second changes its word, and the third opens the board. Add `?new=1` to the address to see it again.
+First the logo and the moving mark. Each press of the mark changes its color and does one thing: the first opens the line, the second changes its word, and the third changes it back and opens the board. Add `?new=1` to the address to see it again.
 
 Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way (`js/headline.js`). The line is in Georgia and the changing word in Arial, a touch smaller so the lowercase letters match. The changing word always starts a line of its own.
 
@@ -115,7 +115,7 @@ Conor picked every sound, and each has one job:
 - `start`: the very first press of the moving mark. It's the first note of `board`, on its own.
 - `press`: the moving mark on other pages.
 - `word`: the word in the opening line changes.
-- `board`: the board opens. Two soft notes, once a visit.
+- `board`: the board opens. Two soft notes, once a visit. The word changes back at the same moment, so `word` plays along with it. It's the only time two sounds play together.
 - `menu`: a word in the menu.
 - `home`: the logo.
 - `page`: a picture or a name opens its page.
