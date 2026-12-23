@@ -122,9 +122,10 @@ function travel([X, Y, A, Z], [x, y, W, h]) {
   const n = T.at(-1) || 1; return [F.map(([p, q, w, k], i) => ({ transform: `translate(${p}px,${q}px)`, width: w + 'px', height: k + 'px', offset: T[i] / n, easing: EASE })), n * BEAT];
 }
 const panOf = b => ((b.x + b.w / 2) / (tall ? 4 : 12) - .5) * 1.1;     // a tile sounds from where it is
+let fresh = null; const isNew = b => b.late && b.to === fresh ? !(fresh = null) : false;     // the tile someone has only now collected
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); const late = Math.max(0, delay - (performance.now() - t0)); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); SOUND.land(K.length - 2, late / 1000, BEAT / 1000, panOf(n.b), n.b.late); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); const late = Math.max(0, delay - (performance.now() - t0)); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); SOUND.land(K.length - 2, late / 1000, BEAT / 1000, panOf(n.b), !!(n.b.film || n.b.photo), isNew(n.b)); };
   wait ? wait.then(go) : go();
 }
 
@@ -186,7 +187,7 @@ let trip = 0;
 async function show(p, o = {}) {
   const me = ++trip; if (!(await ready(p))) { location.href = url(p); return; } if (me !== trip) return;
   if (p === 'contact' && at !== 'contact') { answers = []; pick = []; } at = p; if (p !== '') laid = B.STEPS; if (laid) remember();
-  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; if (/^(work|ideas)\/./.test(p) && !D.edit && !been.includes(p)) { been.push(p); try { localStorage.setItem('gp-been', JSON.stringify(been)); } catch { } } $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
+  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; if (/^(work|ideas)\/./.test(p) && !D.edit && !been.includes(p)) { been.push(p); fresh = p; try { localStorage.setItem('gp-been', JSON.stringify(been)); } catch { } } $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
 }
 addEventListener('popstate', () => { const p = here(); if (p !== at) show(p, { scroll: history.state?.y || 0 }); });
 function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; } try { history.replaceState({ y: scrollY }, ''); history.pushState({}, '', url(p) + (D.edit ? location.search : '')); } catch { } show(p, { from: id }); }
@@ -253,5 +254,5 @@ if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o =>
 if (!D.edit) {
   SOUND.control($('#sound'));
   board.addEventListener('pointerover', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('.t.go'); if (t && !t.contains(e.relatedTarget)) { const o = live.get(t.dataset.id); if (o) SOUND.hover(panOf(o.b)); } });
-  board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (b && !(b.logo && at === '') && (b.to !== undefined || b.href)) SOUND.play(b.cta !== undefined ? 'sting' : 'press', { pan: panOf(b) }); }, true);
+  board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (!b || (b.logo && at === '') || (b.to === undefined && !b.href)) return; if (b.cta !== undefined) return SOUND.play('sting'); SOUND.play('press', { pan: panOf(b) }); SOUND.play('glitch', { vol: .6, wait: .09, pan: panOf(b) }); }, true);
 }

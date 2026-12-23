@@ -108,11 +108,11 @@ Phone pages are kept simple. The menu is one row of squares on every page, on pl
 
 `js/sound.js` adds small clicks and pops. It's silent until someone presses "Sound off" in the corner, and their browser remembers the choice.
 
-- A tile ticks each time it doubles as it opens, and pops when it's whole. Tiles that open together climb, each a little higher than the last.
+- A tile ticks each time it doubles as it opens, and pops when it's whole, or clicks like a shutter if it's a picture. Tiles that open together climb, each a little higher than the last.
 - The changing word and the closing tile tick once a letter. Answers on the contact form climb with each one.
-- Coming home with a new tile plays `unlock`, and pressing "Make anything" plays `sting`.
+- Coming home with a new tile plays `unlock`. Pressing "Make anything" plays the trumpet, `sting`.
 
-Every sound is made in code until a recording replaces it. Add `media/sound/<name>.mp3` and put the name in `FILES`.
+The sounds are the Brand Brain film's own kit, in `media/sound`. The glitches, `unlock`, and `sting` are licensed from Splice. The rest were made for GoodPoint. `KIT` in `js/sound.js` lists each one with its loudness, and `VOLUME` sets them all. Nothing downloads until someone turns the sound on.
 
 ## Loading
 
