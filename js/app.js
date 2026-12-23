@@ -11,6 +11,8 @@ const ROOT = new URL($('base').getAttribute('href'), location.href); $('base').h
 const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').innerHTML, BEAT = 110, EASE = 'cubic-bezier(.6,0,.2,1)';     // everything that moves takes a whole number of beats, on one curve
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
+/* three ways to set an essay, being compared: ?read=1 book, 2 clean, 3 magazine. It stays picked while you look around */
+let READ = q.get('read'); try { if (/^[123]$/.test(READ)) sessionStorage.setItem('gp-read', READ); READ = sessionStorage.getItem('gp-read'); } catch { } READ = /^[123]$/.test(READ) ? READ : '3'; root.dataset.read = READ; D.lift = READ === '3' && !D.edit;
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
 const SIGN = mark(less);
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;

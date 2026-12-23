@@ -50,6 +50,10 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
+## How essays are set
+
+Essay text is the one exception to the three sizes: it's 1.12 times the text size, because it's read at length. It sits on white with close lines. Three settings are being compared in `style.css`: `?read=1` book, `?read=2` clean, `?read=3` magazine, where the first sentence of each section stands on its own, large (`D.lift` in `js/boards.js`). 3 shows if nothing is picked. Once one is chosen, delete the other two.
+
 ## The closing tile
 
 Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's flat, and the whole tile is the link. The words are `hero.button` and `hero.action` in `content/site.json`.
