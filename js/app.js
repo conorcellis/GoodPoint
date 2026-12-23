@@ -37,9 +37,9 @@ const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length <
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
 const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
-/* the closing tile plays once when it comes into view, so phones see it too, then again under the pointer, on focus and on a press */
-const shown = new IntersectionObserver(L => { for (const v of L) if (v.isIntersecting) { shown.unobserve(v.target); setTimeout(() => v.target.wake(true), 9 * BEAT); setTimeout(() => v.target.closest('.t')?.matches(':hover') || v.target.wake(false), 24 * BEAT); } }, { threshold: .7 });
-for (const [e, go] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false], ['pointerdown', true]]) board.addEventListener(e, v => { const t = v.target.closest?.('[data-id=end]'); if (t && !t.contains(v.relatedTarget)) t.firstChild.wake?.(go); });
+/* the closing tile plays once when it comes into view, then again under a mouse or on keyboard focus. A finger never plays it, since touching it is usually scrolling */
+const shown = new IntersectionObserver(L => { for (const v of L) if (v.isIntersecting) { shown.unobserve(v.target); setTimeout(() => v.target.wake(), 9 * BEAT); } }, { threshold: .7 });
+for (const e of ['pointerover', 'focusin']) board.addEventListener(e, v => { const t = v.target.closest?.('[data-id=end]'); if (t && !t.contains(v.relatedTarget) && (e === 'focusin' ? t.matches(':focus-visible') : v.pointerType === 'mouse')) t.firstChild.wake?.(); });
 function el(b) { const e = document.createElement(kind(b)); if (e.tagName === 'BUTTON') e.type = 'button'; e.append(face(b)); dress(e, b); return e; }
 function dress(e, b) {
   const i = e.firstChild, a = e.tagName === 'A', on = (k, v) => v === undefined || v === null || v === false ? e.removeAttribute(k) : e.setAttribute(k, v), goes = b.to !== undefined || b.href;

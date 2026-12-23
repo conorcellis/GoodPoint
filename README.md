@@ -54,7 +54,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's flat, and the whole tile is the link. The words are `hero.button` and `hero.action` in `content/site.json`.
 
-It's black, and its letters roll (`js/closing.js`). They play once when the tile comes into view, then under the pointer, on focus and on a press.
+It's black, and its letters roll (`js/closing.js`). They play once when the tile comes into view, then under a mouse or on keyboard focus. Touch never plays it, so it stays still while someone scrolls.
 
 The answers in Get in touch use colors from the moving mark's sets (`ANSWERS` in `js/boards.js`). A picked answer turns black.
 
