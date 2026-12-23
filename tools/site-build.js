@@ -30,7 +30,7 @@ function read(files){
 function pageData(C,o){
   const S=C.site,order=S.work.order.filter(k=>C.cases[k]&&(o.edit||!C.cases[k].hidden)),cases={},ideas={};
   for(const k of order)cases[k]=C.cases[k];
-  for(const e of Object.values(C.ideas))if(o.edit||!e.hidden)ideas[e.slug]={title:e.title,lede:e.lede,byline:e.byline,tile:e.tile,hidden:e.hidden};
+  for(const e of Object.values(C.ideas))if(o.edit||!e.hidden)ideas[e.slug]={title:e.title,lede:e.lede,byline:e.byline,tile:e.tile,lift:e.lift,hidden:e.hidden};
   /* anything an older copy of the content might not have yet */
   const site={...S,hero:{headline:'',...S.hero},about:{text:S.meta.description,...S.about},contact:{email:'hello@goodpoint.nyc',booking:'https://calendar.app.google/5S49PwSvtAmK8soN9',...S.contact}};
   if(!o.edit){site.ideas={cards:S.ideas.cards.filter(c=>!c.hidden)};site.trusted={...S.trusted,logos:S.trusted.logos.filter(l=>!l.hidden)}}

@@ -52,7 +52,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## How essays are set
 
-Essay text is the one exception to the three sizes: it's 1.12 times the text size, because it's read at length. It sits on white with close lines. Three settings are being compared in `style.css`: `?read=1` book, `?read=2` clean, `?read=3` magazine, where the first sentence of each section stands on its own, large (`D.lift` in `js/boards.js`). 3 shows if nothing is picked. Once one is chosen, delete the other two.
+Essay text is the one exception to the three sizes: it's 1.12 times the text size, because it's read at length. It sits on white. Some sentences stand on their own at the middle size. The first of each section does if it's short, in black. Others are listed as `lift` in the essay's `.json`, word for word, and take the essay's tile color. If one is reworded in the essay, change it there too, or it goes back into its paragraph. One a section is enough.
 
 ## The closing tile
 

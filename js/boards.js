@@ -154,8 +154,13 @@ export function essay(slug, tall, D, rows, E) {
   const e = D.ideas[slug], dom = new DOMParser().parseFromString(E.html, 'text/html'), art = dom.querySelector('.art') || dom.body, top = dom.querySelector('figure.hero'), parts = top && !art.contains(top) ? [{ fig: top.outerHTML }] : []; let cur = '', n = 0;
   const end = () => { if (cur) parts.push({ read: cur, part: n++ }); cur = ''; };
   for (const q of [...art.children]) { if (q.tagName === 'FIGURE') { end(); parts.push({ fig: q.outerHTML, part: n++ }); } else { if (q.tagName === 'H2') end(); cur += q.outerHTML + '\n'; } } end(); if (!parts.length) parts.push({ read: '<p></p>', part: 0 });
-  /* the first sentence of each section stands on its own, large, so every section has a way in */
-  if (D.lift) for (const p of parts) { if (!p.read) continue; const x = document.createElement('div'); x.innerHTML = p.read; const h = x.querySelector('h2'), f = h?.nextElementSibling; if (f?.tagName !== 'P' || f.children.length) continue; const m = f.textContent.match(/^.{12,130}?[.?](?=\s|$)/); if (!m) continue; const l = document.createElement('p'); l.className = 'lift'; l.textContent = m[0]; f.before(l); const rest = f.textContent.slice(m[0].length).trim(); rest ? f.textContent = rest : f.remove(); p.read = x.innerHTML; }
+  /* some sentences stand on their own, large. The first of each section does if it's short, in black, and so does any listed as `lift` in the essay's file, in its color. The words stay in order */
+  if (!D.edit) for (const p of parts) {
+    if (!p.read) continue; const x = document.createElement('div'); x.innerHTML = p.read; const out = (f, t, more) => { const h = f.innerHTML, i = h.indexOf(t); if (i < 0) return; const mk = (v, c) => { if (!v.trim()) return; const n = document.createElement('p'); n.innerHTML = v.trim(); if (c) { n.className = c; if (more && e.tile?.bg) n.style.color = e.tile.bg; } f.before(n); }; mk(h.slice(0, i)); mk(t, 'lift' + (more ? ' mid' : '')); mk(h.slice(i + t.length)); f.remove(); };
+    const f = x.querySelector('h2')?.nextElementSibling, m = f?.tagName === 'P' && f.innerHTML.match(/^[^<]{12,75}?[.?](?=\s|$)/); if (m) out(f, m[0]);
+    for (const t of e.lift || []) for (const f of [...x.querySelectorAll('p:not(.lift)')]) if (f.innerHTML.includes(t)) { out(f, t, !(f.previousElementSibling?.tagName === 'H2' && f.innerHTML.startsWith(t))); break; }
+    p.read = x.innerHTML;
+  }
   const card = cards(D).find(c => c.cover.id === 'f-' + slug), cover = card && (card.cover.film || card.cover.photo) ? { ...card.cover, to: undefined, label: undefined } : null, tone = e.tile?.accents || [''];
   const T = { id: 'n-' + slug, name: e.title, sub: e.lede, by: e.byline, bg: e.tile?.bg, ink: e.tile?.ink, h1: 1, dim: e.hidden, cms: { name: `idea:${slug}:title`, sub: `idea:${slug}:lede`, by: `idea:${slug}:byline` } };
   const BY = { id: 'by', text: e.byline, cms: { text: `idea:${slug}:byline` } };
