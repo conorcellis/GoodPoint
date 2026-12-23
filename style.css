@@ -35,7 +35,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* the moving mark is seen through two shapes, the logo's letter and a square over all of it. On home the square covers everything. Going to another page, the tile slides onto
    the logo, the square closes to nothing, and what's left is the letter, filled. Coming home, it slides out from under the logo */
 .mk{--gx:calc(var(--u)*.115);--gy:calc(var(--u)*.11);--sq:101%;-webkit-mask:var(--g-shape) var(--gx) var(--gy)/calc(var(--w) - 2*var(--gx)) calc(var(--h) - 2*var(--gy)) no-repeat,linear-gradient(#000,#000) center/var(--sq) var(--sq) no-repeat;mask:var(--g-shape) var(--gx) var(--gy)/calc(var(--w) - 2*var(--gx)) calc(var(--h) - 2*var(--gy)) no-repeat,linear-gradient(#000,#000) center/var(--sq) var(--sq) no-repeat;transition:mask-size calc(var(--beat)*2) var(--e),-webkit-mask-size calc(var(--beat)*2) var(--e)}
-.t[data-id=mark].filled{pointer-events:none;overflow:visible}.filled .mk{--sq:0%;transition-duration:calc(var(--beat)*4);transition-delay:calc(var(--beat)*4)}.t[data-id=mark].filled>.in{background:none}
+.t[data-id=mark].filled{pointer-events:none;overflow:visible}.filled .mk{--sq:0%;transition-duration:calc(var(--beat)*4);transition-delay:calc(var(--beat)*4)}.t[data-id=mark].filled>.in{background:none!important}
 .filled .mark{opacity:0;transition:opacity 0s calc(var(--beat)*4)}
 @media (prefers-reduced-motion:reduce){.mk,.filled .mk,.filled .mark{transition:none}}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
