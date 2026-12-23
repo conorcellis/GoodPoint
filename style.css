@@ -61,11 +61,13 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .cap{position:absolute;left:0;bottom:2px;max-width:calc(100% - 2px);background:var(--bg);color:var(--ink);padding:.3em .6em .4em;transform:translateY(101%);transition:transform .4s var(--e)}
 @media (hover:hover){.t.go:hover .shade{opacity:.09}.t:hover .cap{transform:none}.t.go:hover .u,.t.go:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 .t[data-id=mark] .shade,.t[data-id=end] .shade{display:none}
-/* the closing tile's words keep to the top half, clear of its button. That's two squares by one, flush in the corner. Under the pointer it turns over */
-.t[data-id=end] .p{bottom:calc(var(--u) + 2px);padding-bottom:0}.t[data-id=end] .p>p{text-wrap:balance}
-.act{position:absolute;right:2px;bottom:2px;width:calc(var(--u)*2);height:var(--u);display:flex;align-items:center;justify-content:center;background:#000;color:#fff;transition:background-color .15s,color .15s}
-@media (hover:hover){.t[data-id=end]:hover .act{background:#fff;color:#000}}
-.t[data-id=end]:active .act,.t[data-id=end]:focus-visible .act{background:#fff;color:#000}
+/* the closing tile (closing.js) */
+.big{--t:4;line-height:1}
+.wd{white-space:nowrap}.ro{display:inline-block;overflow:hidden;height:1.3em;margin-bottom:-.3em;line-height:1}.ro i{display:block;position:relative;font-style:normal;height:1.3em}
+.ro{position:relative}.ro i::before{content:attr(data-x);position:absolute;left:0;top:100%}
+.lt2 b{position:absolute;left:calc(var(--x)*var(--u)/2);top:calc(var(--y)*var(--u)/2);width:calc(var(--u)/2);height:calc(var(--u)/2);--t:2;line-height:1;display:flex;align-items:center;justify-content:center;font-weight:400;letter-spacing:0;padding-bottom:.1em}
+.foot{margin-top:auto}
+.fill3{position:absolute;inset:0 2px 2px 0;background:#0070ff;color:#fff}
 .t.go:active .shade{opacity:.16}
 
 /* the opening tile and its changing word (headline.js) */

@@ -1,3 +1,4 @@
+import { CHOICE, LOOK } from './closing.js';
 /* Where every tile sits. A tile is { id, x, y, w, h, ...what it shows }, in squares.
    Wide boards are twelve across, tall ones four. Tiles always share an edge with another tile, and the rest is white.
    Every tile is the square, doubled: 1x1, 2x1, 1x2, 2x2, 4x2, 2x4, 4x4. Film has one shape of its own, 7x4, which is within 2% of 1920x1080,
@@ -8,6 +9,7 @@
 /* the shortest doubled shape of this width that holds the words */
 const hold = (rows, b, w) => { const n = rows(b, w); return (w === 2 ? [1, 2, 4] : [2, 4]).find(h => h >= n) || Math.ceil(n / 2) * 2; };
 const at = (x, y, w, h, o) => ({ x, y, w, h, ...o }), link = (o, to, label) => ({ ...o, to, label });
+
 
 /* ---- pictures and films */
 const src = s => { const [k, n] = s.includes(':') ? s.split(':') : ['st', s]; return `media/${{ st: 'st', cs: 'cs', bk: 'book' }[k]}/${n}`; };
@@ -43,7 +45,7 @@ const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.n
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y) => at(x, y, 1, 1, { id: 'all', text: 'All work', to: 'work' });
 /* the closing tile: the one thing every page asks for. It's four by two, or four square on a phone so its words stay at the largest size, with a two by one button in its corner */
-const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', bg: '#fbb047', ink: '#000', cms: { name: 'hero.button', cta: 'hero.action' } });
+const talk = (D, x, y, tall) => at(x, y, 4, tall && CHOICE !== 2 ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, label: `${D.site.hero.button || 'Make anything'}. ${D.site.hero.action || 'Start a project'}`, cms: { name: 'hero.button', cta: 'hero.action' } });
 /* under the lowest tile, a step to one side */
 const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y, tall); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];

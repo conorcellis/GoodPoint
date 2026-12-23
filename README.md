@@ -52,7 +52,9 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## The closing tile
 
-Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's four squares by two with a black button, two by one, in the corner. On a phone it's four by four, so its words stay at 64. Its amber gradient is the moving mark with its own colors, the last set in `COLORS`. Keep that amber for this tile, so it always means "start here". The words are `hero.button` and `hero.action` in `content/site.json`.
+Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`). It's flat, and the whole tile is the link. The words are `hero.button` and `hero.action` in `content/site.json`.
+
+Three designs are being compared in `js/closing.js`. Add `?cta=1` (black, the letters roll), `?cta=2` (letters on colored squares) or `?cta=3` (a blue square that doubles until it fills the tile) to any address. 3 shows if nothing is picked. Each plays once when it comes into view, then under the pointer, on focus and on a press. Once one is chosen, delete the other two.
 
 ## The logo
 
@@ -62,7 +64,7 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber) only for the closing tile. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
 
 ## The changing word
 
