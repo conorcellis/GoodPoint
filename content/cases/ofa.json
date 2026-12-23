@@ -85,5 +85,6 @@
   "tile": {
     "bg": "#f4ed3a",
     "ink": "#000000"
-  }
+  },
+  "change": "The new name took root"
 }

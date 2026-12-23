@@ -108,7 +108,7 @@ function spread(list, from) { const far = new Map(from.map(b => [b, { n: 0, side
 /* how a tile opens. It starts as one square, the one that touches its neighbour, and doubles until it's whole: one square, two, four, eight. The
    longer side goes first. Each doubling is a beat, and each beat ends on the grid. Closing is the same thing backwards */
 function unfold(b, side, by) {
-  const [sx, sy] = side || [0, -1], mid = (p, l, q, m) => by ? clamp(Math.max(p, q) - p, 0, l - 1) : 0, cx = sx < 0 ? 0 : sx > 0 ? b.w - 1 : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? b.h - 1 : mid(b.y, b.h, by?.y);
+  const [sx, sy] = side || [0, -1], mid = (p, l, q, m) => by ? clamp(Math.max(p, q) - p, 0, Math.max(0, l - 1)) : 0, cx = sx < 0 ? 0 : sx > 0 ? Math.max(0, b.w - 1) : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? Math.max(0, b.h - 1) : mid(b.y, b.h, by?.y);
   const cut = (c, s, l) => [Math.floor(c / s) * s, Math.min(l, Math.floor(c / s) * s + s)], shape = (p, q) => { const [a, c] = cut(cx, p, b.w), [d, e] = cut(cy, q, b.h); return [d / b.h, 1 - c / b.w, 1 - e / b.h, a / b.w]; };
   const css = v => ({ clipPath: `inset(${v.map(n => +(n * 100).toFixed(3) + '%').join(' ')})` }); let p = 1, q = 1; const one = shape(1, 1), none = [...one], K = [];
   if (sx < 0) none[1] = 1 - none[3]; else if (sx > 0) none[3] = 1 - none[1]; else if (sy > 0) none[0] = 1 - none[2]; else none[2] = 1 - none[0]; K.push(css(none), css(one));
@@ -128,7 +128,7 @@ function slideOut(o, delay = 0) {
 
 /* every plain tile is the same light, slightly warm grey (--wash). One that has a color of its own, or black, keeps it */
 const WASH = getComputedStyle(root).getPropertyValue('--wash').trim(), plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
-function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = b.bare ? 'var(--bg)' : WASH; return list; }
+function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = b.bare || (tall && (b.logo || b.say || /^t-/.test(b.id))) ? 'var(--bg)' : WASH; return list; }
 
 const zoom = () => 1;
 

@@ -96,11 +96,11 @@ Home starts with two projects. Every case study or essay someone opens adds its 
 
 ## What changed, in big steps
 
-`change` in a case study's file says what changed for the client in two to five words. It leads the page in the largest type, one word to a tile, stepping down beside the film, or above it on a phone. The project's name goes under it. Without a `change`, the name leads as usual. Only NAIHC has one for now. The places are `STEPS_AT` in `js/boards.js`. In the editor it's the "What changed for them" field.
+`change` in a case study's file says what changed for the client in two to five words. It leads the page in the largest type, one word to a tile, stepping down beside the film, or above it on a phone. The project's name goes under it. Without a `change`, the name leads as usual. Every client project has one. Poetic Palettes is our own app, so it leads with its name. The places are `STEPS_AT` in `js/boards.js`. In the editor it's the "What changed for them" field.
 
 ## On a phone
 
-Phone pages are kept simple. The menu is one row, and the moving mark is only on home. Pictures and names run the full width, or pair up in halves, with no gaps between them. A tile of words is as tall as its words need, in whole squares. Every colored tile holds a picture or words, on every screen size.
+Phone pages are kept simple. The logo, the moving mark, and the menu share one row on every page. The links are half a square tall, two by two, on plain white. Pictures and names run the full width, or pair up in halves, with no gaps between them. A tile of words is as tall as its words need, in whole squares. Every colored tile holds a picture or words, on every screen size.
 
 ## Loading
 

@@ -53,8 +53,9 @@ const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: 
 const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
 /* the moving mark (mark.js). It stays with the logo on every page: beside it on wide screens, under it on tall ones */
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
-/* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
-const nav = (tall, on) => tall ? [at(0, 0, 1, 1, LOGO), ...NAV.slice(0, 3).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)))] : [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), ...NAV.map(([k], i) => at(i + 2, 0, 1, 1, tab(k, on === k)))];
+/* on a phone the logo, the mark, and the menu share one row. The links are half a square tall, two by two, with nothing behind them but the page */
+const links = on => NAV.map(([k], i) => at(2 + i % 2, (i >> 1) / 2, 1, .5, { ...tab(k, on === k), ...(k === 'contact' ? { text: 'Contact' } : {}) }));
+const nav = (tall, on) => [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), ...(tall ? links(on) : NAV.map(([k], i) => at(i + 2, 0, 1, 1, tab(k, on === k))))];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
 
 /* the Ideas cards: an essay with its cover, or one that is still to come */
@@ -96,12 +97,12 @@ const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1,
 export function home(tall, D, n, said = true) {
   const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o);
   const more = (D.been || []).map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
-  const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 12 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 12 + Math.ceil(more.length / 2) * 2;
+  const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 10.5 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 10.5 + Math.ceil(more.length / 2) * 2;
   const steps = tall ? [
-    [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S)],
-    [...NAV.map(([k], i) => at(i, 3, 1, 1, tab(k)))],
-    [at(0, 4, 2, 2, clip('sy', 'synth', 2)), film(0) && at(2, 4, 2, 2, film(0)), film(2) && at(0, 6, 4, 2, film(2))],
-    [at(0, 8, 2, 4, HANDS), at(2, 8, 2, 2, CITY), at(2, 10, 2, 2, DOG), ...kept, talk(D, 0, y, 1)],
+    [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 1.5, S)],
+    [...links()],
+    [at(0, 2.5, 2, 2, clip('sy', 'synth', 2)), film(0) && at(2, 2.5, 2, 2, film(0)), film(2) && at(0, 4.5, 4, 2, film(2))],
+    [at(0, 6.5, 2, 4, HANDS), at(2, 6.5, 2, 2, CITY), at(2, 8.5, 2, 2, DOG), ...kept, talk(D, 0, y, 1)],
   ] : [
     [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
