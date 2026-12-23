@@ -93,7 +93,7 @@ export function settle(list, across) {
   return list;
 }
 
-/* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
+/* ---- home: the logo alone, then the moving mark beside it and the line (said), then three steps lay down the rest */
 export const STEPS = 3;
 /* home starts with two projects, and every page someone opens adds its tile there. A project already on home adds a second picture. These are the free places on a wide board, in the order they fill */
 const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 5, 1, 2], [6, 1, 2, 2]];
@@ -101,6 +101,8 @@ export function home(tall, D, n, said = true) {
   const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o);
   const more = (D.been || []).map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
   const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 11 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 11 + Math.ceil(more.length / 2) * 2;
+  /* the very first thing is the logo alone, filled by the moving mark. The first press slides the mark out from behind it */
+  const first = !n && !said && [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, BACK), at(0, 0, 1, 1, { ...MARK, fill: 1 })]; if (first) return first;
   const steps = tall ? [
     /* the sound square comes with the line. On a wide board it stays under the mark. On a phone it moves in among the pictures when the menu needs its place.
        The menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */

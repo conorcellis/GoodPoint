@@ -37,7 +37,7 @@ const asked = {}, gather = p => asked[p] ||= (async () => { try { const r = awai
 async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s) return true; if (!E[s] && !(await gather(p))) return false; let c = $('#essay-now'); if (!c) { c = document.createElement('style'); c.id = 'essay-now'; document.head.append(c); } if (c.textContent !== E[s].css) c.textContent = E[s].css; return true; }
 
 /* ---- one tile */
-const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square ${clicks > 1 ? 'once more' : 'again'}` : `${TAP} the square`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
+const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square${clicks > 1 ? ' once more' : ''}` : `${TAP} the logo`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
 const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a.trimEnd())}<br><span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
@@ -146,8 +146,8 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : 2) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
-  const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds); const back = list.find(b => b.back); if (back) far.set(back, far.get(list.find(b => b.logo)));     // the black behind the logo opens exactly as it does
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : clicks ? 2 : 1) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
+  const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds); for (const k of list) if (k.back || (k.mark && k.fill)) far.set(k, far.get(list.find(b => b.logo)));     // what's behind the logo opens exactly as it does
  
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
@@ -165,9 +165,9 @@ function lay(list, { from, scroll = 0, seen } = {}) {
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : (b.fill && b.mark && !w.b.fill ? slideIn : travel)([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && b.say ? 2 : b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && clicks ? (b.say ? 4 : 6) : b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
-  /* on a first visit, what to do is written beside the moving mark, or under the logo on a phone. The opening line then slides out over it */
+  /* on a first visit, what to do is written beside the logo, or under it on a phone. The opening line then slides out over it */
   if (home && !laid && !clicks && !D.edit) { const [x, y, W, h] = box(list.find(b => tall ? b.logo : b.mark)); NUDGE.style.transform = tall ? `translate(${x}px,${y + h}px)` : `translate(${x + W}px,${y}px)`; if (!NUDGE.isConnected) board.prepend(NUDGE); } else NUDGE.remove();
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
@@ -208,8 +208,8 @@ const quiet = () => (window.requestIdleCallback || setTimeout)(async () => { for
 if (document.readyState === 'complete') setTimeout(quiet, 600); else addEventListener('load', () => setTimeout(quiet, 600), { once: true });
 for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener(t, warm, { passive: true });
 
-/* ---- the opening. First the logo and the moving mark. Each press of the mark changes its color and does one thing:
-   the first opens the line, the second changes its word, and the third changes both back and opens the board.
+/* ---- the opening. First the logo on its own, filled with the moving mark. Each press of either changes its color and does one thing:
+   the first slides the mark out from behind the logo and opens the line, the second changes its word, and the third changes both back and opens the board.
    After that, a press changes the color, and the word too if it's on the page */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
@@ -228,7 +228,7 @@ for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addE
 function press() {
   SOUND.play(laid ? 'word' : ['start', 'word', 'board'][Math.min(2, clicks)]);
   if (laid) { clicks++; SIGN.to(SIGN.color + 1); swap(); if (laid < B.STEPS) open(); return; }
-  clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
+  clicks++; if (clicks > 1) SIGN.to(clicks % 3); if (clicks === 1) { lay(PAGES['']()); setTimeout(() => { if (clicks === 1) SIGN.to(1); }, 5 * BEAT); } else if (clicks === 2) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
 }
 
 board.addEventListener('click', async e => {
