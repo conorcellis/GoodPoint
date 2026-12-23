@@ -94,9 +94,9 @@ Write a word group in braces in the opening line, like `GoodPoint is a {creative
 
 Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`.
 
-## A name that steps down the page
+## What changed, in big steps
 
-`"steps": true` in a case study's file gives each word of its name a tile of its own, stepping down beside the film, or above it on a phone. It works for names of up to five words, and only NAIHC has it for now. The places are `STEPS_AT` in `js/boards.js`. The editor shows the name in one tile, so it can be typed in.
+`change` in a case study's file says what changed for the client in two to five words. It leads the page in the largest type, one word to a tile, stepping down beside the film, or above it on a phone. The project's name goes under it. Without a `change`, the name leads as usual. Only NAIHC has one for now. The places are `STEPS_AT` in `js/boards.js`. In the editor it's the "What changed for them" field.
 
 ## On a phone
 

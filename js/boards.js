@@ -127,19 +127,19 @@ export function work(tall, D, rows) {
 const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, meets = (a, b) => (Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && (a.y + a.h === b.y || b.y + b.h === a.y)) || (Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y) && (a.x + a.w === b.x || b.x + b.w === a.x));
 /* one picture as tiles. A strip is five slim ones that each show a fifth of it */
 const tiles = (k, g, c, x, y, tall) => { const o = { id: `${k}-g${g.i}`, ...media(g.m, c) }, z = shape(g.m); if (z === 'strip') return Array.from({ length: tall ? 2 : 5 }, (_, n) => at(x + n * 2, y, 2, 4, { ...o, id: `${o.id}-${n}`, strip: n + 1, cap: n ? undefined : o.cap })); const [w, h] = tall && z === 'film' ? [4, 2] : SHAPES[z]; return [at(x, y, w, h, o)]; };
-/* a name that steps down the page: `"steps": true` in a case study's file. Each word gets a tile of its own, beside the film on a wide screen and above it on a tall one. It takes names of up to five words.
-   The editor keeps the name in one tile, so it can be typed in */
-const STEPS_AT = { wide: [[6, 0], [8, 1], [7, 2], [8, 3], [7, 4]], tall: [[0, 1], [1, 2], [2, 3], [1, 4], [0, 5]] };
-const stepped = (k, c, tall) => c.name.split(' ').map((w, n) => at(...STEPS_AT[tall ? 'tall' : 'wide'][n], tall ? 2 : 4, 1, { id: n ? `${k}-w${n}` : 'n-' + k, word: w, size: tall ? 2 : 4, full: n ? '' : c.name, bg: c.tile?.bg, ink: c.tile?.ink }));
+/* what changed for the client, in two to five words (`change` in a case study's file). It steps down the page in the largest type, a word to a tile, beside the film on a wide screen and above it on a tall one.
+   The project's name goes under it. Without a `change`, the name leads the page as usual. The editor shows the usual layout, and `change` is a field in its panel */
+const STEPS_AT = { wide: [6, 8, 7, 8, 7], tall: [0, 1, 0, 1, 0] };
+const stepped = (k, c, tall) => c.change.trim().split(/\s+/).map((w, n) => at(STEPS_AT[tall ? 'tall' : 'wide'][n], tall ? n + 1 : n, tall ? 3 : 4, 1, { id: `${k}-w${n}`, word: w, size: tall ? 2 : 4, full: n ? '' : c.change, bg: c.tile?.bg, ink: c.tile?.ink }));
 export function project(k, tall, D, rows) {
   const c = D.cases[k], G = goes(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k;
   const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, big: j % 3 === 0 && !tall, low: !tall && j % 3 === 1, cms: `case:${k}:story:${j}` })), won = c.awards || [];
   const set = (o, ...list) => ({ id: o.id, text: o.text, low: o.low, tale: reading(list.length ? list : [o], c, D) });
   const facts = { id: `${k}-facts`, facts: [...(c.details || []).map((r, j) => ({ ...r, cms: `case:${k}:details:${j}` })).filter(r => D.edit || r.label || r.value), ...((c.services || []).length || D.edit ? [{ label: 'Services', list: c.services || [], cms: `case:${k}:services` }] : [])], bg: c.tile?.bg, ink: c.tile?.ink };
-  const high = p => hold(rows, p, 4), head = { ...title(k, D), h1: 1 }, steps = !!c.steps && !D.edit && c.name.split(' ').length <= 5; let F = facts.facts.length ? facts : null;
+  const high = p => hold(rows, p, 4), head = { ...title(k, D), h1: 1 }, count = (c.change || '').trim().split(/\s+/).filter(Boolean).length, steps = !D.edit && count > 1 && count <= 5; let F = facts.facts.length ? facts : null;
   const prize = { id: `${k}-aw`, text: won.map(a => a.title + (a.org ? `, ${a.org}` : '')).join('. ') + '.' };
   if (tall) {
-    const out = [...nav(1, 'work'), ...(steps ? stepped(k, c, 1) : [at(0, 1, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } })])]; let y = Math.max(...out.map(t => t.y + t.h)); out.push(at(0, y, 4, 2, mainFilm(k, D))); y += 2; const put = (x, w, h, o) => { if (o) { h = h || rows(o, w); out.push(at(x, y, w, h, o)); y += h; } };
+    const out = [...nav(1, 'work'), ...(steps ? [...stepped(k, c, 1), at(0, count + 1, 4, 2, mainFilm(k, D))] : [])]; let y = Math.max(...out.map(t => t.y + t.h)); out.push(at(0, y, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } })); y += 2; if (!steps) { out.push(at(0, y, 4, 2, mainFilm(k, D))); y += 2; } const put = (x, w, h, o) => { if (o) { h = h || rows(o, w); out.push(at(x, y, w, h, o)); y += h; } };
     /* the lede and the first paragraph share a tile, and so do any paragraphs with no picture between them */
     let run = [{ id: `${k}-lede`, text: c.lede, big: 1, cms: `case:${k}:lede` }], top = 1; const flush = () => { if (run.length) put(0, 4, 0, { ...set(run[0], ...run), mid: !top }); run = []; top = 0; };
     /* the first picture, the words, then the rest, so words always sit between pictures. Half-width ones pair up when they're the same height, and a lone one takes the full width */
@@ -155,8 +155,8 @@ export function project(k, tall, D, rows) {
   const drop = T => { let y = Math.max(...out.map(t => t.y + t.h)); const go = d => T.map(t => ({ ...t, y: t.y + d })); while (y > 0 && !go(y - 1).some(a => out.some(b => hits(a, b)))) y--; const R = go(y); out.push(...R); return R; };
   /* a tile on its own goes in the first gap beside the last set, in line with its words if it can */
   const tuck = (w, h, o) => { const t = last.find(b => b.text !== undefined), top = Math.min(...last.map(b => b.y)), spots = []; for (let y = top; y <= Math.max(...last.map(b => b.y + b.h)); y++) for (let x = 0; x + w <= 12; x++) { const b = { x, y, w, h }; if (!out.some(a => hits(a, b)) && last.some(a => meets(a, b))) spots.push(b); } spots.sort((a, b) => a.y - b.y || Math.abs(a.x - (t?.x ?? 6)) - Math.abs(b.x - (t?.x ?? 6))); const s = spots[0], b = at(s.x, s.y, w, h, o); out.push(b); return [b]; };
-  /* the steps stand to the right of the film, with the first paragraph under them and the details beside it */
-  if (steps) { last = [...(story[0] ? [at(7, 5, 4, high(story[0]), story[0])] : []), ...(F ? [at(5, 5, 2, hold(rows, F, 2), F)] : [])]; out.push(...stepped(k, c), at(0, 1, 7, 4, mainFilm(k, D)), ...last); F = null; }
+  /* the steps stand to the right of the film, with the name under them, then the first paragraph with the details beside it */
+  if (steps) { const y = count + 2; last = [...(story[0] ? [at(7, y, 4, high(story[0]), story[0])] : []), ...(F ? [at(5, Math.max(5, y), 2, hold(rows, F, 2), F)] : [])]; out.push(...stepped(k, c), at(0, 1, 7, 4, mainFilm(k, D)), at(7, count, 4, 2, head), ...last); F = null; }
   else last = drop(turn([at(3, 0, 2, 2, head), at(5, 0, 7, 4, mainFilm(k, D)), ...(story[0] ? [at(1, 2, 4, high(story[0]), story[0])] : [])], side));
   /* the paragraphs after the last picture close the page in one row, with the details */
   const tail = story.reduce((n, p, j) => G[j]?.length ? j + 1 : n, 1);
