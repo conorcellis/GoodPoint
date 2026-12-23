@@ -104,9 +104,9 @@ Every case study opens this way. Each word of the project's name gets a tile of 
 
 Phone pages are kept simple. The menu is one row of squares on every page, on plain white. The moving mark is only on home, where it starts beside the logo and joins the pictures when the board opens. Pictures and names run the full width, or pair up in halves, with no gaps between them. A tile of words is as tall as its words need, in whole squares. Every colored tile holds a picture or words, on every screen size.
 
-## Pausing
+## Motion and headings
 
-Anything that moves by itself for more than five seconds has to have a way to stop it, for people who are distracted or made ill by motion. A small pause icon sits in the corner of the window. It stops the films, their grain, the moving mark, and the figure in an essay, and the browser remembers. An essay's own script should check for the class `held` on `<html>` and stand still while it's there. For anyone whose device asks for less motion, nothing plays and there's no button.
+There's no pause button, by choice. For anyone whose device asks for less motion, nothing plays by itself.
 
 Every page needs one main heading. If none of a page's tiles is an `h1`, `lay` in `js/app.js` adds one that's only read aloud.
 

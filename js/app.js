@@ -184,13 +184,7 @@ const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'te
 
 /* ---- films play while they're on screen */
 const thin = !!navigator.connection?.saveData;     // someone who's asked their browser to save data
-let held = false;
-/* the pause button stops everything that moves by itself: the films, their grain, the moving mark, and the figure in an essay. The browser remembers. Things still open when they're pressed */
-function hold(v) {
-  held = v; root.classList.toggle('held', v); SIGN.hold(v); try { localStorage.setItem('gp-held', v ? 'on' : 'off'); } catch { } play();
-  const b = $('#pause'); b.title = v ? 'Play motion' : 'Pause motion'; b.setAttribute('aria-label', b.title);
-}
-function play() { for (const v of board.querySelectorAll('video')) { const r = v.getBoundingClientRect(), on = !less && !held && !document.hidden && r.bottom > -80 && r.top < innerHeight + 80; if (on && v.paused) { v.preload = 'auto'; v.play().catch(() => { }); } else { if (!on && !v.paused) v.pause(); if (!less && !thin && v.preload === 'none' && r.bottom > -80 && r.top < innerHeight * 3) v.preload = 'auto'; } } } setInterval(play, 450);
+function play() { for (const v of board.querySelectorAll('video')) { const r = v.getBoundingClientRect(), on = !less && !document.hidden && r.bottom > -80 && r.top < innerHeight + 80; if (on && v.paused) { v.preload = 'auto'; v.play().catch(() => { }); } else { if (!on && !v.paused) v.pause(); if (!less && !thin && v.preload === 'none' && r.bottom > -80 && r.top < innerHeight * 3) v.preload = 'auto'; } } } setInterval(play, 450);
 
 /* ---- going places */
 let trip = 0;
@@ -257,12 +251,11 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; try { if (!D.edit && !less && localStorage.getItem('gp-held') === 'on') hold(true); } catch { } await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, get pace() { return SIGN.pace; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };
 
 /* sound (sound.js): the menu, the logo, a tile, and the call to action each have their own, for a click and for the pointer reaching them */
 if (!D.edit) {
-  if (!less) { const b = $('#pause'); b.hidden = false; b.addEventListener('click', () => hold(!held)); }
   SOUND.control();
   board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (!b || (b.logo && at === '') || (b.to === undefined && !b.href)) return; SOUND.play(b.cta !== undefined ? 'go' : b.logo ? 'home' : /^t-/.test(b.id) ? 'menu' : 'page', { pan: panOf(b) }); }, true);
   board.addEventListener('pointerover', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('.t.go'); if (!t || t.contains(e.relatedTarget)) return; const b = live.get(t.dataset.id)?.b; if (b && !b.mark && !b.say && !b.sound) SOUND.hover(b.cta !== undefined ? 'go-hover' : b.logo || /^t-/.test(b.id) ? 'menu-hover' : 'hover', b.id, panOf(b), e); });

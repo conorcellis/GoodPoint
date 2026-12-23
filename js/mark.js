@@ -61,7 +61,7 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), NEVE
 /* the first three take turns. The last belongs to the closing tile */
 const TURNS = COLORS.length - 1;
 export function mark(still, own = 0) {
-  const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = own, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, held = false, wide = 0, gl = null, L = {}, sets = [own, own, own], cut = [NEVER, NEVER];
+  const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = own, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [own, own, own], cut = [NEVER, NEVER];
   const plain = () => { cv.style.background = COLORS[now][2]; };
   const start = () => {
     gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return plain();
@@ -71,12 +71,11 @@ export function mark(still, own = 0) {
   const paint = () => gl.uniform3fv(L.c, sets.flatMap(i => COLORS[i].flatMap(rgb)));
   const draw = () => { if (!gl || !cv.clientWidth) return; const w = Math.min(512, Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2))); const h = Math.max(1, Math.round(w * cv.clientHeight / cv.clientWidth)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(L.R, w, h); gl.uniform1f(L.t, t); gl.uniform1f(L.base, base); gl.uniform2f(L.cut, ...cut); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const step = at => {
-    requestAnimationFrame(step); const dt = Math.min(.05, (at - last) / 1000 || 0); last = at; if (document.hidden || !cv.isConnected) return; const b = cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return; if (held && rush <= 0) { if (cv.clientWidth !== wide) { wide = cv.clientWidth; draw(); } return; } wide = cv.clientWidth;
+    requestAnimationFrame(step); const dt = Math.min(.05, (at - last) / 1000 || 0); last = at; if (document.hidden || !cv.isConnected) return; const b = cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
     pace += ((near ? HOVER : 1) - pace) * (1 - Math.exp(-dt * 5)); t += dt * pace; let v = SPEED * pace; if (rush > 0) { rush = Math.max(0, rush - dt * 1000 / RUSH); v += BORN * 1000 / RUSH * Math.sin(Math.PI * rush) * Math.PI / 2; } base += v * dt; draw();
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; plain(); }); cv.addEventListener('webglcontextrestored', start); start(); if (!still) requestAnimationFrame(step);
-  return { cv, draw, get color() { return now; }, get pace() { return pace; }, hover(on) { near = on; }, hold(on) { held = on; wide = 0; },     // held: it stands still, and only moves to finish a change of color
-     to(i) {
+  return { cv, draw, get color() { return now; }, get pace() { return pace; }, hover(on) { near = on; }, to(i) {
     i %= TURNS; if (i === now) return; now = i; if (!gl) return plain(); if (still) { sets = [i, i, i]; cut = [NEVER, NEVER]; paint(); return draw(); }
     /* squares not born yet take the new color. What's already on its way out keeps its own */
     const born = Math.floor(base) + 5, n = cut[1] < NEVER ? 2 : cut[0] < NEVER ? 1 : 0; sets = n === 2 ? [sets[1], sets[2], i] : n ? [sets[0], sets[1], i] : [sets[0], i, i]; cut = n === 2 ? [cut[1], born] : n ? [cut[0], born] : [born, NEVER]; paint(); rush = 1;
