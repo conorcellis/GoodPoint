@@ -1,14 +1,13 @@
 /* GoodPoint. A white page, one square grid, two typefaces at three sizes. Colour comes only from the work */
-/* DM Sans (GP) and DM Serif Text (GPR), free to use anywhere. The serif comes in one dark weight, so it only sets short things. DM Sans has a second weight for the changing word, which stands beside it */
-@font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/dm-sans-regular.woff2) format("woff2")}
-@font-face{font-family:"GP";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/dm-sans-semibold.woff2) format("woff2")}
-@font-face{font-family:"GPR";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/dm-serif-text-regular.woff2) format("woff2")}
-@font-face{font-family:"GPR";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/dm-serif-text-italic.woff2) format("woff2")}
+/* Georgia and Arial, from the reader's own computer. Android has neither, so it loads two lookalikes with the same widths */
+@font-face{font-family:"GP";font-weight:400;font-style:normal;font-display:swap;src:local("Arial"),local("ArialMT"),url(fonts/arimo-regular.woff2) format("woff2")}
+@font-face{font-family:"GPR";font-weight:400;font-style:normal;font-display:swap;src:local("Georgia"),url(fonts/gelasio-regular.woff2) format("woff2")}
+@font-face{font-family:"GPR";font-weight:400;font-style:italic;font-display:swap;src:local("Georgia Italic"),local("Georgia-Italic"),url(fonts/gelasio-italic.woff2) format("woff2")}
 /* the two faces with a voice. --reading sets text that is read at length, and --display sets names, statements, questions, and large sentences. Change either one here */
-:root{--reading:"GP",Arial,sans-serif;--display:"GPR",Georgia,serif;color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f7f6f4;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
+:root{--reading:"GPR",Georgia,serif;--display:"GPR",Georgia,serif;color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f7f6f4;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
 *{box-sizing:border-box;min-width:0;font:inherit}
 html{background:var(--bg);overflow-y:scroll}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.32 "GP",Arial,sans-serif;letter-spacing:-.015em;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.32 "GP",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
 h1,h2,h3,p,ul,figure{margin:0;padding:0}
 a{color:inherit;text-decoration:none}
 button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer}
@@ -48,13 +47,13 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .old{z-index:2;pointer-events:none}
 /* the logo is three quarters of its tile, on every screen, and stands on the same line as the menu's words */
 .mark{width:calc(var(--u)*.74);height:auto;fill:currentColor;overflow:visible;display:block;align-self:flex-start;margin-top:calc(1em - var(--u)*.1183)}
-/* two voices. DM Serif (.r) says things: names, statements, questions. DM Sans labels them. There are three sizes, 1em, 2em and 4em (SIZES, in app.js), and nothing in between.
-   Whatever is chosen changes from DM Sans to DM Serif */
-.r{font-family:var(--display);font-size:calc(var(--t,var(--b,1))*1em);line-height:1.06;letter-spacing:-.01em;text-wrap:balance}
+/* two voices. Georgia (.r) says things: names, statements, questions. Arial labels them. There are three sizes, 1em, 2em and 4em (SIZES, in app.js), and nothing in between.
+   Whatever is chosen changes from Arial to Georgia */
+.r{font-family:var(--display);font-size:calc(var(--t,var(--b,1))*1em);line-height:1.06;letter-spacing:-.032em;text-wrap:balance}
 .r.run{line-height:1.28;letter-spacing:-.012em;text-wrap:pretty}
 [data-size="1"]>.r{line-height:1.32;letter-spacing:0;text-wrap:pretty}
 /* the short line under a name */
-.p:not(.read)>:is(h1,h2)+p,.p:not(.read)>:is(h1,h2)+div{line-height:1.36}
+.p:not(.read)>:is(h1,h2)+p,.p:not(.read)>:is(h1,h2)+div{font-family:var(--reading);font-style:italic;line-height:1.4}
 .low{justify-content:flex-end}
 .v{font-family:var(--display);line-height:1.32}
 .t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:var(--display);}
@@ -78,8 +77,8 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .gp-edit .t[data-id=say] h1{white-space:normal!important}
 .t[data-id=say] h1{position:relative;white-space:nowrap;font-family:var(--display);font-size:2em;line-height:1.04}
 /* its letters are always these spans, moving or not, so they never change hands. The clipped line is where they step in and out */
-/* the line is in DM Serif and the changing word in DM Sans, a touch smaller so their lowercase letters match */
-.mw{position:relative;display:inline-block;white-space:nowrap;font-family:"GP",Arial,sans-serif;font-weight:600;letter-spacing:-.03em;font-size:.952em;line-height:1.389}
+/* the line is in Georgia and the changing word in Arial, a touch smaller so their lowercase letters match */
+.mw{position:relative;display:inline-block;white-space:nowrap;font-family:"GP",Arial,sans-serif;font-size:.93em;line-height:1.42}
 .mw.on .mw-t{visibility:hidden}
 .mw-a{display:inline-block;white-space:pre}
 .mw-c,.mw-f{position:absolute;left:0;top:0;height:100%;width:100%}
@@ -97,16 +96,16 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .read p+p{text-indent:1.5em}.read :is(.lift,.large,h2,ul)+p,.t[data-id=e0] .read>p:first-child+p,.t[data-id=e1] .read>p:first-child+p,.read p+:is(.lift,.large){text-indent:0}.read p+ul,.read ul+p{margin-top:.8em}
 .read ul{padding-left:1.1em}
 .read a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.read h2{font-family:var(--display);font-style:italic;font-size:1em;line-height:1.56;margin-bottom:.5em;text-wrap:balance}
-.t[data-id=e0] .read>p:first-child,.t[data-id=e1] .read>p:first-child,.read .lift,.read .large{font-family:var(--display);font-size:2em;line-height:1.2;letter-spacing:-.008em;text-wrap:balance;color:#000}
+.read h2{font-family:var(--reading);font-style:italic;font-size:1em;line-height:1.56;margin-bottom:.5em;text-wrap:balance}
+.t[data-id=e0] .read>p:first-child,.t[data-id=e1] .read>p:first-child,.read .lift,.read .large{font-family:var(--display);font-size:2em;line-height:1.2;letter-spacing:-.018em;text-wrap:balance;color:#000}
 .t[data-id=e0] .read>p:first-child+p,.t[data-id=e1] .read>p:first-child+p,.read .lift+p{margin-top:1.4em}
 /* an essay opens on a capital three lines tall */
-.t:is([data-id=e0],[data-id=e1]) .read>p:first-child+p::first-letter{font-family:var(--display);-webkit-initial-letter:3;initial-letter:3;margin-right:.09em;color:#000}
+.t:is([data-id=e0],[data-id=e1]) .read>p:first-child+p::first-letter{-webkit-initial-letter:3;initial-letter:3;margin-right:.09em;color:#000}
 .read p+.lift{margin-top:1.15em}.read .lift.mid+p{margin-top:1.9em}
 /* a case study's paragraphs. A whole paragraph set large runs to many lines, so its lines are further apart than a single sentence's */
 .tale{position:absolute;inset:0 auto auto 0;display:flex;justify-content:flex-start;gap:0;padding-block:calc(var(--u)*.14)}
 .tale.low{justify-content:flex-end}.tale.mid{justify-content:center;padding-block:calc(var(--u)*.2)}.nb{white-space:nowrap}
-.read .large{font-family:var(--reading);line-height:1.26;letter-spacing:-.035em;text-wrap:pretty}
+.read .large{line-height:1.28;letter-spacing:-.014em;text-wrap:pretty}
 .read .large+p{margin-top:1.3em}.tale .lift+p{margin-top:1.15em}.tale p+.lift{margin-top:.7em}
 .fig{justify-content:center;gap:0;padding:0}
 .vz .cv{position:relative;overflow:hidden}

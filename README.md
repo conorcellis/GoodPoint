@@ -27,7 +27,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - `js/boards.js` says where every tile sits on every page, in squares: twelve across on a wide screen, four on a phone or tablet (under 1160 pixels wide). Change the layout here.
 - `js/app.js` lays the tiles, slides them between pages, and sets the text size from the tile size. A tile that keeps its id from one page to the next travels there.
 - `js/headline.js` is the changing word (below).
-- `fonts/` holds the two typefaces (below).
+- `fonts/` holds Gelasio and Arimo, the stand-ins for Georgia and Arial (below).
 - `tools/templates/page.html` is the frame of every page, and `tools/site-build.js` fills it from content/. It runs in node and in the editor, so both make the same pages. Each page also carries a plain version of itself for search engines and anyone without JavaScript.
 - `admin/` is the editor.
 
@@ -40,12 +40,12 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - A long picture can cross five slim tiles as one strip, like the App Store screenshots.
 - Motion follows the same rule on one beat (`BEAT` in `js/app.js`, 110 ms) and one curve. A tile opens as one square and doubles until it's whole. It closes the same way backwards. It travels along its row, then its column.
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
-- Two typefaces with two jobs, from one family. DM Serif Text says things: names, statements, questions, and large sentences, with its italic for essay headings. It has one dark weight, so it never sets a paragraph. DM Sans does the rest: running text, large paragraphs, navigation, captions, and form labels.
+- Two typefaces with two jobs, and both are already on nearly every computer. Georgia says things: names, statements, questions, and running text, with its italic for the line under a name and for essay headings. Arial labels things: navigation, captions, and form labels. Android has neither, so it loads Gelasio and Arimo, which have the same widths.
 - Type doubles like the tiles do. There are three sizes and nothing in between: the text size, twice that, and four times that. That's 16, 32 and 64 on a laptop and 18, 36 and 72 on most phones, and it steps up in whole pixels on bigger screens. `SIZES` and `fit` in `js/app.js` pick the size, and a tile's `fit` in `js/boards.js` is the largest it may use.
   - 64 is only for the closing tile. 32 is for names, questions, statements, and in case studies the first and every third paragraph and any lifted sentence. Running text is a little over 16 (see How reading text is set). Everything else is 16.
   - When words don't fit, the tile doubles (`hold` in `js/boards.js`). Don't shrink the words. If a tile can't double, the words drop to the next size, which is a sign to cut them.
   - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all reading text, apart from the lede and the lifted sentences.
-- Whatever is active changes from DM Sans to DM Serif: the page you're on, and the answers you've picked.
+- Whatever is active changes from Arial to Georgia: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
 - Color comes from the work. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`, except the ones with running text, which are white.
 - Motion is flat. Tiles open from the one beside them.
@@ -55,7 +55,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 Running text, in essays and case studies, is set the way a book is. It's the text size with 1.56 lines, on white in a soft black. Paragraphs run on with no gap and an indented first line, except after a heading or a large sentence, where they start flush. An essay opens on a capital three lines tall. A name long enough to push itself down a size takes the whole tile, and the line under it is only read aloud.
 
-Two settings at the top of `style.css` name the typefaces. `--reading` sets every paragraph of running text, and `--display` sets names, statements, and large sentences. They're DM Sans and DM Serif Text now.
+Two settings at the top of `style.css` name the typefaces. `--reading` sets every paragraph of running text, and `--display` sets names, statements, and large sentences. Both are Georgia now.
 
 In an essay, some sentences stand on their own at the middle size. The first of each section does if it's short, in black. Others are listed as `lift` in the essay's `.json`, word for word, and take the essay's tile color. If one is reworded in the essay, change it there too, or it goes back into its paragraph. One a section is enough.
 
@@ -88,7 +88,7 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 First the logo and the moving mark. Each press of the mark changes its color and does one thing: the first opens the line, the second changes its word, and the third opens the board. Add `?new=1` to the address to see it again.
 
-Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way (`js/headline.js`). The line is in DM Serif Text and the changing word in DM Sans Semibold, a touch smaller so the lowercase letters match. The changing word always starts a line of its own.
+Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way (`js/headline.js`). The line is in Georgia and the changing word in Arial, a touch smaller so the lowercase letters match. The changing word always starts a line of its own.
 
 ## Home remembers
 
