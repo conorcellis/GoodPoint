@@ -95,5 +95,5 @@
     "bg": "#2a2d7e",
     "ink": "#ffffff"
   },
-  "change": "Everything finally matches"
+  "steps": true
 }
