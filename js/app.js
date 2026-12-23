@@ -15,8 +15,6 @@ D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hi
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
 const SIGN = mark(less);
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; 
-/* the pages someone has been to, oldest first. Each one adds its tile to home, on this device only */
-let been = []; try { been = JSON.parse(localStorage.getItem('gp-been')) || []; if (!Array.isArray(been)) been = []; } catch { } D.been = D.edit ? [] : been;
 try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. The text size is a seventh of a tile in whole pixels, a little more on small screens. The other two sizes are twice and four times that (SIZES) */
@@ -128,11 +126,10 @@ function travel([X, Y, A, Z], [x, y, W, h]) {
 /* the moving mark going into the logo: it stops just below, then slides up behind it, slowly enough to be seen filling the letter */
 function slideIn(from, [x, y, W, h]) { const [F, d] = travel(from, [x, y + h, W, h]), all = d + 4 * BEAT; return [[...F.map(f => ({ ...f, offset: f.offset * d / all })), { ...F.at(-1), transform: `translate(${x}px,${y}px)`, offset: 1 }], all]; }
 const panOf = b => ((b.x + b.w / 2) / (tall ? 4 : 12) - .5) * 1.1;     // a tile sounds from where it is
-let fresh = null; const isNew = b => b.late && b.to === fresh ? !(fresh = null) : false;     // the tile someone has only now collected
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
   const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); const late = Math.max(0, delay - (performance.now() - t0)) + (n.b.back || n.b.fill && n.b.mark ? 40 : 0);     // what's behind the logo opens a moment after it, so it never shows past the edge
-    o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); if (isNew(n.b)) SOUND.play('new', { wait: late / 1000 }); };
+    o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); };
   wait ? wait.then(go) : go();
 }
 
@@ -168,7 +165,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : (b.fill && b.mark && !w.b.fill ? slideIn : travel)([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && clicks ? (b.sound ? 9 : 4) : b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && clicks ? (b.sound ? 9 : 4) : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
   /* on a first visit, what to do is written beside the logo, or under it on a phone. The opening line then slides out over it */
   if (home && !laid && clicks < 2 && !D.edit) { NUDGE.textContent = ''; const [x, y, W, h] = box(list.find(b => tall ? b.logo : b.mark)); NUDGE.style.transform = tall ? `translate(${x}px,${y + h}px)` : `translate(${x + W}px,${y}px)`; if (!NUDGE.isConnected) board.prepend(NUDGE); } else NUDGE.remove();
@@ -197,7 +194,7 @@ let trip = 0;
 async function show(p, o = {}) {
   const me = ++trip; if (!(await ready(p))) { location.href = url(p); return; } if (me !== trip) return;
   if (p === 'contact' && at !== 'contact') { answers = []; pick = []; } at = p; if (p !== '') laid = B.STEPS; if (laid) remember();
-  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; if (/^(work|ideas)\/./.test(p) && !D.edit && !been.includes(p)) { been.push(p); fresh = p; try { localStorage.setItem('gp-been', JSON.stringify(been)); } catch { } } $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
+  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
 }
 addEventListener('popstate', () => { const p = here(); if (p !== at) show(p, { scroll: history.state?.y || 0 }); });
 function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; } try { history.replaceState({ y: scrollY }, ''); history.pushState({}, '', url(p) + (D.edit ? location.search : '')); } catch { } show(p, { from: id }); }

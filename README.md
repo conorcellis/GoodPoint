@@ -94,7 +94,7 @@ Write a word group in braces in the opening line, like `GoodPoint is a {creative
 
 ## Home remembers
 
-Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`.
+Home is kept short: the logo, the moving mark, the line, the sound square, the menu, two projects, one clip of our own, and "Make anything". It's the same for everyone.
 
 ## A name that steps down the page
 
@@ -128,7 +128,6 @@ Conor picked every sound, and each has one job:
 - `go`: "Make anything".
 - `hover`, `menu-hover`, and `go-hover`: the pointer reaches a tile, the menu or logo, and "Make anything". These are tiny and very high, and only a mouse plays them.
 - `pick` and `next`: an answer on the contact form, and Continue. `next` also plays when the email address is copied.
-- `new`: home has a tile that wasn't there before.
 - `on`: the sound is turned on. A faint touch. Turning it off is silent.
 
 No sound does two jobs, one action makes one sound, and only one plays at a time. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.

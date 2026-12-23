@@ -17,7 +17,6 @@ const KIT = {
   hover: .2, 'menu-hover': .2, 'go-hover': .25,      // the pointer reaches a tile, a word in the menu, and "Make anything"
   pick: .45,    // an answer on the contact form
   next: .5,     // Continue, and the email address being copied
-  new: .6,      // home has a tile that wasn't there before
   on: .2,       // the sound is turned on
 };
 const VOLUME = .8, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), files = Object.keys(KIT);

@@ -95,27 +95,24 @@ export function settle(list, across) {
 
 /* ---- home: the logo alone, then the moving mark and the sound square beside it, then the line, then three steps lay down the rest */
 export const STEPS = 3;
-/* home starts with two projects, and every page someone opens adds its tile there. A project already on home adds a second picture. These are the free places on a wide board, in the order they fill */
-const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 5, 1, 2], [6, 1, 2, 2]];
+/* it's kept short on purpose: the logo, the mark, the line, the menu, two projects, one clip of ours, and the call to action */
 export function home(tall, D, n, taps = 2) {
   const said = taps > 1;
   const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o);
-  const more = (D.been || []).map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
-  const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 11 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 11 + Math.ceil(more.length / 2) * 2;
   /* the very first thing is the logo alone, filled by the moving mark. The first press slides the mark out from behind it, and the sound square follows. The second brings the line */
   const first = !n && !taps && [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, BACK), at(0, 0, 1, 1, { ...MARK, fill: 1 })]; if (first) return first;
   const steps = tall ? [
     /* the sound square comes just after the mark. On a wide board it stays under the mark. On a phone it moves in among the pictures when the menu needs its place.
        The menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */
     [at(0, 0, 1, 1, LOGO), at(0, 0, 1, 1, BACK), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), !n && !D.edit && at(2, 0, 1, 1, SOUND)],
-    [...menu(1), at(1, 3, 1, 1, tab('contact')), at(2, 3, 1, 2, clip('sy', 'synth', 2)), !D.edit && at(3, 3, 1, 1, SOUND)],
-    [at(3, 4, 1, 1, DOG), film(0) && at(0, 4, 2, 1, film(0)), film(2) && at(0, 5, 4, 2, film(2))],
-    [at(0, 7, 2, 4, HANDS), at(2, 7, 2, 4, CITY), ...kept, talk(D, 0, y, 1)],
+    [...menu(1), !D.edit && at(1, 3, 1, 1, SOUND), at(2, 3, 2, 1, tab('contact'))],
+    [film(2) && at(0, 4, 4, 2, film(2))],
+    [film(0) && at(0, 6, 2, 2, film(0)), at(2, 6, 2, 2, HANDS), talk(D, 0, 8, 1)],
   ] : [
     [at(3, 2, 1, 1, LOGO), at(3, 2, 1, 1, BACK), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), !D.edit && at(3, 4, 1, 1, SOUND)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
-    [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
-    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), ...kept],
+    [at(2, 3, 1, 1, tab('ideas')), at(5, 5, 1, 1, tab('about')), at(1, 4, 2, 4, HANDS)],
+    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6)],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
