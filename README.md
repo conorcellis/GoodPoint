@@ -39,20 +39,31 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - A long picture can cross five slim tiles as one strip, like the App Store screenshots.
 - Motion follows the same rule on one beat (`BEAT` in `js/app.js`, 110 ms) and one curve. A tile opens as one square and doubles until it's whole. It closes the same way backwards. It travels along its row, then its column.
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
-- Two typefaces with two jobs. Reckless says things: names, statements, questions, and essay text. Saans labels things: navigation, descriptions, and essay headings.
+- Two typefaces with two jobs. Reckless says things: names, statements, questions, and running text. Saans labels things: navigation, descriptions, and essay headings.
 - Type doubles like the tiles do. There are three sizes and nothing in between: the text size, twice that, and four times that. That's 16, 32 and 64 on a laptop and 18, 36 and 72 on most phones, and it steps up in whole pixels on bigger screens. `SIZES` and `fit` in `js/app.js` pick the size, and a tile's `fit` in `js/boards.js` is the largest it may use.
-  - 64 is only for the closing tile. 32 is for names, questions, statements, and the first and every third paragraph of a case study. Everything else is 16.
+  - 64 is only for the closing tile. 32 is for names, questions, statements, and in case studies the first and every third paragraph and any lifted sentence. Running text is a little over 16 (see How reading text is set). Everything else is 16.
   - When words don't fit, the tile doubles (`hold` in `js/boards.js`). Don't shrink the words. If a tile can't double, the words drop to the next size, which is a sign to cut them.
-  - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all 16.
+  - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all reading text, apart from the lede and the lifted sentences.
 - Whatever is active changes from Saans to Reckless: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
-- Color comes from the work. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`.
+- Color comes from the work. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`, except the ones with running text, which are white.
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
-## How essays are set
+## How reading text is set
 
-Essay text is the one exception to the three sizes: it's 1.12 times the text size, because it's read at length. It sits on white. Some sentences stand on their own at the middle size. The first of each section does if it's short, in black. Others are listed as `lift` in the essay's `.json`, word for word, and take the essay's tile color. If one is reworded in the essay, change it there too, or it goes back into its paragraph. One a section is enough.
+Running text, in essays and case studies, is the one exception to the three sizes: it's 1.12 times the text size, because it's read at length. It sits on white in a soft black, with room between the lines. Labels stay in Saans at the text size: navigation, buttons, answers, captions, details, and the short line under a name.
+
+Two settings at the top of `style.css` name the typefaces. `--reading` sets every paragraph of running text, and `--display` sets names, statements, and large sentences. Both are Reckless now. To try another typeface, add its `@font-face` and change one line.
+
+In an essay, some sentences stand on their own at the middle size. The first of each section does if it's short, in black. Others are listed as `lift` in the essay's `.json`, word for word, and take the essay's tile color. If one is reworded in the essay, change it there too, or it goes back into its paragraph. One a section is enough.
+
+A case study's paragraphs are set the same way (`reading` in `js/boards.js`, `.tale` in `style.css`).
+
+- On a wide screen the first and every third paragraph are large all the way through. On a phone the lede is large and shares a tile with the first paragraph, and paragraphs with no picture between them share one too.
+- `lift` in the case's `.json` lists sentences that stand on their own, word for word, one or two a project. They take the project's tile color when it's dark enough to read on white (4.5 to 1), and black when it isn't. In a paragraph that's already large, a lift only shows on a phone. Don't lift a sentence that leaves one short line behind.
+- A long paragraph starts level with its pictures if there's room beside them. If it still doesn't fit, the pictures under it move down.
+- The editor shows each paragraph whole, without the lifts.
 
 ## The closing tile
 

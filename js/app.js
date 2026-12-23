@@ -36,7 +36,7 @@ const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => 
 const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a.trimEnd())}<br><span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
-const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
+const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.tale || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
 /* the closing tile plays once when it comes into view, then again under a mouse or on keyboard focus. A finger never plays it, since touching it is usually scrolling */
 const shown = new IntersectionObserver(L => { for (const v of L) if (v.isIntersecting) { shown.unobserve(v.target); setTimeout(() => v.target.wake(), 9 * BEAT); } }, { threshold: .7 });
 for (const e of ['pointerover', 'focusin']) board.addEventListener(e, v => { const t = v.target.closest?.('[data-id=end]'); if (t && !t.contains(v.relatedTarget) && (e === 'focusin' ? t.matches(':focus-visible') : v.pointerType === 'mouse')) t.firstChild.wake?.(); });
@@ -76,7 +76,7 @@ function face(b) {
   else if (b.cta !== undefined) h = D.edit ? `<p class="r big"${ed('name')}>${esc(b.name)}</p><p${ed('cta')}>${esc(b.cta)}</p>` : closing(b.name, b.cta, esc);
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
-  else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.run) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
+  else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.tale) { p.classList.add('read', 'tale'); if (b.low) p.classList.add('low'); if (b.mid) p.classList.add('mid'); h = b.tale; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.run) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
   if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { i.wake = wake(i, BEAT, EASE); shown.observe(i); } i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
 /* wait for a tile's picture before showing it, but never for long */
@@ -121,7 +121,7 @@ function slideOut(o, delay = 0) {
 
 /* every plain tile is the same light, slightly warm grey (--wash). One that has a color of its own, or black, keeps it */
 const WASH = getComputedStyle(root).getPropertyValue('--wash').trim(), plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
-function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = WASH; return list; }
+function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = b.bare ? 'var(--bg)' : WASH; return list; }
 
 const zoom = () => 1;
 
@@ -163,7 +163,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
 }
 /* the letters are measured at rest, not part way through a change of size */
 function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
-const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
+const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'tale', 'mid', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 /* tiles further down slide out as you reach them */
 const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
 

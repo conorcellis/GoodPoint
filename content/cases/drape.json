@@ -23,6 +23,10 @@
     "We designed the inquiry form as a tailor’s ticket. You tick a service, circle a date, and your notes appear in handwriting. The ticket opens from the word “appointment” in the header of every page.",
     "We also added structured data to each service page and the FAQ, so search engines and AI tools describe the studio accurately."
   ],
+  "lift": [
+    "We drew from the details of the workroom.",
+    "We designed the inquiry form as a tailor’s ticket."
+  ],
   "filmMat": "#f6efe3",
   "mini": {
     "i": "drape-muslin",

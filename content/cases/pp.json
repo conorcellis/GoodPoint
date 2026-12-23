@@ -29,6 +29,10 @@
     "The Hex Map holds every color you find. It is a field of all 16,777,216 colors, dark until you capture one, and you can pinch to zoom across it.",
     "We designed the App Store listing and launch posts to match the app, with black backgrounds and flat squares. The screenshots run together as one continuous strip, and the carousels read as one picture as you swipe."
   ],
+  "lift": [
+    "The interface works like an instrument.",
+    "The Hex Map holds every color you find."
+  ],
   "mini": {
     "i": "pp-grid",
     "ar": "1/1"
