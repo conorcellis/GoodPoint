@@ -26,7 +26,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - `content/ideas/<slug>.json` is an essay's details, `<slug>.html` its body, and optional `<slug>.css` and `<slug>.js` hold its charts and animations.
 - `js/boards.js` says where every tile sits on every page, in squares: twelve across on a wide screen, four on a phone or tablet (under 1160 pixels wide). Change the layout here.
 - `js/app.js` lays the tiles, slides them between pages, and sets the text size from the tile size. A tile that keeps its id from one page to the next travels there.
-- `js/headline.js` is the changing word (below).
+- `fonts/` holds Gelasio and Arimo, the stand-ins for Georgia and Arial (below).
 - `tools/templates/page.html` is the frame of every page, and `tools/site-build.js` fills it from content/. It runs in node and in the editor, so both make the same pages. Each page also carries a plain version of itself for search engines and anyone without JavaScript.
 - `admin/` is the editor.
 
@@ -39,12 +39,12 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - A long picture can cross five slim tiles as one strip, like the App Store screenshots.
 - Motion follows the same rule on one beat (`BEAT` in `js/app.js`, 110 ms) and one curve. A tile opens as one square and doubles until it's whole. It closes the same way backwards. It travels along its row, then its column.
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
-- Two typefaces with two jobs. Reckless says things: names, statements, questions, and running text. Saans labels things: navigation, descriptions, and essay headings.
+- Two typefaces with two jobs, and both are already on nearly every computer. Georgia says things: names, statements, questions, and running text, with its italic for the line under a name and for essay headings. Arial labels things: navigation, captions, and form labels. Android has neither, so it loads Gelasio and Arimo, which have the same widths.
 - Type doubles like the tiles do. There are three sizes and nothing in between: the text size, twice that, and four times that. That's 16, 32 and 64 on a laptop and 18, 36 and 72 on most phones, and it steps up in whole pixels on bigger screens. `SIZES` and `fit` in `js/app.js` pick the size, and a tile's `fit` in `js/boards.js` is the largest it may use.
   - 64 is only for the closing tile. 32 is for names, questions, statements, and in case studies the first and every third paragraph and any lifted sentence. Running text is a little over 16 (see How reading text is set). Everything else is 16.
   - When words don't fit, the tile doubles (`hold` in `js/boards.js`). Don't shrink the words. If a tile can't double, the words drop to the next size, which is a sign to cut them.
   - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all reading text, apart from the lede and the lifted sentences.
-- Whatever is active changes from Saans to Reckless: the page you're on, and the answers you've picked.
+- Whatever is active changes from Arial to Georgia: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
 - Color comes from the work. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`, except the ones with running text, which are white.
 - Motion is flat. Tiles open from the one beside them.
@@ -52,9 +52,9 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 
 ## How reading text is set
 
-Running text, in essays and case studies, is the one exception to the three sizes: it's 1.12 times the text size, because it's read at length. It sits on white in a soft black, with room between the lines. Labels stay in Saans at the text size: navigation, buttons, answers, captions, details, and the short line under a name.
+Running text, in essays and case studies, is set the way a book is. It's the text size with 1.56 lines, on white in a soft black. Paragraphs run on with no gap and an indented first line, except after a heading or a large sentence, where they start flush. An essay opens on a capital three lines tall. A name long enough to push itself down a size takes the whole tile, and the line under it is only read aloud.
 
-Two settings at the top of `style.css` name the typefaces. `--reading` sets every paragraph of running text, and `--display` sets names, statements, and large sentences. Both are Reckless now. To try another typeface, add its `@font-face` and change one line.
+Two settings at the top of `style.css` name the typefaces. `--reading` sets every paragraph of running text, and `--display` sets names, statements, and large sentences. Both are Georgia now.
 
 In an essay, some sentences stand on their own at the middle size. The first of each section does if it's short, in black. Others are listed as `lift` in the essay's `.json`, word for word, and take the essay's tile color. If one is reworded in the essay, change it there too, or it goes back into its paragraph. One a section is enough.
 
@@ -83,13 +83,17 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 `js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
 
-## The changing word
+## The opening
 
-Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way, all in black. Every letter is real text the whole time, so the words that stay never shift. The line is set in Reckless Standard M Regular and the changing word in Saans, a touch smaller so the lowercase letters match. The changing word always starts a line of its own.
+One word sits beside the moving mark, with the whole menu already there. Each press of the mark or the sentence doubles the sentence, and its tile grows with it: one word, two, four, then eight. The next press opens the board. If nobody presses, all of that plays by itself. The shorter lines are `hero.opening` in `content/site.json`, and the whole sentence is `hero.headline`. Add `?new=1` to the address to see it again.
 
-An earlier version, where the letters break into tiny squares that cross over and gather into the new word, is kept in the same file. Add `?letters=particles` to the homepage address to see it. To use it on the site, change `letters` to `particles` where `js/app.js` sets `word`.
+## Home remembers
 
-The squares are drawn from `fonts/saans-outlines.json`, which covers Saans only, so the words around the changing one would need Reckless outlines before using them. If the font changes and you want to use them, remake it with `python3 tools/saans-outlines.py <font.ttf> <out.json>` (needs fonttools and uharfbuzz).
+Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`. Someone with tiles already goes straight to the open board.
+
+## Reading that unfolds
+
+`"unfold": true` in a case study's file lets the page open as you read. Large sentences come before the rest of their words, and each picture shows its first square at the bottom of the window, then opens as you reach it. Only NAIHC has it for now.
 
 ## Changing things by hand
 

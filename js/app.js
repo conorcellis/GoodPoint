@@ -4,7 +4,6 @@
    anyone without JavaScript; the board takes its place. Where the tiles sit is in boards.js. */
 import * as B from './boards.js';
 import { mark } from './mark.js';
-import { letters, particles } from './headline.js';
 import { closing, wake } from './closing.js';
 const $ = s => document.querySelector(s), board = $('#board'), root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = new URLSearchParams(location.search);
 const ROOT = new URL($('base').getAttribute('href'), location.href); $('base').href = ROOT.href;     // pages live at different depths, so fix the base before moving between them
@@ -13,7 +12,9 @@ root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
 const SIGN = mark(less);
-let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
+let U = 116, tall = false, at = null, live = new Map(), laid = 0, said = 1, answers = [], pick = []; 
+/* the pages someone has been to, oldest first. Each one adds its tile to home, on this device only */
+let been = []; try { been = JSON.parse(localStorage.getItem('gp-been')) || []; if (!Array.isArray(been)) been = []; laid = been.length || sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. The text size is a seventh of a tile in whole pixels, a little more on small screens. The other two sizes are twice and four times that (SIZES) */
 /* on a screen scaled by a fraction (125%, 150%, 175%) every edge has to land on a whole pixel of the screen, or a pale line shows between tiles. So there the grid counts in twos or fours */
@@ -23,7 +24,7 @@ function measure() { tall = innerWidth < 1160; const C = tall ? 4 : 12, m = inne
 function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; p.style.removeProperty('--t'); document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
 
 /* ---- pages and their addresses */
-const PAGES = { '': () => B.home(tall, D, laid, !!laid || clicks > 0), work: () => B.work(tall, D, rows), ideas: () => B.ideas(tall, D, rows), about: () => B.about(tall, D, rows), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
+const PAGES = { '': () => B.home(tall, D, laid, laid ? LINES.length : said, LINES, been), work: () => B.work(tall, D, rows), ideas: () => B.ideas(tall, D, rows), about: () => B.about(tall, D, rows), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
 for (const k of D.order) { const p = 'work/' + D.cases[k].slug; PAGES[p] = () => B.project(k, tall, D, rows); NAMES[p] = D.cases[k].name; }
 for (const s in D.ideas) { const p = 'ideas/' + s; PAGES[p] = () => B.essay(s, tall, D, rows, E[s]); NAMES[p] = D.ideas[s].title; }
 const url = p => ROOT.pathname + p, here = () => { let h = decodeURIComponent(location.pathname); h = h.startsWith(ROOT.pathname) ? h.slice(ROOT.pathname.length) : ''; h = h.replace(/\.html$/, '').replace(/\/$/, '').replace(/^index$/, ''); if (!(h in PAGES)) { laid = B.STEPS; return ''; } return h; };
@@ -32,8 +33,8 @@ const E = {}, take = (doc, s) => { const a = doc.querySelector(`[data-essay="${s
 async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s) return true; if (!E[s]) { try { const r = await fetch(url(p + '.html')); if (!r.ok || !take(new DOMParser().parseFromString(await r.text(), 'text/html'), s)) throw 0; } catch { return false; } } let c = $('#essay-now'); if (!c) { c = document.createElement('style'); c.id = 'essay-now'; document.head.append(c); } if (c.textContent !== E[s].css) c.textContent = E[s].css; return true; }
 
 /* ---- one tile */
-const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square ${clicks > 1 ? 'once more' : 'again'}` : `${TAP} the square`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
-const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a.trimEnd())}<br><span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
+/* the opening sentence, one step at a time. The last is the whole of it */
+const LINES = [...(D.edit ? [] : S.hero.opening || []), S.hero.headline];
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
 const kind = b => (b.say && !D.edit) || b.mark || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.tale || b.fig || b.facts || b.blank || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
@@ -72,7 +73,7 @@ function face(b) {
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
   if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
-  if (b.logo) h = `<svg class="mark" viewBox="0 0 128.85 21.2" aria-hidden="true">${MARK}</svg>` + (at === '' && !laid && !D.edit ? '<p class="g" data-hint></p>' : ''); else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
+  if (b.logo) h = `<svg class="mark" viewBox="0 0 128.85 21.2" aria-hidden="true">${MARK}</svg>`; else if (b.say) h = D.edit ? `<h1${big(4)}${ed('say')}>${esc(b.say)}</h1>` : `<h1${big(4)} aria-label="${esc(LINES.at(-1))}">${b.say.split(/\s+/).map(w => `<span class="nw" aria-hidden="true"><i>${esc(w)}</i></span>`).join(' ')}</h1>`;
   else if (b.cta !== undefined) h = D.edit ? `<p class="r big"${ed('name')}>${esc(b.name)}</p><p${ed('cta')}>${esc(b.cta)}</p>` : closing(b.name, b.cta, esc);
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
@@ -90,7 +91,9 @@ function fit(e) {
   for (const p of e.querySelectorAll('.in:not(.old) > .p')) {
     const R = [...p.querySelectorAll('[data-fit]')]; if (!R.length) continue; const c = getComputedStyle(p), room = p.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom), gap = parseFloat(c.rowGap) || 0, K = [...p.children], most = Math.max(...R.map(r => +r.dataset.fit));
     const ok = t => { p.style.setProperty('--t', t); p.dataset.size = t; return K.reduce((s, k) => s + k.offsetHeight, gap * (K.length - 1)) <= room + 1 && R.every(r => r.scrollWidth <= r.clientWidth + 1); };
-    SIZES.filter(t => t <= most).some(ok);
+    const sub = D.edit || most !== 2 ? null : p.querySelector(':scope>:is(h1,h2)+p'); sub?.classList.remove('vh'); SIZES.filter(t => t <= most).some(ok);
+    /* a name long enough to push itself down a size takes the whole tile instead, and the line under it is only read aloud */
+    if (sub && p.dataset.size === '1') { sub.classList.add('vh'); const all = K.splice(K.indexOf(sub), 1); if (!ok(2)) { K.push(...all); sub.classList.remove('vh'); ok(1); } }
   }
 }
 
@@ -113,9 +116,16 @@ function travel([X, Y, A, Z], [x, y, W, h]) {
   let a = A, z = Z; const near = (v, t) => t > v ? Math.min(t, v * 2) : Math.max(t, v / 2); for (let i = 0; i < 4 && (Math.abs(a - W) > 1 || Math.abs(z - h) > 1); i++) { a = near(a, W); z = near(z, h); if (Math.abs(a - W) < 2) a = W; if (Math.abs(z - h) < 2) z = h; add([x, y, a, z], 1); }
   const n = T.at(-1) || 1; return [F.map(([p, q, w, k], i) => ({ transform: `translate(${p}px,${q}px)`, width: w + 'px', height: k + 'px', offset: T[i] / n, easing: EASE })), n * BEAT];
 }
+/* on a case study that unfolds, a large sentence comes first and the words around it follow */
+function reveal(o, after) { const P = [...o.e.querySelectorAll('.tale > p')], big = P.find(p => /lift|large/.test(p.className)); if (big) P.filter(p => p !== big).forEach((p, i) => p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 6 * BEAT, delay: (after + i * 3) * BEAT, easing: 'ease-out', fill: 'backwards' })); }
+/* and a picture shows its first square as it comes over the bottom of the window, then opens as you reach it */
+const peek = (o, K) => { o.held = o.e.animate(K.slice(0, 2), { duration: BEAT, fill: 'both' }); reach.observe(o.e); };
+function finish(o) { reach.unobserve(o.e); if (!o.held || live.get(o.b.id) !== o) return; const K = unfold(o.b, o.side, o.by).slice(1); o.held.cancel(); o.held = null; o.e.animate(K, { duration: (K.length - 1) * BEAT, fill: 'backwards' }); }
+const reach = new IntersectionObserver(L => { for (const v of L) { const o = live.get(v.target.dataset.id); if (v.isIntersecting && o) finish(o); } }, { rootMargin: '0px 0px -26% 0px' });
+addEventListener('scroll', () => { if (scrollY + innerHeight > root.scrollHeight - 80) for (const o of live.values()) if (o.held) finish(o); }, { passive: true });
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: Math.max(0, delay - (performance.now() - t0)), fill: 'backwards' }); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); if (n.b.peek && K.length > 2) return peek(n, K); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: Math.max(0, delay - (performance.now() - t0)), fill: 'backwards' }); if (n.b.slow) reveal(o, K.length + 3); };
   wait ? wait.then(go) : go();
 }
 
@@ -126,13 +136,13 @@ function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.b
 const zoom = () => 1;
 
 /* ---- laying a page */
-let first = true, word = null, wordZ = 1, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
+let first = true, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
 function lay(list, { from, scroll = 0, seen } = {}) {
   tint(list);
-  /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
-  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
+  /* home starts where the whole board will sit, so nothing moves when it opens */
+  const home = at === '', whole = home ? B.home(tall, D, B.STEPS, LINES.length, LINES, been) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : 2) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = laid ? (y1 - y0) * V + m * 2 : 0) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds);
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
@@ -145,24 +155,22 @@ function lay(list, { from, scroll = 0, seen } = {}) {
       o.e = w.e; const old = w.e.firstChild, turn = !same(w.b, b); if (turn || kind(b).toUpperCase() !== w.e.tagName) {
         const e = kind(b).toUpperCase() === w.e.tagName ? w.e : el(b), f = e === w.e ? face(b) : e.firstChild; for (const g of [...w.e.children].slice(1)) g.remove(); const p = old.querySelector('.p'); if (p) Object.assign(p.style, { width: p.offsetWidth + 'px', height: p.offsetHeight + 'px' });
         if (e === w.e) e.prepend(f); else { board.append(e); for (const k of ['transform', 'width', 'height', 'opacity', 'pointerEvents']) e.style[k] = w.e.style[k]; e.append(old); w.e.remove(); o.e = e; }
-        old.classList.add('old'); if (calm || first || !turn) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 4 * BEAT, easing: EASE, fill: 'forwards' }).onfinish = () => old.remove(); });
+        old.classList.add('old'); if (calm || first || !turn || b.say) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 4 * BEAT, easing: EASE, fill: 'forwards' }).onfinish = () => old.remove(); });
       } dress(o.e, b); o.shown = w.shown || at !== came; if (o.shown) Object.assign(o.e.style, { opacity: '', pointerEvents: '' });
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : travel([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && b.say ? 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
   live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { o.at = T + (o.wait || 0); watch.unobserve(o.e); watch.observe(o.e); }
-  /* the changing word is set up once for each time the headline is on the board */
-  const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => (q.get('letters') === 'particles' ? particles : letters)(mw.closest('h1'), WORDS, n)); }
+  /* the words that are new to the opening sentence step up into their line. When the type has changed size, they all do */
+  const n = next.get('say'), o0 = was.get('say'); if (n && !calm && (home || !o0) && n.b.say !== o0?.b.say) { const P = n.e.querySelector('.p'), had = o0 && o0.size === P.dataset.size ? o0.b.say.split(/\s+/).length : 0; [...P.querySelectorAll('.nw i')].forEach((w, i) => { if (i >= had) w.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 4 * BEAT, delay: ((o0 ? 2 : 3) + (i - had) * .6) * BEAT, easing: EASE, fill: 'backwards' }); }); } if (n) n.size = n.e.querySelector('.p').dataset.size;
   const s = at.startsWith('ideas/') && E[at.slice(6)]; if (s && s.js && board.dataset.ran !== at) { board.dataset.ran = at; const j = document.createElement('script'); j.textContent = `(()=>{${s.js}\n})()`; board.append(j); j.remove(); } else if (!s) delete board.dataset.ran;
   if (D.edit) over(); setTimeout(play, 60);
 }
-/* the letters are measured at rest, not part way through a change of size */
-function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
 const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'tale', 'mid', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 /* tiles further down slide out as you reach them */
 const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
@@ -175,7 +183,7 @@ let trip = 0;
 async function show(p, o = {}) {
   const me = ++trip; if (!(await ready(p))) { location.href = url(p); return; } if (me !== trip) return;
   if (p === 'contact' && at !== 'contact') { answers = []; pick = []; } at = p; if (p !== '') laid = B.STEPS; if (laid) remember();
-  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
+  document.title = p === '' ? S.meta.title : `${NAMES[p]} | GoodPoint`; if (/^(work|ideas)\/./.test(p) && !D.edit && !been.includes(p)) { been.push(p); try { localStorage.setItem('gp-been', JSON.stringify(been)); } catch { } } $('#say').textContent = p === '' ? 'GoodPoint' : NAMES[p]; const cold = first; lay(PAGES[p](), o);
 }
 addEventListener('popstate', () => { const p = here(); if (p !== at) show(p, { scroll: history.state?.y || 0 }); });
 function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; } try { history.replaceState({ y: scrollY }, ''); history.pushState({}, '', url(p) + (D.edit ? location.search : '')); } catch { } show(p, { from: id }); }
@@ -183,26 +191,16 @@ function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 
 const warmed = new Set(); async function warm(e) { const p = live.get(e.target.closest?.('.t')?.dataset.id)?.b.to; if (p === undefined || p === at || !(p in PAGES) || warmed.has(p) || D.edit) return; warmed.add(p); if (p.startsWith('ideas/')) { const s = p.slice(6); if (!E[s]) ready(p); return; } for (const b of PAGES[p]()) if ((b.film || b.photo) && b.y * U < innerHeight * 1.2) new Image().src = still(b); }
 for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener(t, warm, { passive: true });
 
-/* ---- the opening. First the logo and the moving mark. Each press of the mark changes its color and does one thing:
-   the first opens the line, the second changes its word, and the third goes back to blue and opens the board.
-   After that, a press changes the color, and the word too if it's on the page */
+/* ---- the opening. One word beside the moving mark, with the menu already there. Each press of the mark, or of the sentence, doubles the sentence and
+   changes the color. Once it's whole, the next press opens the board. If nobody presses, it does all of that by itself. Later, a press only changes the color */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
-async function swap() { const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
-function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); for (const h of board.querySelectorAll('[data-hint]')) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 5 * BEAT); }
-/* nothing says what to do at first. If five seconds go by without a press, a line fades in: in the logo's tile at the start, then in the line's own */
-let idle = 0;
-/* each kind of page has its own arrangement of the name, and pointing at it shows another */
-function nudge() {
-  clearTimeout(idle); for (const h of board.querySelectorAll('[data-hint]')) h.style.opacity = 0; if (laid || at !== '' || D.edit) return;
-  idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(`[data-id=${clicks ? 'say' : 'logo'}] [data-hint]`); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
-}
+function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 5 * BEAT); }
+function step() { clearTimeout(timer); if (at !== '' || laid) return; if (said >= LINES.length) return open(); said++; lay(PAGES['']()); play1(); }
+function play1(wait = said < LINES.length ? 1300 : 1900) { clearTimeout(timer); if (at === '' && !laid) timer = setTimeout(() => { SIGN.to(SIGN.color + 1); step(); }, wait); }
 /* the squares pick up a little speed while the pointer is on them */
 for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark]'); if (k) SIGN.hover(on); } });
-function press() {
-  if (laid || at !== '') { clicks++; SIGN.to(SIGN.color + 1); if (at === '') { swap(); if (laid < B.STEPS) open(); } return; }
-  clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else open(); nudge();
-}
+function press() { clicks++; SIGN.to(SIGN.color + 1); if (at !== '' || laid >= B.STEPS) return; laid ? open() : step(); }
 
 board.addEventListener('click', async e => {
   const t = e.target.closest('.t'), o = t && live.get(t.dataset.id); if (!o || o.e !== t) return; const b = o.b; if (e.target.closest('.read a')) return;
@@ -227,5 +225,5 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); play1(2600);
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, get pace() { return SIGN.pace; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };

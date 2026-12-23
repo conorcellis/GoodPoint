@@ -90,18 +90,24 @@ export function settle(list, across) {
 
 /* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
 export const STEPS = 3;
-export function home(tall, D, n, said = true) {
-  const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o), still = (i, f) => { const p = K[i] && f(D.cases[K[i]]); return p && film(i, { film: undefined, nosm: undefined, pos: undefined, bg: undefined, whole: undefined, ...p, cap: undefined }); };
+/* home starts with two projects, and every page someone opens adds its tile there. A project already on home adds a second picture. These are the free places on a wide board, in the order they fill */
+const FREE = [[10, 1, 2, 2], [4, 7, 2, 1], [8, 5, 2, 1], [4, 1, 2, 1], [6, 7, 2, 1], [10, 5, 2, 1], [6, 1, 2, 1]];
+/* the opening tile grows with its sentence: one square, two, four, and then all of it */
+const GROW = [[1, 1], [2, 1], [2, 2]];
+export function home(tall, D, n, said = 1, lines = [''], been = []) {
+  const K = D.order, full = said >= lines.length, S = { id: 'say', say: lines[Math.min(said, lines.length) - 1], cms: { say: 'hero.headline' } }, [sw, sh] = full ? [4, tall ? 2 : 4] : GROW[Math.min(said, 3) - 1], film = (i, o) => K[i] && filmLink(K[i], D, o);
+  const more = been.map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
+  const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 8 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 8 + Math.ceil(more.length / 2) * 2;
   const steps = tall ? [
-    [at(0, 0, 1, 1, LOGO), at(0, 1, 1, 1, MARK), said && at(0, 2, 4, 2, S)],
-    [at(3, 4, 1, 1, tab('work')), film(0) && at(2, 5, 2, 2, film(0))],
-    [at(0, 4, 1, 1, tab('ideas')), at(0, 5, 2, 2, clip('sy', 'synth', 2)), at(2, 7, 1, 1, tab('about')), at(2, 8, 1, 2, CITY), at(3, 9, 1, 1, DOG), at(0, 8, 2, 4, HANDS)],
-    [at(1, 7, 1, 1, tab('contact')), film(2) && at(0, 12, 4, 2, film(2)), talk(D, 0, film(2) ? 14 : 12, 1)],
+    [...nav(1), at(0, 2, sw, sh, S)],
+    [film(0) && at(2, 4, 2, 2, film(0)), at(0, 4, 2, 2, clip('sy', 'synth', 2))],
+    [film(2) && at(0, 6, 4, 2, film(2)), at(0, y, 2, 4, HANDS), at(2, y, 1, 2, CITY), at(3, y + 1, 1, 1, DOG)],
+    [...kept, talk(D, 0, y + 4, 1)],
   ] : [
-    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
-    [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
-    [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
-    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), K[4] && at(0, 4, 1, 1, still(4, mini)), K[3] && at(9, 3, 2, 1, still(3, wide))],
+    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), ...NAV.map(([k], i) => at(4 + i, 2, 1, 1, tab(k))), at(4, 3, sw, sh, S)],
+    [film(2) && at(8, 3, 4, 2, film(2)), at(3, 4, 1, 1, DOG)],
+    [film(0) && at(8, 1, 2, 2, film(0)), at(1, 1, 2, 2, clip('sy', 'synth', 2)), at(3, 5, 1, 2, CITY), at(1, 4, 2, 4, HANDS)],
+    [...kept, talk(D, 8, 6)],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
@@ -122,6 +128,8 @@ export function work(tall, D, rows) {
 const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, meets = (a, b) => (Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && (a.y + a.h === b.y || b.y + b.h === a.y)) || (Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y) && (a.x + a.w === b.x || b.x + b.w === a.x));
 /* one picture as tiles. A strip is five slim ones that each show a fifth of it */
 const tiles = (k, g, c, x, y, tall) => { const o = { id: `${k}-g${g.i}`, ...media(g.m, c) }, z = shape(g.m); if (z === 'strip') return Array.from({ length: tall ? 2 : 5 }, (_, n) => at(x + n * 2, y, 2, 4, { ...o, id: `${o.id}-${n}`, strip: n + 1, cap: n ? undefined : o.cap })); const [w, h] = tall && z === 'film' ? [4, 2] : SHAPES[z]; return [at(x, y, w, h, o)]; };
+/* `unfold` in a project's file lets its page open as you read: large sentences come before the rest of their words, and pictures wait for you (slideOut, in app.js) */
+const unroll = (T, c) => c.unfold ? T.map(t => t.tale ? { ...t, slow: 1 } : t.y > 1 && /-g\d/.test(t.id) ? { ...t, peek: 1 } : t) : T;
 export function project(k, tall, D, rows) {
   const c = D.cases[k], G = goes(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k;
   const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, big: j % 3 === 0 && !tall, low: !tall && j % 3 === 1, cms: `case:${k}:story:${j}` })), won = c.awards || [];
@@ -134,10 +142,10 @@ export function project(k, tall, D, rows) {
     /* the lede and the first paragraph share a tile, and so do any paragraphs with no picture between them */
     let run = [{ id: `${k}-lede`, text: c.lede, big: 1, cms: `case:${k}:lede` }], top = 1; const flush = () => { if (run.length) put(0, 4, 0, { ...set(run[0], ...run), mid: !top }); run = []; top = 0; };
     /* the first picture, the words, then the rest, so words always sit between pictures. Half-width ones pair up when they're the same height, and a lone one changes sides each time */
-    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { run.push(p); words = null; } if (Q.length) flush();
+    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { run.push(p); words = null; } if (Q.length) flush(); if (c.unfold && words) { run.push(words); words = null; flush(); }
       while (Q.length) { const g = Q.shift(), T = []; if (!/[Ns]/.test(g.k)) T.push(...tiles(k, g, c, 0, y, 1)); else { const n = Q.findIndex(q => q.k === g.k); if (n >= 0) T.push(...tiles(k, g, c, 0, y, 1), ...tiles(k, Q.splice(n, 1)[0], c, 2, y, 1)); else { T.push(...tiles(k, g, c, side ? 0 : 2, y, 1)); side ^= 1; } } out.push(...T); y += T[0].h; if (words) { run.push(words); if (Q.length) flush(); words = null; } } });
     if (won.length) run.push(prize); flush(); put(2, 2, 0, F);
-    if (more) { put(0, 4, 2, filmLink(nx, D)); put(0, 4, 0, nameLink(nx, D)); } out.push(all(0, y), talk(D, 0, y + 1, 1)); return settle(out, 4);
+    if (more) { put(0, 4, 2, filmLink(nx, D)); put(0, 4, 0, nameLink(nx, D)); } out.push(all(0, y), talk(D, 0, y + 1, 1)); return unroll(settle(out, 4), c);
   }
   if (won.length) story.push(prize); story.forEach((p, j) => { story[j] = set(p); });
   const turn = (T, on) => on ? T.map(t => ({ ...t, x: 12 - t.x - t.w })) : T, out = nav(0, 'work'); let side = i % 2 === 1, last = [], end = out;
@@ -156,7 +164,7 @@ export function project(k, tall, D, rows) {
       const low = t ? P.filter(a => hits(a, t)) : []; if (low.length) { const top = Math.min(...low.map(a => a.y)), by = t.y + t.h - top; P.forEach(a => { if (a.y >= top) a.y += by; }); } last = drop(mirror([...P, ...(t ? [t] : [])], side)); words = null; if (!S.back) side = !side; }
   });
   const rest = story.slice(Math.max(1, tail)); if (rest.length) { const foot = [0, 0], T = rest.map((p, n) => { const h = high(p), t = at((n % 2) * 4, foot[n % 2], 4, h, p); foot[n % 2] += h; return t; }); if (F) T.push(at(rest.length > 1 ? 8 : 4, 0, 2, hold(rows, F, 2), F)); last = drop(turn(T, side)); side = !side; } else if (F) tuck(2, hold(rows, F, 2), F);
-  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return settle(out, 12);
+  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return unroll(settle(out, 12), c);
 }
 
 /* ---- ideas: the newest is large, the rest step down the page */
