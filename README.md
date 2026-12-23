@@ -106,18 +106,22 @@ Phone pages are kept simple. The menu is one row of squares on every page, on pl
 
 ## Sound
 
-`js/sound.js` adds tiny, airy interface sounds with no note or thud in them. It's silent until someone turns it on, and their browser remembers the choice.
+`js/sound.js` plays the site's few sounds. It's silent until someone turns it on, and their browser remembers the choice.
 
 On home the switch is a square with a speaker on it. It arrives with the line, on the first press of the moving mark. On a wide screen it stays under the mark. On a phone the menu takes its place when the board opens. Everywhere else, the switch is the words "Sound off" in the corner.
 
-- `tick`: the pointer reaches a tile. The same tile stays silent for a second and a half afterwards.
-- `press`: a click on anything that opens, and on the contact form's answers.
-- `open`: a page's tiles slide out. One sound for the whole page.
-- `word`: the changing word in the opening line.
-- `go`: "Make anything".
-- `new`: coming home to a tile that wasn't there before.
+Conor picked every sound, and each has one job:
 
-One action makes one sound, and a sound never plays over another of its kind. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're cut from `glitch-ui-light.wav` in the Brand Brain film, which is licensed from Splice. Nothing downloads until someone turns the sound on.
+- `press`: the moving mark.
+- `word`: the word in the opening line changes.
+- `board`: the board opens. Two soft notes, once a visit.
+- `page`: a tile opens a page.
+- `go`: "Make anything".
+- `pick` and `next`: an answer on the contact form, and Continue.
+- `new`: home has a tile that wasn't there before.
+- `on`: the sound is turned on.
+
+Hovering is silent, one action makes one sound, and only one plays at a time. Sounds with a note are tuned to D and A, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
 
 ## Loading
 
