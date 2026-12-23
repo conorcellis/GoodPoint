@@ -253,8 +253,9 @@ if (D.edit) {
 const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, get pace() { return SIGN.pace; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };
 
-/* sound (sound.js): one for anything that opens a page, and its own for the call to action */
+/* sound (sound.js): the menu, the logo, a tile, and the call to action each have their own, for a click and for the pointer reaching them */
 if (!D.edit) {
   SOUND.control($('#sound'));
-  board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (!b || (b.logo && at === '') || (b.to === undefined && !b.href)) return; b.cta !== undefined ? SOUND.play('go') : SOUND.play('page', { pan: panOf(b) }); }, true);
+  board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (!b || (b.logo && at === '') || (b.to === undefined && !b.href)) return; SOUND.play(b.cta !== undefined ? 'go' : b.logo ? 'home' : /^t-/.test(b.id) ? 'menu' : 'page', { pan: panOf(b) }); }, true);
+  board.addEventListener('pointerover', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('.t.go'); if (!t || t.contains(e.relatedTarget)) return; const b = live.get(t.dataset.id)?.b; if (b && !b.mark && !b.say && !b.sound) SOUND.hover(b.cta !== undefined ? 'go-hover' : b.logo || /^t-/.test(b.id) ? 'menu-hover' : 'hover', b.id, panOf(b), e); });
 }

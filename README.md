@@ -115,13 +115,16 @@ Conor picked every sound, and each has one job:
 - `press`: the moving mark.
 - `word`: the word in the opening line changes.
 - `board`: the board opens. Two soft notes, once a visit.
-- `page`: a tile opens a page.
+- `menu`: a word in the menu.
+- `home`: the logo.
+- `page`: a picture or a name opens its page.
 - `go`: "Make anything".
+- `hover`, `menu-hover`, and `go-hover`: the pointer reaches a tile, the menu or logo, and "Make anything". These are tiny and very high, and only a mouse plays them.
 - `pick` and `next`: an answer on the contact form, and Continue.
 - `new`: home has a tile that wasn't there before.
 - `on`: the sound is turned on.
 
-Hovering is silent, one action makes one sound, and only one plays at a time. Sounds with a note are tuned to D and A, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
+No sound does two jobs, one action makes one sound, and only one plays at a time. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
 
 ## Loading
 
