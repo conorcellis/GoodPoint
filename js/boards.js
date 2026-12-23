@@ -50,14 +50,15 @@ const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.s
 const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y, tall); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
 const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: k, bg: on ? '#000' : undefined, ink: on ? '#fff' : undefined, here: on });
-const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
+/* the logo is a tile with the letter cut out of it. BACK is the black behind the hole, and goes wherever the logo goes */
+const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' }, BACK = { id: 'logo-back', back: 1, bg: '#000' };
 /* the moving mark (mark.js). It stays with the logo on every page: beside it on wide screens, under it on tall ones */
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
 const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
 /* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
-/* away from home the moving mark lies behind the logo's tile and shows through the letter, which is cut out of it (`fill`, and .filled in style.css) */
+/* away from home the moving mark lies between the logo and its black, so it shows through the letter (`fill`) */
 const menu = (tall, on) => NAV.slice(0, tall ? 3 : 9).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)));
-const nav = (tall, on) => [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, { ...MARK, fill: 1 }), ...menu(tall, on)];
+const nav = (tall, on) => [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, BACK), at(0, 0, 1, 1, { ...MARK, fill: 1 }), ...menu(tall, on)];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
 
 /* the Ideas cards: an essay with its cover, or one that is still to come */
@@ -103,12 +104,12 @@ export function home(tall, D, n, said = true) {
   const steps = tall ? [
     /* the sound square comes with the line. On a wide board it stays under the mark. On a phone it moves in among the pictures when the menu needs its place.
        The menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */
-    [at(0, 0, 1, 1, LOGO), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), said && !n && !D.edit && at(2, 0, 1, 1, SOUND)],
+    [at(0, 0, 1, 1, LOGO), at(0, 0, 1, 1, BACK), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), said && !n && !D.edit && at(2, 0, 1, 1, SOUND)],
     [...menu(1), at(1, 3, 1, 1, tab('contact')), at(2, 3, 1, 2, clip('sy', 'synth', 2)), !D.edit && at(3, 3, 1, 1, SOUND)],
     [at(3, 4, 1, 1, DOG), film(0) && at(0, 4, 2, 1, film(0)), film(2) && at(0, 5, 4, 2, film(2))],
     [at(0, 7, 2, 4, HANDS), at(2, 7, 2, 4, CITY), ...kept, talk(D, 0, y, 1)],
   ] : [
-    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), said && !D.edit && at(3, 4, 1, 1, SOUND)],
+    [at(3, 2, 1, 1, LOGO), at(3, 2, 1, 1, BACK), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), said && !D.edit && at(3, 4, 1, 1, SOUND)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
     [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
     [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), ...kept],

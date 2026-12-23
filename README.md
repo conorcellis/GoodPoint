@@ -76,7 +76,7 @@ The answers in Get in touch use colors from the moving mark's sets (`ANSWERS` in
 
 ## The logo
 
-The G on its own, filling its tile to the same margins as the menu's words. On home it's black. On every other page it's filled with the moving mark: the letter is cut out of the logo's tile, the mark slides in behind it, and the black in the letter opens from the middle to show it. Coming home, the black closes and the mark slides out from behind. The outline is in `tools/templates/page.html` (`#markup`), and as a file at `logos/goodpoint-g.svg`.
+The G on its own, filling its tile to the same margins as the menu's words. On home it's black. On every other page it's filled with the moving mark: the letter is a hole in the logo's tile, with a black tile behind it, and the mark slides in between the two. Coming home, it slides back out. The outline is in `tools/templates/page.html` (`#markup`), and as a file at `logos/goodpoint-g.svg`.
 
 The full word it replaced, GoodPoint in Saans Medium with hand-set spacing, is kept at `logos/goodpoint-wordmark.svg`. The editor still uses it.
 
@@ -84,7 +84,7 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It has its own tile on home, and fills the logo everywhere else. Its 11 color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. The opening uses the first three: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, and toothpaste (green and violet) with technology. After that, each press on home moves to the next of the 11, and the color carries over to the other pages. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third brings back the first word and the resting color and opens the board. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
+`js/mark.js` draws the squares that keep growing out of the middle. It has its own tile on home, and fills the logo everywhere else. Its four color sets are `COLORS`, each made of five colors from one Poetic Palettes capture: screen (blue), toothpaste (green and violet), lamps (amber), and ceiling (cream and stone with a teal edge). Blue is the main one, and the first anyone sees. In the opening, the first two presses go to toothpaste and lamps, and the third comes back to blue. After that, each press on home moves to the next of the four, and the color carries over to the other pages. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third brings back the first word and the blue and opens the board. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
 
 ## The opening and the changing word
 

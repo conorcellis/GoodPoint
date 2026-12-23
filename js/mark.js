@@ -1,19 +1,13 @@
 /* The moving mark: the generator from the essay on agentic brand systems, drawn small. Six soft squares at a time are born in the middle, grow, drift, and
    fade, seen through a thick piece of glass. It's drawn live, so it's sharp at any size and can change color. A new color starts with the next
    square and travels out with it, so it never cuts. There's one canvas, and it goes wherever the mark's tile goes. */
-/* each set is five colors from one Poetic Palettes capture. The opening uses the first three, and after that every press moves to the next one */
+/* each set is five colors from one Poetic Palettes capture. The first is the main one, and what everyone sees first. Every press moves to the next. Seven more sets are in the
+   logo tool, and in this file's history */
 export const COLORS = [
-  ['#418da7', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: at rest
-  ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: creative
-  ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste: technology
-  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps
-  ['#f598b8', '#e4e9ea', '#7e5861', '#e0f59a', '#b88291'],   // ivy, led by pink
-  ['#acc868', '#e0f59a', '#6d8b37', '#b1c8e3', '#f598b8'],   // ivy, led by green
-  ['#ff8d84', '#c3ceda', '#3c4c64', '#fbb1b1', '#919dae'],   // sidewalk
-  ['#4177be', '#c7e3f7', '#163970', '#8acafa', '#2d61ad'],   // scaffolding
-  ['#7b93b4', '#f7e493', '#3e4346', '#afc0da', '#ccb786'],   // dusk
-  ['#4594cd', '#fdebc6', '#af9544', '#99c7dc', '#ffda8a'],   // plant
-  ['#7295cc', '#e4d4bc', '#804c3f', '#d19289', '#6581ad'],   // paper bag
+  ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: the main one, blue
+  ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste: green and violet
+  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps: amber
+  ['#418da7', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: cream and stone with a teal edge
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes
 const BLUR = .46;
