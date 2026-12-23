@@ -26,6 +26,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - `content/ideas/<slug>.json` is an essay's details, `<slug>.html` its body, and optional `<slug>.css` and `<slug>.js` hold its charts and animations.
 - `js/boards.js` says where every tile sits on every page, in squares: twelve across on a wide screen, four on a phone or tablet (under 1160 pixels wide). Change the layout here.
 - `js/app.js` lays the tiles, slides them between pages, and sets the text size from the tile size. A tile that keeps its id from one page to the next travels there.
+- `js/headline.js` is the changing word (below).
 - `fonts/` holds Gelasio and Arimo, the stand-ins for Georgia and Arial (below).
 - `tools/templates/page.html` is the frame of every page, and `tools/site-build.js` fills it from content/. It runs in node and in the editor, so both make the same pages. Each page also carries a plain version of itself for search engines and anyone without JavaScript.
 - `admin/` is the editor.
@@ -83,13 +84,15 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 `js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
 
-## The opening
+## The opening and the changing word
 
-One word sits beside the moving mark, with the whole menu already there. Each press of the mark or the sentence doubles the sentence, and its tile grows with it: one word, two, four, then eight. The next press opens the board. If nobody presses, all of that plays by itself. The shorter lines are `hero.opening` in `content/site.json`, and the whole sentence is `hero.headline`. Add `?new=1` to the address to see it again.
+First the logo and the moving mark. Each press of the mark changes its color and does one thing: the first opens the line, the second changes its word, and the third opens the board. Add `?new=1` to the address to see it again.
+
+Write a word group in braces in the opening line, like `GoodPoint is a {creative|technology} company`. The letters both words share slide to their new places. The rest step out of the line, some up and some down, and the new ones step in the same way (`js/headline.js`). The line is in Georgia and the changing word in Arial, a touch smaller so the lowercase letters match. The changing word always starts a line of its own.
 
 ## Home remembers
 
-Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`. Someone with tiles already goes straight to the open board.
+Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`.
 
 ## Reading that unfolds
 

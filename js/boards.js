@@ -91,23 +91,21 @@ export function settle(list, across) {
 /* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
 export const STEPS = 3;
 /* home starts with two projects, and every page someone opens adds its tile there. A project already on home adds a second picture. These are the free places on a wide board, in the order they fill */
-const FREE = [[10, 1, 2, 2], [4, 7, 2, 1], [8, 5, 2, 1], [4, 1, 2, 1], [6, 7, 2, 1], [10, 5, 2, 1], [6, 1, 2, 1]];
-/* the opening tile grows with its sentence: one square, two, four, and then all of it */
-const GROW = [[1, 1], [2, 1], [2, 2]];
-export function home(tall, D, n, said = 1, lines = [''], been = []) {
-  const K = D.order, full = said >= lines.length, S = { id: 'say', say: lines[Math.min(said, lines.length) - 1], cms: { say: 'hero.headline' } }, [sw, sh] = full ? [4, tall ? 2 : 4] : GROW[Math.min(said, 3) - 1], film = (i, o) => K[i] && filmLink(K[i], D, o);
-  const more = been.map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
-  const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 8 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 8 + Math.ceil(more.length / 2) * 2;
+const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 4, 1, 2], [6, 1, 2, 2]];
+export function home(tall, D, n, said = true) {
+  const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o);
+  const more = (D.been || []).map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
+  const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 12 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 12 + Math.ceil(more.length / 2) * 2;
   const steps = tall ? [
-    [...nav(1), at(0, 2, sw, sh, S)],
-    [film(0) && at(2, 4, 2, 2, film(0)), at(0, 4, 2, 2, clip('sy', 'synth', 2))],
-    [film(2) && at(0, 6, 4, 2, film(2)), at(0, y, 2, 4, HANDS), at(2, y, 1, 2, CITY), at(3, y + 1, 1, 1, DOG)],
-    [...kept, talk(D, 0, y + 4, 1)],
+    [at(0, 0, 1, 1, LOGO), at(0, 1, 1, 1, MARK), said && at(0, 2, 4, 2, S)],
+    [at(3, 4, 1, 1, tab('work')), film(0) && at(2, 5, 2, 2, film(0))],
+    [at(0, 4, 1, 1, tab('ideas')), at(0, 5, 2, 2, clip('sy', 'synth', 2)), at(2, 7, 1, 1, tab('about')), at(2, 8, 1, 2, CITY), at(3, 9, 1, 1, DOG), at(0, 8, 2, 4, HANDS)],
+    [at(1, 7, 1, 1, tab('contact')), ...kept, film(2) && at(0, y, 4, 2, film(2)), talk(D, 0, film(2) ? y + 2 : y, 1)],
   ] : [
-    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), ...NAV.map(([k], i) => at(4 + i, 2, 1, 1, tab(k))), at(4, 3, sw, sh, S)],
-    [film(2) && at(8, 3, 4, 2, film(2)), at(3, 4, 1, 1, DOG)],
-    [film(0) && at(8, 1, 2, 2, film(0)), at(1, 1, 2, 2, clip('sy', 'synth', 2)), at(3, 5, 1, 2, CITY), at(1, 4, 2, 4, HANDS)],
-    [...kept, talk(D, 8, 6)],
+    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
+    [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
+    [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
+    [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), ...kept],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);
 }
