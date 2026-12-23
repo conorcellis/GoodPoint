@@ -112,7 +112,8 @@ On home the switch is a square with a speaker on it. It arrives with the line, o
 
 Conor picked every sound, and each has one job:
 
-- `press`: the moving mark.
+- `start`: the very first press of the moving mark. It's the first note of `board`, on its own.
+- `press`: the moving mark on other pages.
 - `word`: the word in the opening line changes.
 - `board`: the board opens. Two soft notes, once a visit.
 - `menu`: a word in the menu.
@@ -122,7 +123,7 @@ Conor picked every sound, and each has one job:
 - `hover`, `menu-hover`, and `go-hover`: the pointer reaches a tile, the menu or logo, and "Make anything". These are tiny and very high, and only a mouse plays them.
 - `pick` and `next`: an answer on the contact form, and Continue.
 - `new`: home has a tile that wasn't there before.
-- `on`: the sound is turned on.
+- `on`: the sound is turned on. A faint touch. Turning it off is silent.
 
 No sound does two jobs, one action makes one sound, and only one plays at a time. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
 

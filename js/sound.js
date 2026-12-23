@@ -6,7 +6,8 @@
 
 /* each sound and how loud it is */
 const KIT = {
-  press: .45,   // a small, dry click: the moving mark
+  start: .5,    // the very first press of the moving mark. It's the first note of `board`, on its own
+  press: .45,   // the moving mark on other pages
   word: .4,     // the word in the opening line changes
   board: .6,    // the board opens. Two soft notes, D then A. Once a visit
   menu: .4,     // a word in the menu
@@ -17,14 +18,14 @@ const KIT = {
   pick: .45,    // an answer on the contact form
   next: .5,     // Continue
   new: .6,      // home has a tile that wasn't there before
-  on: .55,      // the sound is turned on
+  on: .2,       // the sound is turned on
 };
 const VOLUME = .8, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), files = Object.keys(KIT);
 let on = false, ctx, out, got, now = null; const buffers = {};
 try { on = localStorage.getItem('gp-sound') === 'on'; } catch { }
 
 /* the sounds are made ready ahead of time, so the first press already has one. Browsers keep the files for a week, so when one changes, raise the number after the ? */
-const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?5`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
+const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?6`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
 /* browsers only allow sound after a press, so this runs on the first one */
 function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return load(); }

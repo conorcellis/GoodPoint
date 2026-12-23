@@ -222,7 +222,7 @@ function nudge() {
 /* the squares pick up a little speed while the pointer is on them */
 for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark]'); if (k) SIGN.hover(on); } });
 function press() {
-  SOUND.play(laid || at !== '' ? (at === '' ? 'word' : 'press') : ['press', 'word', 'board'][Math.min(2, clicks)]);
+  SOUND.play(laid || at !== '' ? (at === '' ? 'word' : 'press') : ['start', 'word', 'board'][Math.min(2, clicks)]);
   if (laid || at !== '') { clicks++; SIGN.to(SIGN.color + 1); if (at === '') { swap(); if (laid < B.STEPS) open(); } return; }
   clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else open(); nudge();
 }
