@@ -77,7 +77,7 @@ function face(b) {
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
   if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
   const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
-  if (b.logo) h = `<svg class="mark" viewBox="0 0 128.85 21.2" aria-hidden="true">${MARK}</svg>` + (at === '' && !laid && !D.edit ? '<p class="g" data-hint></p>' : ''); else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
+  if (b.logo) h = `<svg class="mark" viewBox="0 0 99.10 100" aria-hidden="true">${MARK}</svg>`; else if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
   else if (b.cta !== undefined) h = D.edit ? `<p class="r big"${ed('name')}>${esc(b.name)}</p><p${ed('cta')}>${esc(b.cta)}</p>` : closing(b.name, b.cta, esc);
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.word) h = b.full ? `<h1${big(b.size)} aria-label="${esc(b.full)}">${esc(b.word)}</h1>` : `<p${big(b.size)} aria-hidden="true">${esc(b.word)}</p>`;
@@ -161,6 +161,8 @@ function lay(list, { from, scroll = 0, seen } = {}) {
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : travel([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
     else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && b.say ? 2 : b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
+  /* on a first visit, what to do is written beside the moving mark, or under the logo on a phone. The opening line then slides out over it */
+  if (home && !laid && !clicks && !D.edit) { const [x, y, W, h] = box(list.find(b => tall ? b.logo : b.mark)); NUDGE.style.transform = tall ? `translate(${x}px,${y + h}px)` : `translate(${x + W}px,${y}px)`; if (!NUDGE.isConnected) board.prepend(NUDGE); } else NUDGE.remove();
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
@@ -205,12 +207,13 @@ let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
 async function swap() { SOUND.letters(9, .08); const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
 function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); for (const h of board.querySelectorAll('[data-hint]')) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 5 * BEAT); }
-/* nothing says what to do at first. If five seconds go by without a press, a line fades in: in the logo's tile at the start, then in the line's own */
+/* nothing says what to do at first. If five seconds go by without a press, a line fades in: at the start it stands where the opening line is about to be, then it's in the line's own tile */
+const NUDGE = document.createElement('p'); NUDGE.className = 'g nudge'; NUDGE.dataset.hint = '';
 let idle = 0;
 /* each kind of page has its own arrangement of the name, and pointing at it shows another */
 function nudge() {
   clearTimeout(idle); for (const h of board.querySelectorAll('[data-hint]')) h.style.opacity = 0; if (laid || at !== '' || D.edit) return;
-  idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(`[data-id=${clicks ? 'say' : 'logo'}] [data-hint]`); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
+  idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(clicks ? '[data-id=say] [data-hint]' : '.nudge'); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
 }
 /* the squares pick up a little speed while the pointer is on them */
 for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark]'); if (k) SIGN.hover(on); } });

@@ -76,13 +76,15 @@ The answers in Get in touch use colors from the moving mark's sets (`ANSWERS` in
 
 ## The logo
 
-GoodPoint in Saans Medium, drawn as outlines with hand-set spacing. It doesn't move. The outlines are in `tools/templates/page.html` (`#markup`).
+The G on its own, in black, filling its tile to the same margins as the menu's words. It doesn't move. The outline is in `tools/templates/page.html` (`#markup`), and as a file at `logos/goodpoint-g.svg`.
+
+The full word it replaced, GoodPoint in Saans Medium with hand-set spacing, is kept at `logos/goodpoint-wordmark.svg`. The editor still uses it.
 
 Earlier versions are on GitHub: the nine sliding letter boxes on the branch `logo-letter-boxes`, and the first Reckless logo on `draft-before-doubling`.
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line says to.
+`js/mark.js` draws the squares that keep growing out of the middle. It sits with the logo on every page. Its color sets are `COLORS`, each made of five colors from one Poetic Palettes capture. There are four: ceiling (cream and stone with a teal edge) at rest, screen (blue) with creative, toothpaste (green and violet) with technology, and lamps (amber), which nothing uses now. After the opening, each press moves between the first three. Seven spare sets are in `MORE`. On a first visit the logo and the mark are alone. The first press opens the line, the second changes its word, and the third goes back to the resting color and opens the board.  It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
 
 ## The opening and the changing word
 
