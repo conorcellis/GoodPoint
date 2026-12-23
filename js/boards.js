@@ -171,7 +171,7 @@ export function essay(slug, tall, D, rows, E) {
 const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o }); });
 export function about(tall, D, rows) {
   const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 2, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, h = tall ? hold(rows, what, 4) : 2, d = h - 2, by = trusted(D, tall ? 0 : 3, tall ? 12 + d : 7, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
-  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, h, what), at(2, 4 + d, 2, 4, CITY), at(0, 6 + d, 2, 1, place), at(0, 7 + d, 2, 4, clip('sy', 'synth')), at(2, 8 + d, 2, 2, clip('sky', 'sky')), at(2, 10 + d, 2, 2, DOG), ...by, at(0, y, 4, 2, mail(D)), talk(D, 0, y + 2, 1)], 4);
+  if (tall) return settle([...nav(1, 'about'), at(0, 2, 4, h, what), at(2, 4 + d, 2, 4, CITY), at(0, 6 + d, 2, 2, place), at(0, 8 + d, 2, 4, clip('sy', 'synth')), at(2, 8 + d, 2, 2, clip('sky', 'sky')), at(2, 10 + d, 2, 2, DOG), ...by, at(0, y, 4, 2, mail(D)), talk(D, 0, y + 2, 1)], 4);
   return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 4, clip('sy', 'synth')), at(9, 4, 2, 2, clip('sky', 'sky')), at(3, 5, 2, 2, DOG), at(2, 6, 1, 1, clip('c2', 'tower')), ...by, at(3, y, 4, 2, mail(D)), talk(D, 7, y)], 12);
 }
 

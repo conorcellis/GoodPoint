@@ -49,8 +49,8 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .r{font-family:"GPR",Georgia,serif;font-size:calc(var(--t,var(--b,1))*1em);line-height:1.04;letter-spacing:-.012em;text-wrap:balance}
 .r.run{line-height:1.2;letter-spacing:-.004em;text-wrap:pretty}
 [data-size="1"]>.r{line-height:1.32;letter-spacing:0;text-wrap:pretty}
+@media (max-width:600px){.r:not(.run){letter-spacing:-.024em}}
 .low{justify-content:flex-end}
-.t[data-id=place] .p>p{white-space:nowrap}
 .v{font-family:"GPR",Georgia,serif;line-height:1.32}
 .t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:"GPR",Georgia,serif;}
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}

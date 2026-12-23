@@ -40,7 +40,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
 - Motion follows the same rule on one beat (`BEAT` in `js/app.js`, 110 ms) and one curve. A tile opens as one square and doubles until it's whole. It closes the same way backwards. It travels along its row, then its column.
 - Tiles always touch at least one other tile, with no gaps and no rounded corners. The outline is never a full rectangle.
 - Two typefaces with two jobs. Reckless says things: names, statements, questions, and essay text. Saans labels things: navigation, descriptions, and essay headings.
-- Type doubles like the tiles do. There are three sizes and nothing in between: the text size, twice that, and four times that. That's 16, 32 and 64 on a laptop or a phone, and it steps up in whole pixels on bigger screens. `SIZES` and `fit` in `js/app.js` pick the size, and a tile's `fit` in `js/boards.js` is the largest it may use.
+- Type doubles like the tiles do. There are three sizes and nothing in between: the text size, twice that, and four times that. That's 16, 32 and 64 on a laptop and 18, 36 and 72 on most phones, and it steps up in whole pixels on bigger screens. `SIZES` and `fit` in `js/app.js` pick the size, and a tile's `fit` in `js/boards.js` is the largest it may use.
   - 64 is only for the closing tile. 32 is for names, questions, statements, and the first and every third paragraph of a case study. Everything else is 16.
   - When words don't fit, the tile doubles (`hold` in `js/boards.js`). Don't shrink the words. If a tile can't double, the words drop to the next size, which is a sign to cut them.
   - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all 16.
