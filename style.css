@@ -130,3 +130,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* in the editor */
 .dim{opacity:.35!important}
 .full::before{content:"";position:absolute;inset:0;border:2px solid #c8331f;z-index:4;pointer-events:none}
+
+/* the sound switch. Plain words in the corner of the window, always the opposite of whatever is behind them */
+#sound{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom));z-index:20;min-height:44px;padding:0 .6em;border:0;background:none;color:#fff;mix-blend-mode:difference;font:inherit;font-size:var(--fs);cursor:pointer}
+#sound[hidden]{display:none}#sound:focus-visible{outline:2px solid #fff;outline-offset:-4px}

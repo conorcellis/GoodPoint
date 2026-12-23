@@ -4,6 +4,7 @@
    anyone without JavaScript; the board takes its place. Where the tiles sit is in boards.js. */
 import * as B from './boards.js';
 import { mark } from './mark.js';
+import * as SOUND from './sound.js';
 import { letters } from './headline.js';
 import { closing, wake } from './closing.js';
 const $ = s => document.querySelector(s), board = $('#board'), root = document.documentElement, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), q = new URLSearchParams(location.search);
@@ -82,7 +83,7 @@ function face(b) {
   else if (b.word) h = b.full ? `<h1${big(b.size)} aria-label="${esc(b.full)}">${esc(b.word)}</h1>` : `<p${big(b.size)} aria-hidden="true">${esc(b.word)}</p>`;
   else if (b.facts) { p.classList.add('facts'); if (b.w === 4) p.classList.add('cols'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
   else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.tale) { p.classList.add('read', 'tale'); if (b.low) p.classList.add('low'); if (b.mid) p.classList.add('mid'); h = b.tale; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.run) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
-  if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { i.wake = wake(i, BEAT, EASE); shown.observe(i); } i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
+  if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { const roll = wake(i, BEAT, EASE); i.wake = () => { SOUND.letters(12); return roll(); }; shown.observe(i); } i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
 /* wait for a tile's picture before showing it, but never for long */
 const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 350))]) : null; };
@@ -120,9 +121,10 @@ function travel([X, Y, A, Z], [x, y, W, h]) {
   let a = A, z = Z; const near = (v, t) => t > v ? Math.min(t, v * 2) : Math.max(t, v / 2); for (let i = 0; i < 4 && (Math.abs(a - W) > 1 || Math.abs(z - h) > 1); i++) { a = near(a, W); z = near(z, h); if (Math.abs(a - W) < 2) a = W; if (Math.abs(z - h) < 2) z = h; add([x, y, a, z], 1); }
   const n = T.at(-1) || 1; return [F.map(([p, q, w, k], i) => ({ transform: `translate(${p}px,${q}px)`, width: w + 'px', height: k + 'px', offset: T[i] / n, easing: EASE })), n * BEAT];
 }
+const panOf = b => ((b.x + b.w / 2) / (tall ? 4 : 12) - .5) * 1.1;     // a tile sounds from where it is
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: Math.max(0, delay - (performance.now() - t0)), fill: 'backwards' }); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); const late = Math.max(0, delay - (performance.now() - t0)); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); SOUND.land(K.length - 2, late / 1000, BEAT / 1000, panOf(n.b), n.b.late); };
   wait ? wait.then(go) : go();
 }
 
@@ -201,7 +203,7 @@ for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener
    After that, a press changes the color, and the word too if it's on the page */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
-async function swap() { const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
+async function swap() { SOUND.letters(9, .08); const t = board.querySelector('.mw-t'); if (word) return word.next(); if (t) t.textContent = WORDS[(WORDS.indexOf(t.textContent) + 1) % WORDS.length]; }
 function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return; laid = less ? B.STEPS : laid + 1; remember(); for (const h of board.querySelectorAll('[data-hint]')) h.textContent = ''; lay(PAGES['']()); if (laid < B.STEPS) timer = setTimeout(open, 5 * BEAT); }
 /* nothing says what to do at first. If five seconds go by without a press, a line fades in: in the logo's tile at the start, then in the line's own */
 let idle = 0;
@@ -213,6 +215,7 @@ function nudge() {
 /* the squares pick up a little speed while the pointer is on them */
 for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark]'); if (k) SIGN.hover(on); } });
 function press() {
+  SOUND.play('press', { rate: SOUND.step(clicks % 8 * 2) });
   if (laid || at !== '') { clicks++; SIGN.to(SIGN.color + 1); if (at === '') { swap(); if (laid < B.STEPS) open(); } return; }
   clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else open(); nudge();
 }
@@ -220,8 +223,8 @@ function press() {
 board.addEventListener('click', async e => {
   const t = e.target.closest('.t'), o = t && live.get(t.dataset.id); if (!o || o.e !== t) return; const b = o.b; if (e.target.closest('.read a')) return;
   if (b.mark) return press(); if (b.say) return D.edit ? undefined : press(); if (b.logo && at === '') { e.preventDefault(); return D.edit ? undefined : press(); } if (b.to !== undefined && !b.href) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); return go(b.to, b.id); }
-  if (b.opt) { const s = S.contact.steps[answers.length]; if (s.multiple) { pick = pick.includes(b.opt) ? pick.filter(x => x !== b.opt) : [...pick, b.opt]; lay(PAGES.contact(), { scroll: scrollY }); } else { answers.push([b.opt]); pick = []; grow(); } return; }
-  if (b.next && !b.off) { answers.push(pick); pick = []; return grow(); } if (b.undo !== undefined) { pick = S.contact.steps[b.undo].multiple ? answers[b.undo] : []; answers = answers.slice(0, b.undo); return grow(); }
+  if (b.opt) { const was = pick.includes(b.opt); SOUND.play(was ? 'tap' : 'pop', { rate: SOUND.step((pick.length + answers.length) * 2), pan: panOf(b) }); const s = S.contact.steps[answers.length]; if (s.multiple) { pick = pick.includes(b.opt) ? pick.filter(x => x !== b.opt) : [...pick, b.opt]; lay(PAGES.contact(), { scroll: scrollY }); } else { answers.push([b.opt]); pick = []; grow(); } return; }
+  if (b.next && !b.off || b.opt) SOUND.play('check', { rate: SOUND.step(answers.length * 3), wait: .06 }); if (b.next && !b.off) { answers.push(pick); pick = []; return grow(); } if (b.undo !== undefined) { pick = S.contact.steps[b.undo].multiple ? answers[b.undo] : []; answers = answers.slice(0, b.undo); return grow(); }
   if (b.copy) { const p = t.querySelector('p'); let ok = true; try { await navigator.clipboard.writeText(S.contact.email); } catch { ok = false; } if (ok) { p.textContent = 'Copied'; setTimeout(() => { p.textContent = b.text; }, 1500); } }
 });
 function grow() { lay(PAGES.contact(), { scroll: scrollY }); const n = live.get('q' + answers.length)?.e; if (n) { const bottom = Math.max(...[...live.values()].map(o => o.b.y + o.b.h)) * U; if (bottom - scrollY > innerHeight) scrollTo({ top: bottom - innerHeight + 48, behavior: calm ? 'auto' : 'smooth' }); } }
@@ -242,3 +245,10 @@ if (D.edit) {
 
 const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, get pace() { return SIGN.pace; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };
+
+/* sound (sound.js): a tick as the pointer crosses a tile, a press on anything that opens, and a bigger one on the call to action */
+if (!D.edit) {
+  SOUND.control($('#sound'));
+  board.addEventListener('pointerover', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('.t.go'); if (t && !t.contains(e.relatedTarget)) { const o = live.get(t.dataset.id); if (o) SOUND.hover(panOf(o.b)); } });
+  board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (b && !(b.logo && at === '') && (b.to !== undefined || b.href)) SOUND.play(b.cta !== undefined ? 'sting' : 'press', { pan: panOf(b) }); }, true);
+}

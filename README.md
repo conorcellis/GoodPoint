@@ -102,6 +102,16 @@ Home starts with two projects. Every case study or essay someone opens adds its 
 
 Phone pages are kept simple. The menu is one row of squares on every page, on plain white. The moving mark is only on home, where it starts beside the logo and joins the pictures when the board opens. Pictures and names run the full width, or pair up in halves, with no gaps between them. A tile of words is as tall as its words need, in whole squares. Every colored tile holds a picture or words, on every screen size.
 
+## Sound
+
+`js/sound.js` adds small clicks and pops. It's silent until someone presses "Sound off" in the corner, and their browser remembers the choice.
+
+- A tile ticks each time it doubles as it opens, and pops when it's whole. Tiles that open together climb, each a little higher than the last.
+- The changing word and the closing tile tick once a letter. Answers on the contact form climb with each one.
+- Coming home with a new tile plays `unlock`, and pressing "Make anything" plays `sting`.
+
+Every sound is made in code until a recording replaces it. Add `media/sound/<name>.mp3` and put the name in `FILES`.
+
 ## Loading
 
 Nothing waits for a scroll. When a page opens, every tile below the window is already in place, and all of its pictures start loading at once. A page opened directly shows everything straight away. Moving between pages still slides out the tiles that are in view. Once a page has loaded, the site quietly fetches the essays and the top of each case study, and reaching for a tile fetches the rest of its page. It skips this for anyone whose browser is set to save data.
