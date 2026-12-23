@@ -106,15 +106,18 @@ Phone pages are kept simple. The menu is one row of squares on every page, on pl
 
 ## Sound
 
-`js/sound.js` adds small clicks and taps. They're dry, with no note in them. Only `unlock` and `sting` have a pitch. It's silent until someone turns it on, and their browser remembers the choice.
+`js/sound.js` adds tiny, airy interface sounds with no note or thud in them. It's silent until someone turns it on, and their browser remembers the choice.
 
 On home the switch is a square with a speaker on it. It arrives with the line, on the first press of the moving mark. On a wide screen it stays under the mark. On a phone the menu takes its place when the board opens. Everywhere else, the switch is the words "Sound off" in the corner.
 
-- A tile ticks each time it doubles as it opens, and taps when it's whole, or clicks like a shutter if it's a picture. Tiles that open together climb, each a little higher than the last.
-- The changing word and the closing tile tick once a letter. Answers on the contact form climb with each one.
-- Coming home with a new tile plays `unlock`. Pressing "Make anything" plays the trumpet, `sting`.
+- `tick`: the pointer reaches a tile. The same tile stays silent for a second and a half afterwards.
+- `press`: a click on anything that opens, and on the contact form's answers.
+- `open`: a page's tiles slide out. One sound for the whole page.
+- `word`: the changing word in the opening line.
+- `go`: "Make anything".
+- `new`: coming home to a tile that wasn't there before.
 
-The sounds are the Brand Brain film's own kit, in `media/sound`. The glitches, `unlock`, and `sting` are licensed from Splice. The rest were made for GoodPoint. `KIT` in `js/sound.js` lists each one with its loudness, and `VOLUME` sets them all. Nothing downloads until someone turns the sound on.
+One action makes one sound, and a sound never plays over another of its kind. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're cut from `glitch-ui-light.wav` in the Brand Brain film, which is licensed from Splice. Nothing downloads until someone turns the sound on.
 
 ## Loading
 
