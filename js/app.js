@@ -32,7 +32,8 @@ for (const s in D.ideas) { const p = 'ideas/' + s; PAGES[p] = () => B.essay(s, t
 const url = p => ROOT.pathname + p, here = () => { let h = decodeURIComponent(location.pathname); h = h.startsWith(ROOT.pathname) ? h.slice(ROOT.pathname.length) : ''; h = h.replace(/\.html$/, '').replace(/\/$/, '').replace(/^index$/, ''); if (!(h in PAGES)) { laid = B.STEPS; return ''; } return h; };
 /* essays carry their own drawings, so their words, styles, and script are only fetched when someone goes there */
 const E = {}, take = (doc, s) => { const a = doc.querySelector(`[data-essay="${s}"]`); return a && (E[s] = { html: a.innerHTML, css: doc.querySelector('#essay-css')?.textContent || '', js: doc.querySelector('#essay-js')?.textContent || '' }); };
-async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s) return true; if (!E[s]) { try { const r = await fetch(url(p + '.html')); if (!r.ok || !take(new DOMParser().parseFromString(await r.text(), 'text/html'), s)) throw 0; } catch { return false; } } let c = $('#essay-now'); if (!c) { c = document.createElement('style'); c.id = 'essay-now'; document.head.append(c); } if (c.textContent !== E[s].css) c.textContent = E[s].css; return true; }
+const asked = {}, gather = p => asked[p] ||= (async () => { try { const r = await fetch(url(p + '.html')); if (!r.ok || !take(new DOMParser().parseFromString(await r.text(), 'text/html'), p.slice(6))) throw 0; return true; } catch { delete asked[p]; return false; } })();
+async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s) return true; if (!E[s] && !(await gather(p))) return false; let c = $('#essay-now'); if (!c) { c = document.createElement('style'); c.id = 'essay-now'; document.head.append(c); } if (c.textContent !== E[s].css) c.textContent = E[s].css; return true; }
 
 /* ---- one tile */
 const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square ${clicks > 1 ? 'once more' : 'again'}` : `${TAP} the square`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
@@ -83,7 +84,7 @@ function face(b) {
   if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { i.wake = wake(i, BEAT, EASE); shown.observe(i); } i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
 /* wait for a tile's picture before showing it, but never for long */
-const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 900))]) : null; };
+const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 350))]) : null; };
 const now = () => new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }); setInterval(() => document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = now(); }), 5000);
 
 /* type doubles the way the tiles do. There are three sizes on the whole site: the text size, twice that, and four times that (16, 32 and 64 on a laptop).
@@ -118,16 +119,9 @@ function travel([X, Y, A, Z], [x, y, W, h]) {
   let a = A, z = Z; const near = (v, t) => t > v ? Math.min(t, v * 2) : Math.max(t, v / 2); for (let i = 0; i < 4 && (Math.abs(a - W) > 1 || Math.abs(z - h) > 1); i++) { a = near(a, W); z = near(z, h); if (Math.abs(a - W) < 2) a = W; if (Math.abs(z - h) < 2) z = h; add([x, y, a, z], 1); }
   const n = T.at(-1) || 1; return [F.map(([p, q, w, k], i) => ({ transform: `translate(${p}px,${q}px)`, width: w + 'px', height: k + 'px', offset: T[i] / n, easing: EASE })), n * BEAT];
 }
-/* on a case study that unfolds, a large sentence comes first and the words around it follow */
-function reveal(o, after) { const P = [...o.e.querySelectorAll('.tale > p')], big = P.find(p => /lift|large/.test(p.className)); if (big) P.filter(p => p !== big).forEach((p, i) => p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 6 * BEAT, delay: (after + i * 3) * BEAT, easing: 'ease-out', fill: 'backwards' })); }
-/* and a picture shows its first square as it comes over the bottom of the window, then opens as you reach it */
-const peek = (o, K) => { o.held = o.e.animate(K.slice(0, 2), { duration: BEAT, fill: 'both' }); reach.observe(o.e); };
-function finish(o) { reach.unobserve(o.e); if (!o.held || live.get(o.b.id) !== o) return; const K = unfold(o.b, o.side, o.by).slice(1); o.held.cancel(); o.held = null; o.e.animate(K, { duration: (K.length - 1) * BEAT, fill: 'backwards' }); }
-const reach = new IntersectionObserver(L => { for (const v of L) { const o = live.get(v.target.dataset.id); if (v.isIntersecting && o) finish(o); } }, { rootMargin: '0px 0px -26% 0px' });
-addEventListener('scroll', () => { if (scrollY + innerHeight > root.scrollHeight - 80) for (const o of live.values()) if (o.held) finish(o); }, { passive: true });
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); if (n.b.peek && K.length > 2) return peek(n, K); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: Math.max(0, delay - (performance.now() - t0)), fill: 'backwards' }); if (n.b.slow) reveal(o, K.length + 3); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: Math.max(0, delay - (performance.now() - t0)), fill: 'backwards' }); };
   wait ? wait.then(go) : go();
 }
 
@@ -167,7 +161,8 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
-  live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { o.at = T + (o.wait || 0); watch.unobserve(o.e); watch.observe(o.e); }
+  /* nothing waits for a scroll. Whatever is below the window is simply there, and so is everything when a page is opened directly. Only tiles already in view slide out */
+  const cold = first; live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { if ((cold && !home) || o.e.offsetTop + parseFloat(o.e.style.transform.split(',')[1]) - s1 > innerHeight) { o.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); } else slideOut(o, T - performance.now() + (o.wait || 0)); }
   /* the changing word is set up once for each time the headline is on the board */
   const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => letters(mw.closest('h1'), WORDS, n)); }
   const s = at.startsWith('ideas/') && E[at.slice(6)]; if (s && s.js && board.dataset.ran !== at) { board.dataset.ran = at; const j = document.createElement('script'); j.textContent = `(()=>{${s.js}\n})()`; board.append(j); j.remove(); } else if (!s) delete board.dataset.ran;
@@ -176,11 +171,10 @@ function lay(list, { from, scroll = 0, seen } = {}) {
 /* the letters are measured at rest, not part way through a change of size */
 function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
 const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'clock', 'read', 'tale', 'mid', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
-/* tiles further down slide out as you reach them */
-const watch = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; watch.unobserve(e.target); const o = live.get(e.target.dataset.id); if (o && o.e === e.target && !o.shown) slideOut(o, clamp(o.at - performance.now(), 0, 1500)); } }, { rootMargin: '-4% 0px' });
 
 /* ---- films play while they're on screen */
-function play() { for (const v of board.querySelectorAll('video')) { const r = v.getBoundingClientRect(), on = !less && !document.hidden && r.bottom > -80 && r.top < innerHeight + 80; if (on && v.paused) { v.preload = 'auto'; v.play().catch(() => { }); } else if (!on && !v.paused) v.pause(); } } setInterval(play, 450);
+const thin = !!navigator.connection?.saveData;     // someone who's asked their browser to save data
+function play() { for (const v of board.querySelectorAll('video')) { const r = v.getBoundingClientRect(), on = !less && !document.hidden && r.bottom > -80 && r.top < innerHeight + 80; if (on && v.paused) { v.preload = 'auto'; v.play().catch(() => { }); } else { if (!on && !v.paused) v.pause(); if (!less && !thin && v.preload === 'none' && r.bottom > -80 && r.top < innerHeight * 3) v.preload = 'auto'; } } } setInterval(play, 450);
 
 /* ---- going places */
 let trip = 0;
@@ -191,8 +185,14 @@ async function show(p, o = {}) {
 }
 addEventListener('popstate', () => { const p = here(); if (p !== at) show(p, { scroll: history.state?.y || 0 }); });
 function go(p, id) { if (!(p in PAGES)) p = ''; if (p === at) { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; } try { history.replaceState({ y: scrollY }, ''); history.pushState({}, '', url(p) + (D.edit ? location.search : '')); } catch { } show(p, { from: id }); }
-/* as soon as someone reaches for a page, its words and first pictures start loading, so they're there when its tiles slide out */
-const warmed = new Set(); async function warm(e) { const p = live.get(e.target.closest?.('.t')?.dataset.id)?.b.to; if (p === undefined || p === at || !(p in PAGES) || warmed.has(p) || D.edit) return; warmed.add(p); if (p.startsWith('ideas/')) { const s = p.slice(6); if (!E[s]) ready(p); return; } for (const b of PAGES[p]()) if ((b.film || b.photo) && b.y * U < innerHeight * 1.2) new Image().src = still(b); }
+/* the pages load ahead. Once this one has finished, every essay and the top of every case study is fetched quietly. Reaching for a tile fetches all of its page */
+const warmed = new Map(); async function fetchAhead(p, screens) {
+  if (p === undefined || p === at || !(p in PAGES) || D.edit || thin || (warmed.get(p) || 0) >= screens) return; warmed.set(p, screens); if (p.startsWith('ideas/') && !E[p.slice(6)] && !(await gather(p))) return;
+  for (const b of PAGES[p]()) if ((b.film || b.photo) && b.y * U < innerHeight * screens) new Image().src = still(b);
+}
+const warm = e => fetchAhead(live.get(e.target.closest?.('.t')?.dataset.id)?.b.to, 99);
+const quiet = () => (window.requestIdleCallback || setTimeout)(async () => { for (const p of Object.keys(PAGES)) if (/\//.test(p) || p === 'work') { await fetchAhead(p, 1); await new Promise(r => setTimeout(r, 150)); } });
+if (document.readyState === 'complete') setTimeout(quiet, 600); else addEventListener('load', () => setTimeout(quiet, 600), { once: true });
 for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener(t, warm, { passive: true });
 
 /* ---- the opening. First the logo and the moving mark. Each press of the mark changes its color and does one thing:
@@ -239,5 +239,5 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { }), document.fonts.load('600 1em GP').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, get pace() { return SIGN.pace; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };

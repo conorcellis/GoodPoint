@@ -94,6 +94,5 @@
   "tile": {
     "bg": "#2a2d7e",
     "ink": "#ffffff"
-  },
-  "unfold": true
+  }
 }

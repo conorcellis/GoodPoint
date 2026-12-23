@@ -126,8 +126,6 @@ export function work(tall, D, rows) {
 const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, meets = (a, b) => (Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && (a.y + a.h === b.y || b.y + b.h === a.y)) || (Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y) && (a.x + a.w === b.x || b.x + b.w === a.x));
 /* one picture as tiles. A strip is five slim ones that each show a fifth of it */
 const tiles = (k, g, c, x, y, tall) => { const o = { id: `${k}-g${g.i}`, ...media(g.m, c) }, z = shape(g.m); if (z === 'strip') return Array.from({ length: tall ? 2 : 5 }, (_, n) => at(x + n * 2, y, 2, 4, { ...o, id: `${o.id}-${n}`, strip: n + 1, cap: n ? undefined : o.cap })); const [w, h] = tall && z === 'film' ? [4, 2] : SHAPES[z]; return [at(x, y, w, h, o)]; };
-/* `unfold` in a project's file lets its page open as you read: large sentences come before the rest of their words, and pictures wait for you (slideOut, in app.js) */
-const unroll = (T, c) => c.unfold ? T.map(t => t.tale ? { ...t, slow: 1 } : t.y > 1 && /-g\d/.test(t.id) ? { ...t, peek: 1 } : t) : T;
 export function project(k, tall, D, rows) {
   const c = D.cases[k], G = goes(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k;
   const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, big: j % 3 === 0 && !tall, low: !tall && j % 3 === 1, cms: `case:${k}:story:${j}` })), won = c.awards || [];
@@ -140,10 +138,10 @@ export function project(k, tall, D, rows) {
     /* the lede and the first paragraph share a tile, and so do any paragraphs with no picture between them */
     let run = [{ id: `${k}-lede`, text: c.lede, big: 1, cms: `case:${k}:lede` }], top = 1; const flush = () => { if (run.length) put(0, 4, 0, { ...set(run[0], ...run), mid: !top }); run = []; top = 0; };
     /* the first picture, the words, then the rest, so words always sit between pictures. Half-width ones pair up when they're the same height, and a lone one changes sides each time */
-    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { run.push(p); words = null; } if (Q.length) flush(); if (c.unfold && words) { run.push(words); words = null; flush(); }
+    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { run.push(p); words = null; } if (Q.length) flush();
       while (Q.length) { const g = Q.shift(), T = []; if (!/[Ns]/.test(g.k)) T.push(...tiles(k, g, c, 0, y, 1)); else { const n = Q.findIndex(q => q.k === g.k); if (n >= 0) T.push(...tiles(k, g, c, 0, y, 1), ...tiles(k, Q.splice(n, 1)[0], c, 2, y, 1)); else { T.push(...tiles(k, g, c, side ? 0 : 2, y, 1)); side ^= 1; } } out.push(...T); y += T[0].h; if (words) { run.push(words); if (Q.length) flush(); words = null; } } });
     if (won.length) run.push(prize); flush(); put(2, 2, 0, F);
-    if (more) { put(0, 4, 2, filmLink(nx, D)); put(0, 4, 0, nameLink(nx, D)); } out.push(all(0, y), talk(D, 0, y + 1, 1)); return unroll(settle(out, 4), c);
+    if (more) { put(0, 4, 2, filmLink(nx, D)); put(0, 4, 0, nameLink(nx, D)); } out.push(all(0, y), talk(D, 0, y + 1, 1)); return settle(out, 4);
   }
   if (won.length) story.push(prize); story.forEach((p, j) => { story[j] = set(p); });
   const turn = (T, on) => on ? T.map(t => ({ ...t, x: 12 - t.x - t.w })) : T, out = nav(0, 'work'); let side = i % 2 === 1, last = [], end = out;
@@ -162,7 +160,7 @@ export function project(k, tall, D, rows) {
       const low = t ? P.filter(a => hits(a, t)) : []; if (low.length) { const top = Math.min(...low.map(a => a.y)), by = t.y + t.h - top; P.forEach(a => { if (a.y >= top) a.y += by; }); } last = drop(mirror([...P, ...(t ? [t] : [])], side)); words = null; if (!S.back) side = !side; }
   });
   const rest = story.slice(Math.max(1, tail)); if (rest.length) { const foot = [0, 0], T = rest.map((p, n) => { const h = high(p), t = at((n % 2) * 4, foot[n % 2], 4, h, p); foot[n % 2] += h; return t; }); if (F) T.push(at(rest.length > 1 ? 8 : 4, 0, 2, hold(rows, F, 2), F)); last = drop(turn(T, side)); side = !side; } else if (F) tuck(2, hold(rows, F, 2), F);
-  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return unroll(settle(out, 12), c);
+  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return settle(out, 12);
 }
 
 /* ---- ideas: the newest is large, the rest step down the page */
