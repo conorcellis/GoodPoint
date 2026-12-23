@@ -12,7 +12,8 @@ const files = Object.entries(KIT).flatMap(([k, [n, , type = 'wav']]) => n ? Arra
 let on = false, ctx, out, last = 0, count = 0, got, ready; const buffers = {}, turn = {};
 try { on = localStorage.getItem('gp-sound') === 'on'; } catch { }
 
-const fetchAll = () => got ||= Promise.all(files.map(f => fetch('media/sound/' + f).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)));
+/* browsers keep these files for a week, so when one changes, raise the number after the ? */
+const fetchAll = () => got ||= Promise.all(files.map(f => fetch(`media/sound/${f}?2`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)));
 /* browsers only allow sound after a press, so this runs on the first one */
 function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return ready; }
