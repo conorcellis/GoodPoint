@@ -13,7 +13,7 @@ const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').in
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
-const SIGN = mark(less);
+D.still = less; const SIGN = mark(less);
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; 
 /* the pages someone has been to, oldest first. Each one adds its tile to home, on this device only */
 let been = []; try { been = JSON.parse(localStorage.getItem('gp-been')) || []; if (!Array.isArray(been)) been = []; } catch { } D.been = D.edit ? [] : been;
@@ -43,7 +43,8 @@ const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length <
    playing while its tile moves, grows, and stops being a link */
 /* the sound square: a plain line icon (Lucide's volume icons), with a cross when it's off and two waves when it's on */
 const SPEAKER = `<svg class="speaker" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path class="yes" d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/><path class="no" d="M22 9l-6 6M16 9l6 6"/></svg>`;
-const kind = b => (b.say && !D.edit) || b.mark || b.sound || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.tale || b.word || b.fig || b.facts || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
+const HOLD = `<svg class="speaker" viewBox="0 0 24 24" aria-hidden="true"><path class="go-on" d="M6 4.5v15l13-7.5z"/><path class="stop" d="M8 5v14M16 5v14"/></svg>`;
+const kind = b => (b.say && !D.edit) || b.mark || b.sound || b.pause || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.read || b.tale || b.word || b.fig || b.facts || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
 /* the closing tile plays once when it comes into view, then again under a mouse or on keyboard focus. A finger never plays it, since touching it is usually scrolling */
 const shown = new IntersectionObserver(L => { for (const v of L) if (v.isIntersecting) { shown.unobserve(v.target); setTimeout(() => v.target.wake(), 9 * BEAT); } }, { threshold: .7 });
 for (const e of ['pointerover', 'focusin']) board.addEventListener(e, v => { const t = v.target.closest?.('[data-id=end]'); if (t && !t.contains(v.relatedTarget) && (e === 'focusin' ? t.matches(':focus-visible') : v.pointerType === 'mouse')) t.firstChild.wake?.(); });
@@ -52,7 +53,7 @@ function dress(e, b) {
   const i = e.firstChild, a = e.tagName === 'A', on = (k, v) => v === undefined || v === null || v === false ? e.removeAttribute(k) : e.setAttribute(k, v), goes = b.to !== undefined || b.href;
   e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : ''); e.dataset.id = b.id;
   if (a) { on('href', b.href || (b.to !== undefined ? b.to || './' : null)); on('target', b.href ? '_blank' : null); on('rel', b.href ? 'noopener' : null); on('aria-current', b.here ? 'page' : null); }
-  on('aria-label', b.label); if (b.sound) on('aria-pressed', String(SOUND.isOn())); if (b.opt) on('aria-pressed', String(!!b.on));
+  on('aria-label', b.pause ? holdName() : b.label); if (b.sound) on('aria-pressed', String(SOUND.isOn())); if (b.opt) on('aria-pressed', String(!!b.on));
   i.style.backgroundColor = b.off ? '#f7f6f4' : b.on ? '#000' : b.bg || '#ededed'; i.style.color = b.on ? '#fff' : b.off ? '#626262' : b.ink || '';
   const h = i.querySelector('.p > h1, .p > h2'); if (h && b.name !== undefined && (h.tagName === 'H1') !== !!b.h1) { const n = document.createElement(b.h1 ? 'h1' : 'h2'); for (const t of h.attributes) n.setAttribute(t.name, t.value); n.append(...h.childNodes); h.replaceWith(n); }
 }
@@ -73,7 +74,7 @@ const whole = b => b.w > b.h ? 'whole wide' : 'whole';
 function face(b) {
   const i = document.createElement('div'); i.className = 'in'; const big = (n, run) => ` class="r${run ? ' run' : ''}" data-fit="${n}" style="--b:${n}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
   if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; if (b.whole) v.className = whole(b); i.append(v); }
-  if (b.mark) i.append(SIGN.cv); if (b.sound) i.insertAdjacentHTML('beforeend', SPEAKER);
+  if (b.mark) i.append(SIGN.cv); if (b.sound) i.insertAdjacentHTML('beforeend', SPEAKER); if (b.pause) i.insertAdjacentHTML('beforeend', HOLD);
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.strip ? ' strip' : '') + (b.whole ? ' ' + whole(b) : '') + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; if (b.strip) m.style.objectPosition = `calc(var(--w) * ${1 - b.strip}) 50%`; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
@@ -83,7 +84,7 @@ function face(b) {
   else if (b.cta !== undefined) h = D.edit ? `<p class="r big"${ed('name')}>${esc(b.name)}</p><p${ed('cta')}>${esc(b.cta)}</p>` : closing(b.name, b.cta, esc);
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.word) h = b.full ? `<h1${big(b.size)} aria-label="${esc(b.full)}">${esc(b.word)}</h1>` : `<p${big(b.size)} aria-hidden="true">${esc(b.word)}</p>`;
-  else if (b.facts) { p.classList.add('facts'); if (b.w === 4) p.classList.add('cols'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
+  else if (b.facts) { p.classList.add('facts'); if (b.bg) p.classList.add('on-color'); if (b.w === 4) p.classList.add('cols'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
   else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.tale) { p.classList.add('read', 'tale'); if (b.low) p.classList.add('low'); if (b.mid) p.classList.add('mid'); h = b.tale; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.run) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
   if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { i.wake = wake(i, BEAT, EASE); shown.observe(i); } i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
@@ -135,7 +136,7 @@ function slideOut(o, delay = 0) {
 const WASH = getComputedStyle(root).getPropertyValue('--wash').trim(), plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
 function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = b.bare || (tall && b.y < 3 && (b.logo || b.say || /^t-/.test(b.id))) ? 'var(--bg)' : WASH; return list; }
 
-const zoom = () => 1;
+const zoom = () => 1, TITLE = document.createElement('h1'); TITLE.className = 'vh';
 
 /* ---- laying a page */
 let first = true, word = null, wordZ = 1, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
@@ -170,7 +171,9 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
   /* nothing waits for a scroll. Whatever is below the window is simply there, and so is everything when a page is opened directly. Only tiles already in view slide out */
-  root.classList.toggle('own-sound', home && (!laid || !tall));     // home has its own sound square, so the one in the corner steps aside
+  root.classList.toggle('own-pause', list.some(b => b.pause)); root.classList.toggle('own-sound', home && (!laid || !tall));     // home has its own sound square, so the one in the corner steps aside
+  /* a page whose tiles hold no main heading gets one that's only read aloud */
+  if (list.some(b => b.h1 || b.say || b.full)) TITLE.remove(); else { TITLE.textContent = NAMES[at] || 'GoodPoint'; if (!TITLE.isConnected) board.prepend(TITLE); }
   const cold = first; live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { if ((cold && !home) || o.e.offsetTop + parseFloat(o.e.style.transform.split(',')[1]) - s1 > innerHeight) { o.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); } else slideOut(o, T - performance.now() + (o.wait || 0)); }
   /* the changing word is set up once for each time the headline is on the board */
   const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => letters(mw.closest('h1'), WORDS, n)); }
@@ -179,11 +182,17 @@ function lay(list, { from, scroll = 0, seen } = {}) {
 }
 /* the letters are measured at rest, not part way through a change of size */
 function measured(mw, f) { const A = mw.closest('.t').getAnimations(), T = A.map(a => a.currentTime); A.forEach(a => { a.currentTime = a.effect.getComputedTiming().endTime - .01; }); const r = f(); A.forEach((a, i) => { a.currentTime = T[i]; }); return r; }
-const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'sound', 'clock', 'read', 'tale', 'word', 'mid', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
+const KEEP = ['film', 'photo', 'pos', 'whole', 'strip', 'name', 'sub', 'by', 'text', 'say', 'mark', 'logo', 'sound', 'pause', 'clock', 'read', 'tale', 'word', 'mid', 'fig', 'part', 'fit', 'low', 'cta'], same = (a, b) => KEEP.every(k => (a[k] || '') === (b[k] || '')) && a.img?.src === b.img?.src && !a.facts === !b.facts;
 
 /* ---- films play while they're on screen */
 const thin = !!navigator.connection?.saveData;     // someone who's asked their browser to save data
-function play() { for (const v of board.querySelectorAll('video')) { const r = v.getBoundingClientRect(), on = !less && !document.hidden && r.bottom > -80 && r.top < innerHeight + 80; if (on && v.paused) { v.preload = 'auto'; v.play().catch(() => { }); } else { if (!on && !v.paused) v.pause(); if (!less && !thin && v.preload === 'none' && r.bottom > -80 && r.top < innerHeight * 3) v.preload = 'auto'; } } } setInterval(play, 450);
+let held = false; const holdName = () => held ? 'Play motion' : 'Pause motion';
+/* the pause button stops everything that moves by itself: the films, their grain, the moving mark, and the figure in an essay. The browser remembers. Things still open when they're pressed */
+function hold(v) {
+  held = v; root.classList.toggle('held', v); SIGN.hold(v); try { localStorage.setItem('gp-held', v ? 'on' : 'off'); } catch { } play();
+  $('#pause').textContent = v ? 'Play' : 'Pause'; for (const e of [$('#pause'), board.querySelector('[data-id=pause-tile]')]) e?.setAttribute('aria-label', holdName());
+}
+function play() { for (const v of board.querySelectorAll('video')) { const r = v.getBoundingClientRect(), on = !less && !held && !document.hidden && r.bottom > -80 && r.top < innerHeight + 80; if (on && v.paused) { v.preload = 'auto'; v.play().catch(() => { }); } else { if (!on && !v.paused) v.pause(); if (!less && !thin && v.preload === 'none' && r.bottom > -80 && r.top < innerHeight * 3) v.preload = 'auto'; } } } setInterval(play, 450);
 
 /* ---- going places */
 let trip = 0;
@@ -229,7 +238,7 @@ function press() {
 
 board.addEventListener('click', async e => {
   const t = e.target.closest('.t'), o = t && live.get(t.dataset.id); if (!o || o.e !== t) return; const b = o.b; if (e.target.closest('.read a')) return;
-  if (b.sound) return SOUND.toggle(); if (b.mark) return press(); if (b.say) return D.edit ? undefined : press(); if (b.logo && at === '') { e.preventDefault(); return D.edit ? undefined : press(); } if (b.to !== undefined && !b.href) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); return go(b.to, b.id); }
+  if (b.sound) return SOUND.toggle(); if (b.pause) return hold(!held); if (b.mark) return press(); if (b.say) return D.edit ? undefined : press(); if (b.logo && at === '') { e.preventDefault(); return D.edit ? undefined : press(); } if (b.to !== undefined && !b.href) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); return go(b.to, b.id); }
   if (b.opt) { const was = pick.includes(b.opt); SOUND.play('pick', { vol: was ? .5 : 1, pan: panOf(b) }); const s = S.contact.steps[answers.length]; if (s.multiple) { pick = pick.includes(b.opt) ? pick.filter(x => x !== b.opt) : [...pick, b.opt]; lay(PAGES.contact(), { scroll: scrollY }); } else { answers.push([b.opt]); pick = []; grow(); } return; }
   if (b.next && !b.off) SOUND.play('next'); if (b.next && !b.off) { answers.push(pick); pick = []; return grow(); } if (b.undo !== undefined) { pick = S.contact.steps[b.undo].multiple ? answers[b.undo] : []; answers = answers.slice(0, b.undo); return grow(); }
   if (b.copy) { const p = t.querySelector('p'); let ok = true; try { await navigator.clipboard.writeText(S.contact.email); } catch { ok = false; } if (ok) { p.textContent = 'Copied'; setTimeout(() => { p.textContent = b.text; }, 1500); } }
@@ -250,12 +259,13 @@ if (D.edit) {
   window.gpGo = p => go(p); addEventListener('gp-keep', () => scrollTo(0, window.gpKeep || 0));
 }
 
-const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
+const PLAIN = document.implementation.createHTMLDocument(''); PLAIN.body.append(...board.childNodes, ...document.querySelectorAll('#essay-css,#essay-js')); board.classList.add('on'); if (here().startsWith('ideas/')) take(PLAIN, here().slice(6)); measure(); await Promise.all([document.fonts.ready, document.fonts.load('400 1em GPR').catch(() => { })]); history.scrollRestoration = 'manual'; try { if (!D.edit && !less && localStorage.getItem('gp-held') === 'on') hold(true); } catch { } await show(here(), { scroll: history.state?.y || 0 }); if (window.gpKeep) scrollTo(0, window.gpKeep); nudge();
 if (q.has('test')) window.gp = { get live() { return [...live.values()].map(o => o.b); }, get at() { return at; }, get laid() { return laid; }, get tall() { return tall; }, get clicks() { return clicks; }, get pace() { return SIGN.pace; }, shown: () => [...live.values()].filter(o => !o.shown).length, D };
 
 /* sound (sound.js): the menu, the logo, a tile, and the call to action each have their own, for a click and for the pointer reaching them */
 if (!D.edit) {
+  if (!less) { const b = $('#pause'); b.hidden = false; b.addEventListener('click', () => hold(!held)); }
   SOUND.control($('#sound'));
   board.addEventListener('click', e => { const b = live.get(e.target.closest?.('.t')?.dataset.id)?.b; if (!b || (b.logo && at === '') || (b.to === undefined && !b.href)) return; SOUND.play(b.cta !== undefined ? 'go' : b.logo ? 'home' : /^t-/.test(b.id) ? 'menu' : 'page', { pan: panOf(b) }); }, true);
-  board.addEventListener('pointerover', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('.t.go'); if (!t || t.contains(e.relatedTarget)) return; const b = live.get(t.dataset.id)?.b; if (b && !b.mark && !b.say && !b.sound) SOUND.hover(b.cta !== undefined ? 'go-hover' : b.logo || /^t-/.test(b.id) ? 'menu-hover' : 'hover', b.id, panOf(b), e); });
+  board.addEventListener('pointerover', e => { const t = e.pointerType === 'mouse' && e.target.closest?.('.t.go'); if (!t || t.contains(e.relatedTarget)) return; const b = live.get(t.dataset.id)?.b; if (b && !b.mark && !b.say && !b.sound && !b.pause) SOUND.hover(b.cta !== undefined ? 'go-hover' : b.logo || /^t-/.test(b.id) ? 'menu-hover' : 'hover', b.id, panOf(b), e); });
 }

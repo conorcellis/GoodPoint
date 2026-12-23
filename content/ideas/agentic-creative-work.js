@@ -376,8 +376,9 @@ function typeL(){
   }
   function frame(now){
     if (!on) return;
-    t += Math.min(.1, (now - last) / 1000 || 0); last = now;
-    draw(); requestAnimationFrame(frame);
+    const held = document.documentElement.classList.contains('held');     // the page's pause button
+    if (!held) t += Math.min(.1, (now - last) / 1000 || 0); last = now;
+    if (!held) draw(); requestAnimationFrame(frame);
   }
   function size(){
     const r = Math.min(1400, Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)));
@@ -390,7 +391,7 @@ function typeL(){
   btn.addEventListener('click', go); cv.addEventListener('click', go);
   btn.addEventListener('animationend', e => { if (e.target === btn || e.animationName === 'ndspin') btn.classList.remove('nudge', 'spin'); });
   // a gentle nudge on the button, a few times, until someone tries it
-  const nudge = () => { if (used || still || nudges >= 3) return; nudges++; btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge'); nt = setTimeout(nudge, 6500); };
+  const nudge = () => { if (used || still || nudges >= 3 || document.documentElement.classList.contains('held')) return; nudges++; btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge'); nt = setTimeout(nudge, 6500); };
   new IntersectionObserver(es => { clearTimeout(nt); if (es[0].isIntersecting && !used) nt = setTimeout(nudge, 1800); }, {threshold: .6}).observe(cv);
   document.fonts.load('400 64px GP').then(() => { relayout(); draw(); });
   size(); relayout(); draw();

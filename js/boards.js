@@ -45,7 +45,7 @@ const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.n
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y, w = 1) => at(x, y, w, 1, { id: 'all', text: 'All work', to: 'work' });
 /* the closing tile: the one thing every page asks for. It's four by two, or four square on a phone so its words stay at the largest size, with a two by one button in its corner */
-const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, label: `${D.site.hero.button || 'Make anything'}. ${D.site.hero.action || 'Start a project'}`, cms: { name: 'hero.button', cta: 'hero.action' } });
+const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, cms: { name: 'hero.button', cta: 'hero.action' } });
 /* under the lowest tile, a step to one side */
 const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y, tall); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
@@ -54,6 +54,7 @@ const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
 /* the moving mark (mark.js). It stays with the logo on every page: beside it on wide screens, under it on tall ones */
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
 const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
+const PAUSE = { id: 'pause-tile', pause: 1, label: 'Pause motion' };
 /* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
 const nav = (tall, on) => tall ? [at(0, 0, 1, 1, LOGO), ...NAV.slice(0, 3).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)))] : [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), ...NAV.map(([k], i) => at(i + 2, 0, 1, 1, tab(k, on === k)))];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
@@ -93,7 +94,7 @@ export function settle(list, across) {
 /* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
 export const STEPS = 3;
 /* home starts with two projects, and every page someone opens adds its tile there. A project already on home adds a second picture. These are the free places on a wide board, in the order they fill */
-const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 5, 1, 2], [6, 1, 2, 2]];
+const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 6, 1, 2], [6, 1, 2, 2]];
 export function home(tall, D, n, said = true) {
   const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o);
   const more = (D.been || []).map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
@@ -108,7 +109,7 @@ export function home(tall, D, n, said = true) {
   ] : [
     [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), said && !D.edit && at(3, 4, 1, 1, SOUND)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
-    [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
+    [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS), !D.edit && !D.still && at(3, 5, 1, 1, PAUSE)],
     [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), ...kept],
   ];
   return steps.slice(0, n + 1).flat().filter(t => t && t.id);

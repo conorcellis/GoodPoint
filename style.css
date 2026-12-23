@@ -62,7 +62,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .facts{justify-content:flex-start;gap:.75em}.facts.cols{flex-direction:row}.facts.cols>div{flex:1}
 .top{justify-content:flex-start}
-.q{opacity:.72}
+.q{opacity:.72}.on-color .q{opacity:.92}
 .shade{position:absolute;inset:0 2px 2px 0;background:#000;opacity:0;will-change:opacity;transition:opacity .25s ease;pointer-events:none}
 .cap{position:absolute;left:0;bottom:2px;max-width:calc(100% - 2px);background:var(--bg);color:var(--ink);padding:.3em .6em .4em;transform:translateY(101%);transition:transform .4s var(--e)}
 @media (hover:hover){.t.go:hover .shade{opacity:.09}.t:hover .cap{transform:none}.t.go:hover .u,.t.go:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
@@ -135,6 +135,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 
 /* the sound square on home */
 .speaker{position:absolute;inset:0;margin:auto;width:25%;height:25%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.sounding .speaker .no,html:not(.sounding) .speaker .yes{display:none}
-/* the sound switch. Plain words in the corner of the window, always the opposite of whatever is behind them */
-#sound{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom));z-index:20;min-height:44px;padding:0 .6em;border:0;background:none;color:#fff;mix-blend-mode:difference;font:inherit;font-size:var(--fs);cursor:pointer}
-#sound[hidden],.own-sound #sound{display:none}#sound:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.held .speaker .stop,html:not(.held) .speaker .go-on{display:none}.held .grain i{animation-play-state:paused}
+/* the switches for motion and sound. Plain words in the corner of the window, on the page's own white so they can be read over a picture */
+#corner{position:fixed;right:0;bottom:0;z-index:20;display:flex;background:var(--bg);padding:0 calc(8px + env(safe-area-inset-right)) env(safe-area-inset-bottom) 8px}#corner:not(:has(button:not([hidden]))){display:none}
+#corner button{min-width:44px;min-height:44px;padding:0 .5em;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}#corner button[hidden],.own-sound #sound,.own-pause #pause{display:none}.own-sound.own-pause #corner{display:none}#corner button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
