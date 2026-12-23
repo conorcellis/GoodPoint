@@ -6,7 +6,8 @@
 
 /* each sound and how loud it is */
 const KIT = {
-  start: .5,    // the very first press of the moving mark. It's the first note of `board`, on its own
+  start: .5,    // the first press: the mark comes out from behind the logo. It's the first note of `board`, on its own
+  line: .5,     // the second press: the opening line comes out. It's the second note of `board`
   word: .4,     // the word in the opening line changes
   board: .6,    // the board opens. Two soft notes, D then A. Once a visit
   menu: .4,     // a word in the menu
@@ -30,7 +31,7 @@ function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return load(); }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); ctx.resume(); out = ctx.createGain(); out.gain.value = VOLUME; out.connect(ctx.destination); return load();
 }
-/* `along` lets a sound play with the one before it. Only the third press of the mark does this, when the word changes back as the board opens */
+/* `along` lets a sound play with the one before it. Only the fourth press of the mark does this, when the word changes back as the board opens */
 export function play(name, { vol = 1, wait = 0, pan = 0, along = false } = {}) {
   const b = buffers[name]; if (!on || !ctx || document.hidden || !b) return; const at = ctx.currentTime + Math.max(0, wait);
   if (!along && now && now.end > at) { now.g.gain.setTargetAtTime(0, at, .015); now.s.stop(at + .1); }

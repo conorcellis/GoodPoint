@@ -27,7 +27,7 @@ function measure() { tall = innerWidth < 1160; const C = tall ? 4 : 12, m = inne
 function rows(b, w) { const now = D.edit && live.get(b.id), e = now && same(now.b, b) && now.e.children.length === 1 ? now.e.cloneNode(true) : el({ ...b, x: 0, y: 0, w, h: 1 }); e.classList.add('measure'); Object.assign(e.style, { width: w * U + 'px', height: 'auto', transform: 'none' }); const i = e.firstChild, p = i.querySelector('.p'); i.style.position = 'relative'; p.style.position = 'relative'; p.style.inset = 'auto'; p.style.removeProperty('--t'); document.body.append(e); const h = Math.max(1, Math.ceil((p.offsetHeight - 2) / U)); e.remove(); return h; }
 
 /* ---- pages and their addresses */
-const PAGES = { '': () => B.home(tall, D, laid, !!laid || clicks > 0), work: () => B.work(tall, D, rows), ideas: () => B.ideas(tall, D, rows), about: () => B.about(tall, D, rows), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
+const PAGES = { '': () => B.home(tall, D, laid, laid ? 2 : clicks), work: () => B.work(tall, D, rows), ideas: () => B.ideas(tall, D, rows), about: () => B.about(tall, D, rows), contact: () => B.contact(tall, D, answers, pick) }, NAMES = { work: 'Work', ideas: 'Ideas', about: 'About', contact: 'Get in touch' };
 for (const k of D.order) { const p = 'work/' + D.cases[k].slug; PAGES[p] = () => B.project(k, tall, D, rows); NAMES[p] = D.cases[k].name; }
 for (const s in D.ideas) { const p = 'ideas/' + s; PAGES[p] = () => B.essay(s, tall, D, rows, E[s]); NAMES[p] = D.ideas[s].title; }
 const url = p => ROOT.pathname + p, here = () => { let h = decodeURIComponent(location.pathname); h = h.startsWith(ROOT.pathname) ? h.slice(ROOT.pathname.length) : ''; h = h.replace(/\.html$/, '').replace(/\/$/, '').replace(/^index$/, ''); if (!(h in PAGES)) { laid = B.STEPS; return ''; } return h; };
@@ -37,7 +37,7 @@ const asked = {}, gather = p => asked[p] ||= (async () => { try { const r = awai
 async function ready(p) { const s = p.startsWith('ideas/') && p.slice(6); if (!s) return true; if (!E[s] && !(await gather(p))) return false; let c = $('#essay-now'); if (!c) { c = document.createElement('style'); c.id = 'essay-now'; document.head.append(c); } if (c.textContent !== E[s].css) c.textContent = E[s].css; return true; }
 
 /* ---- one tile */
-const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 2 ? '' : clicks ? `${TAP} the square${clicks > 1 ? ' once more' : ''}` : `${TAP} the logo`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
+const TAP = matchMedia('(hover:hover)').matches ? 'Click' : 'Tap', hint = () => laid || clicks > 3 ? '' : clicks ? `${TAP} the square${clicks > 1 ? ' again' : ''}` : `${TAP} the logo`, groups = S.hero.headline.match(/\{([^{}]+)\}/), WORDS = groups ? groups[1].split('|').map(w => w.trim()).filter(Boolean) : [];
 const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length < 2) return esc(S.hero.headline.replace(/[{}]/g, '')); const [a, b] = S.hero.headline.split(groups[0]); return `${esc(a.trimEnd())}<br><span class="mw"><span class="mw-t" aria-hidden="true">${esc(WORDS[0])}</span><span class="vh">${esc(WORDS.slice(0, -1).join(', ') + ' and ' + WORDS.at(-1))}</span></span><span class="mw-a">${esc(b)}</span>`; };
 /* a tile is an element, which stays the same from page to page, and a face, which only changes when what it shows changes. So a film goes on
    playing while its tile moves, grows, and stops being a link */
@@ -149,7 +149,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
   const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (laid ? y1 - y0 : clicks ? 2 : 1) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
+  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - (y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), b.w * V, b.h * V];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds); for (const k of list) if (k.back || (k.mark && k.fill)) far.set(k, far.get(list.find(b => b.logo)));     // what's behind the logo opens exactly as it does
  
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
@@ -168,10 +168,10 @@ function lay(list, { from, scroll = 0, seen } = {}) {
     }
     Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
     if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : (b.fill && b.mark && !w.b.fill ? slideIn : travel)([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
-    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && clicks ? (b.say ? 4 : 6) : b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
+    else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && clicks ? (b.sound ? 9 : 4) : b.late ? 7 + b.late * 2 : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
   /* on a first visit, what to do is written beside the logo, or under it on a phone. The opening line then slides out over it */
-  if (home && !laid && !clicks && !D.edit) { const [x, y, W, h] = box(list.find(b => tall ? b.logo : b.mark)); NUDGE.style.transform = tall ? `translate(${x}px,${y + h}px)` : `translate(${x + W}px,${y}px)`; if (!NUDGE.isConnected) board.prepend(NUDGE); } else NUDGE.remove();
+  if (home && !laid && clicks < 2 && !D.edit) { NUDGE.textContent = ''; const [x, y, W, h] = box(list.find(b => tall ? b.logo : b.mark)); NUDGE.style.transform = tall ? `translate(${x}px,${y + h}px)` : `translate(${x + W}px,${y}px)`; if (!NUDGE.isConnected) board.prepend(NUDGE); } else NUDGE.remove();
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
@@ -212,7 +212,7 @@ if (document.readyState === 'complete') setTimeout(quiet, 600); else addEventLis
 for (const t of ['pointerover', 'touchstart', 'focusin']) board.addEventListener(t, warm, { passive: true });
 
 /* ---- the opening. First the logo on its own, filled with the moving mark. Each press of either changes its color and does one thing:
-   the first slides the mark out from behind the logo and opens the line, the second changes its word, and the third changes both back and opens the board.
+   the first slides the mark out from behind the logo, and the sound square follows; the second opens the line; the third changes its word; and the fourth changes both back and opens the board.
    After that, a press changes the color, and the word too if it's on the page */
 let clicks = 0, timer = 0;
 function remember() { try { sessionStorage.setItem('gp-laid', laid); } catch { } }
@@ -224,14 +224,14 @@ let idle = 0;
 /* each kind of page has its own arrangement of the name, and pointing at it shows another */
 function nudge() {
   clearTimeout(idle); for (const h of board.querySelectorAll('[data-hint]')) h.style.opacity = 0; if (laid || at !== '' || D.edit) return;
-  idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(clicks ? '[data-id=say] [data-hint]' : '.nudge'); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
+  idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(clicks > 1 ? '[data-id=say] [data-hint]' : '.nudge'); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
 }
 /* the squares pick up a little speed while the pointer is on them */
 for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark],[data-id=logo].filled'); if (k) SIGN.hover(on); } });
 function press() {
-  SOUND.play(laid ? 'word' : ['start', 'word', 'board'][Math.min(2, clicks)]);
+  SOUND.play(laid ? 'word' : ['start', 'line', 'word', 'board'][Math.min(3, clicks)]);
   if (laid) { clicks++; SIGN.to(SIGN.color + 1); swap(); if (laid < B.STEPS) open(); return; }
-  clicks++; if (clicks > 1) SIGN.to(clicks % 3); if (clicks === 1) { lay(PAGES['']()); setTimeout(() => { if (clicks === 1) SIGN.to(1); }, 5 * BEAT); } else if (clicks === 2) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
+  clicks++; SIGN.to((clicks - 1) % 3); if (clicks < 3) lay(PAGES['']()); else if (clicks === 3) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
 }
 
 board.addEventListener('click', async e => {
