@@ -13,7 +13,7 @@ const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').in
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
-const SIGN = mark(less); root.style.setProperty('--g-shape', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99.1 100">${MARK}</svg>`)}")`);
+const SIGN = mark(less);
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; 
 /* the pages someone has been to, oldest first. Each one adds its tile to home, on this device only */
 let been = []; try { been = JSON.parse(localStorage.getItem('gp-been')) || []; if (!Array.isArray(been)) been = []; } catch { } D.been = D.edit ? [] : been;
@@ -43,6 +43,8 @@ const line = () => { if (D.edit) return esc(S.hero.headline); if (WORDS.length <
    playing while its tile moves, grows, and stops being a link */
 /* the sound square: a plain line icon (Lucide's volume icons), with a cross when it's off and two waves when it's on */
 const SPEAKER = `<svg class="speaker" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path class="yes" d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/><path class="no" d="M22 9l-6 6M16 9l6 6"/></svg>`;
+/* the logo's tile: a square with the letter left out of it, as one shape. No masks, because Safari draws them differently. The letter sits inside the same margins as the menu's words */
+const HOLE = (() => { const k = 7.77, x = 500 - 99.1 * k / 2, y = 500 - 100 * k / 2, d = MARK.match(/ d="([^"]+)"/)[1].replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_, a, b) => `${(x + a * k).toFixed(2)} ${(y + b * k).toFixed(2)}`); return `<svg class="plate" viewBox="0 0 1000 1000" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H1000V1000H0Z${d}"/></svg>`; })();
 const kind = b => (b.say && !D.edit) || b.mark || b.sound || b.opt || b.next || b.copy || b.undo !== undefined ? 'button' : b.back || b.read || b.tale || b.word || b.fig || b.facts || b.img || b.clock !== undefined || b.say ? 'div' : 'a';
 /* the closing tile plays once when it comes into view, then again under a mouse or on keyboard focus. A finger never plays it, since touching it is usually scrolling */
 const shown = new IntersectionObserver(L => { for (const v of L) if (v.isIntersecting) { shown.unobserve(v.target); setTimeout(() => v.target.wake(), 9 * BEAT); } }, { threshold: .7 });
@@ -73,7 +75,7 @@ const whole = b => b.w > b.h ? 'whole wide' : 'whole';
 function face(b) {
   const i = document.createElement('div'); i.className = 'in'; const big = (n, run) => ` class="r${run ? ' run' : ''}" data-fit="${n}" style="--b:${n}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
   if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; if (b.whole) v.className = whole(b); i.append(v); }
-  if (b.mark) i.append(SIGN.cv); if (b.sound) i.insertAdjacentHTML('beforeend', SPEAKER);
+  if (b.logo) i.insertAdjacentHTML('beforeend', HOLE); if (b.mark) i.append(SIGN.cv); if (b.sound) i.insertAdjacentHTML('beforeend', SPEAKER);
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.strip ? ' strip' : '') + (b.whole ? ' ' + whole(b) : '') + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; if (b.strip) m.style.objectPosition = `calc(var(--w) * ${1 - b.strip}) 50%`; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
