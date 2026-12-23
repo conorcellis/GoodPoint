@@ -65,9 +65,6 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .big{--t:4;line-height:1}
 .wd{white-space:nowrap}.ro{display:inline-block;overflow:hidden;height:1.3em;margin-bottom:-.3em;line-height:1}.ro i{display:block;position:relative;font-style:normal;height:1.3em}
 .ro{position:relative}.ro i::before{content:attr(data-x);position:absolute;left:0;top:100%}
-.lt2 b{position:absolute;left:calc(var(--x)*var(--u)/2);top:calc(var(--y)*var(--u)/2);width:calc(var(--u)/2);height:calc(var(--u)/2);--t:2;line-height:1;display:flex;align-items:center;justify-content:center;font-weight:400;letter-spacing:0;padding-bottom:.1em}
-.foot{margin-top:auto}
-.fill3{position:absolute;inset:0 2px 2px 0;background:#0070ff;color:#fff}
 .t.go:active .shade{opacity:.16}
 
 /* the opening tile and its changing word (headline.js) */

@@ -1,4 +1,4 @@
-import { CHOICE, LOOK } from './closing.js';
+import { LOOK } from './closing.js';
 /* Where every tile sits. A tile is { id, x, y, w, h, ...what it shows }, in squares.
    Wide boards are twelve across, tall ones four. Tiles always share an edge with another tile, and the rest is white.
    Every tile is the square, doubled: 1x1, 2x1, 1x2, 2x2, 4x2, 2x4, 4x4. Film has one shape of its own, 7x4, which is within 2% of 1920x1080,
@@ -45,7 +45,7 @@ const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.n
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y) => at(x, y, 1, 1, { id: 'all', text: 'All work', to: 'work' });
 /* the closing tile: the one thing every page asks for. It's four by two, or four square on a phone so its words stay at the largest size, with a two by one button in its corner */
-const talk = (D, x, y, tall) => at(x, y, 4, tall && CHOICE !== 2 ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, label: `${D.site.hero.button || 'Make anything'}. ${D.site.hero.action || 'Start a project'}`, cms: { name: 'hero.button', cta: 'hero.action' } });
+const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, label: `${D.site.hero.button || 'Make anything'}. ${D.site.hero.action || 'Start a project'}`, cms: { name: 'hero.button', cta: 'hero.action' } });
 /* under the lowest tile, a step to one side */
 const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y, tall); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
@@ -175,13 +175,15 @@ export function about(tall, D, rows) {
   return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 4, clip('sy', 'synth')), at(9, 4, 2, 2, clip('sky', 'sky')), at(3, 5, 2, 2, DOG), at(2, 6, 1, 1, clip('c2', 'tower')), ...by, at(3, y, 4, 2, mail(D)), talk(D, 7, y)], 12);
 }
 
+/* the answers' colors, all from the moving mark's sets (COLORS in mark.js). Only ones light enough for black words, so a picked answer, which is black, stands out */
+const ANSWERS = ['#a5d1ff', '#fbb047', '#c992de', '#a7cea7', '#ffd5a6', '#5499ff', '#d8f1d1', '#e0cebe'];
 /* ---- get in touch: answers stay on the board and the next question grows out of them */
 export function contact(tall, D, A, pick) {
   const { steps, end } = D.site.contact, out = nav(tall, 'contact'), n = A.length; let y = tall ? 2 : 1;
   A.forEach((a, i) => { const l = { id: 'q' + i, text: steps[i].label, undo: i }, v = { id: 'a' + i, text: a.join(', ') || 'Skipped', bg: '#000', ink: '#fff', undo: i, label: `${steps[i].label}: ${a.join(', ') || 'skipped'}. Change it` }; const h = v.text.length > 34 ? 2 : 1, x = tall ? 0 : 3 + i % 2; out.push(at(x, y, 2, 1, l), at(x + 2, y, 2, h, v)); y += h; });
   const s = steps[n];
   if (!s) { const q = { id: 'q' + n, name: end.question, sub: end.hint, cms: { name: 'contact.end.question', sub: 'contact.end.hint' } }, book = { id: 'book', name: 'Book a call', sub: 'Opens our calendar', href: D.site.contact.booking, bg: '#f4ed3a', ink: '#000' }; if (tall) out.push(at(0, y, 4, 2, q), at(0, y + 2, 4, 2, book), at(0, y + 4, 4, 2, mail(D)), at(0, y + 6, 2, 4, CITY)); else out.push(at(3, y, 4, 2, q), at(7, y + 1, 4, 2, book), at(5, y + 2, 2, 4, CITY), at(7, y + 3, 4, 2, mail(D))); return settle(out, tall ? 4 : 12); }
-  const q = { id: 'q' + n, name: s.question, sub: s.hint, cms: { name: `contact.steps.${n}.question`, sub: `contact.steps.${n}.hint` } }, O = (s.options || []).map((o, i) => ({ id: `o${n}-${i}`, text: o, opt: o, on: pick.includes(o) })), next = s.multiple || s.optional ? { id: 'next', text: s.multiple ? 'Continue' : 'Skip', next: 1, bg: '#000', ink: '#fff', off: s.multiple && !pick.length } : null;
+  const q = { id: 'q' + n, name: s.question, sub: s.hint, cms: { name: `contact.steps.${n}.question`, sub: `contact.steps.${n}.hint` } }, O = (s.options || []).map((o, i) => ({ id: `o${n}-${i}`, text: o, opt: o, on: pick.includes(o), bg: ANSWERS[(i + n * 3) % ANSWERS.length], ink: '#000' })), next = s.multiple || s.optional ? { id: 'next', text: s.multiple ? 'Continue' : 'Skip', next: 1, bg: '#000', ink: '#fff', off: s.multiple && !pick.length } : null;
   const W = [[4, 6, 8], [3, 5, 7], [5, 7, 9]], spot = i => { const r = Math.floor(i / 3); return tall ? [[0, 2, 1][i % 3], 2 + 2 * r + (i % 3 === 2)] : [W[r % 3][i % 3], r + 2]; };
   out.push(at(tall ? 0 : 4 + n % 2, y, 4, 2, q)); O.forEach((o, i) => { const [a, b] = spot(i); out.push(at(a, y + b, 2, 1, o)); }); const l = O.length ? spot(O.length - 1) : [4, 1];
   if (next) out.push(tall ? at(l[0] === 2 ? 2 : l[0], y + l[1] + 1, 2, 1, next) : l[0] + 4 <= 12 ? at(l[0] + 2, y + l[1], 2, 1, next) : at(l[0], y + l[1] + 1, 2, 1, next)); return settle(out, tall ? 4 : 12);

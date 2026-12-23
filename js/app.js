@@ -46,7 +46,7 @@ function dress(e, b) {
   e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : ''); e.dataset.id = b.id;
   if (a) { on('href', b.href || (b.to !== undefined ? b.to || './' : null)); on('target', b.href ? '_blank' : null); on('rel', b.href ? 'noopener' : null); on('aria-current', b.here ? 'page' : null); }
   on('aria-label', b.label); if (b.opt) on('aria-pressed', String(!!b.on));
-  i.style.backgroundColor = b.off ? '#a8a8a8' : b.on ? '#000' : b.bg || '#ededed'; i.style.color = b.on ? '#fff' : b.ink || '';
+  i.style.backgroundColor = b.off ? '#f7f6f4' : b.on ? '#000' : b.bg || '#ededed'; i.style.color = b.on ? '#fff' : b.off ? '#626262' : b.ink || '';
   const h = i.querySelector('.p > h1, .p > h2'); if (h && b.name !== undefined && (h.tagName === 'H1') !== !!b.h1) { const n = document.createElement(b.h1 ? 'h1' : 'h2'); for (const t of h.attributes) n.setAttribute(t.name, t.value); n.append(...h.childNodes); h.replaceWith(n); }
 }
 /* small tiles and phones get the small file. The main films keep the same one everywhere, so they never have to be swapped */
@@ -77,7 +77,7 @@ function face(b) {
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
   else if (b.facts) { p.classList.add('facts'); h = b.facts.map(f => { const m = (k = '') => D.edit ? ` data-cms="${esc(f.cms + k)}"` : ''; return f.list ? `<div><p class="q">${esc(f.label)}</p><p class="v"${m()}>${f.list.map(esc).join(D.edit ? '<br>' : ', ')}</p></div>` : `<div><p class="q"${m(':label')}>${esc(f.label)}</p><p class="v"${m(':value')}>${esc(f.value).replace(/\n/g, '<br>')}</p></div>`; }).join(''); }
   else if (b.img) { p.classList.add('c'); h = `<img src="${esc(b.img.src)}" alt="${esc(b.img.name)}">`; } else if (b.clock !== undefined) h = `<p${ed('clock')}>${esc(b.clock)}</p><p${big(2)} data-clock>${now()}</p>`; else if (b.read) { p.classList.add('read'); h = b.read; } else if (b.fig) { p.classList.add('fig'); h = b.fig; } else if (b.text !== undefined) { const f = b.fit ? big(b.fit, b.run) : ''; h = b.h1 ? `<h1${f}${ed('text')}>${esc(b.text)}</h1>` : `<p${f}${ed('text')}>${esc(b.text)}</p>`; if (b.low) p.classList.add('low'); }
-  if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { i.wake = wake(i, tall, BEAT, EASE); shown.observe(i); } else if (b.cta !== undefined && !D.edit) wake(i, tall, BEAT, EASE); i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
+  if (D.edit && b.part !== undefined) p.dataset.part = b.part; if (h) { p.innerHTML = h; i.append(p); } if (b.cap) i.insertAdjacentHTML('beforeend', `<p class="cap" aria-hidden="true">${esc(b.cap)}</p>`); if (b.cta !== undefined && !calm) { i.wake = wake(i, BEAT, EASE); shown.observe(i); } i.insertAdjacentHTML('beforeend', '<span class="shade"></span>'); return i;
 }
 /* wait for a tile's picture before showing it, but never for long */
 const pictured = i => { const m = i.querySelector('.fill'); return m && !m.dataset.ok ? Promise.race([m.decode().then(() => { m.dataset.ok = 1; }).catch(() => { }), new Promise(r => setTimeout(r, 900))]) : null; };
