@@ -127,7 +127,7 @@ Conor picked every sound, and each has one job:
 - `page`: a picture or a name opens its page.
 - `go`: "Make anything".
 - `hover`, `menu-hover`, and `go-hover`: the pointer reaches a tile, the menu or logo, and "Make anything". These are tiny and very high, and only a mouse plays them.
-- `pick` and `next`: an answer on the contact form, and Continue.
+- `pick` and `next`: an answer on the contact form, and Continue. `next` also plays when the email address is copied.
 - `new`: home has a tile that wasn't there before.
 - `on`: the sound is turned on. A faint touch. Turning it off is silent.
 
