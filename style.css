@@ -58,7 +58,7 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .v{font-family:var(--display);line-height:1.32}
 .t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:var(--display);}
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.facts{justify-content:flex-start;gap:.75em}
+.facts{justify-content:flex-start;gap:.75em}.facts.cols{flex-direction:row}.facts.cols>div{flex:1}
 .top{justify-content:flex-start}
 .q{opacity:.72}
 .shade{position:absolute;inset:0 2px 2px 0;background:#000;opacity:0;will-change:opacity;transition:opacity .25s ease;pointer-events:none}
@@ -102,13 +102,6 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* an essay opens on a capital three lines tall */
 .t:is([data-id=e0],[data-id=e1]) .read>p:first-child+p::first-letter{-webkit-initial-letter:3;initial-letter:3;margin-right:.09em;color:#000}
 .read p+.lift{margin-top:1.15em}.read .lift.mid+p{margin-top:1.9em}
-/* a case study set like a book (`book`, in boards.js). Every line sits on one beat, --l, and every gap is a whole number of them. Notes are small, four lines to the text's three, and their first
-   line is level with the text's. On a phone there's no margin, so they follow the words */
-.book p{line-height:var(--l);text-wrap:pretty}.book .it{font-style:italic;padding-left:var(--u);text-indent:0}.book .it+p{text-indent:0}
-.t:has(.note)>.in{background-color:var(--bg)!important}
-.note,.notes{font-size:calc(max(1em,16px)*.875);color:var(--g)}.note p,.notes p,.book .notes p{font-family:"GP",Arial,sans-serif;font-size:1em;line-height:calc(var(--l)*.75);text-indent:0}.note p+p,.notes p+p{margin-top:calc(var(--l)*.75)}
-.note span,.notes span{color:var(--ink)}
-.note{justify-content:flex-start;gap:0;padding-block:calc(var(--u)*.14 + var(--l)*.13)}.notes{margin-top:var(--l);padding-left:var(--u);font-size:.875em}
 /* a case study's paragraphs. A whole paragraph set large runs to many lines, so its lines are further apart than a single sentence's */
 .tale{position:absolute;inset:0 auto auto 0;display:flex;justify-content:flex-start;gap:0;padding-block:calc(var(--u)*.14)}
 .tale.low{justify-content:flex-end}.tale.mid{justify-content:center;padding-block:calc(var(--u)*.2)}.nb{white-space:nowrap}

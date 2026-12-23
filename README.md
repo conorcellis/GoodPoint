@@ -94,16 +94,13 @@ Write a word group in braces in the opening line, like `GoodPoint is a {creative
 
 Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`.
 
-## A case study set like a book
+## A name that steps down the page
 
-`"book": true` in a case study's file sets its page like a book. Only NAIHC has it for now.
+`"steps": true` in a case study's file gives each word of its name a tile of its own, stepping down beside the film, or above it on a phone. It works for names of up to five words, and only NAIHC has it for now. The places are `STEPS_AT` in `js/boards.js`. The editor shows the name in one tile, so it can be typed in.
 
-- The name is spread over a run of stepped tiles, one word each, at the largest size on a wide screen (`STEPPED` in `js/boards.js`). It works for names of up to five words.
-- The line about the project and the `lift` sentences are italic at the text size, and step in by one square.
-- The industry, services, and captions are small Arial notes in the margin, level with the first line of the text beside them. On a phone they follow the text.
-- Every line sits on one beat (`--l`), and every gap is a whole number of lines.
+## On a phone
 
-The editor shows these pages in the ordinary layout, so each paragraph can still be typed in.
+Phone pages are kept simple. The menu is one row, and the moving mark is only on home. Pictures and names run the full width, or pair up in halves, with no gaps between them. A tile of words is as tall as its words need, in whole squares. Every colored tile holds a picture or words, on every screen size.
 
 ## Loading
 
