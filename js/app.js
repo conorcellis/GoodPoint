@@ -129,7 +129,8 @@ const panOf = b => ((b.x + b.w / 2) / (tall ? 4 : 12) - .5) * 1.1;     // a tile
 let fresh = null; const isNew = b => b.late && b.to === fresh ? !(fresh = null) : false;     // the tile someone has only now collected
 function slideOut(o, delay = 0) {
   if (o.shown || o.due) return; o.due = true; if (calm) { o.shown = true; return; } const t0 = performance.now(), wait = pictured(o.e.firstChild);
-  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); const late = Math.max(0, delay - (performance.now() - t0)); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); if (isNew(n.b)) SOUND.play('new', { wait: late / 1000 }); };
+  const go = () => { const n = live.get(o.b.id); if (!n || n.e !== o.e || n.shown) return; n.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); const K = unfold(n.b, n.side, n.by); const late = Math.max(0, delay - (performance.now() - t0)) + (n.b.back || n.b.fill && n.b.mark ? 40 : 0);     // what's behind the logo opens a moment after it, so it never shows past the edge
+    o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: late, fill: 'backwards' }); if (isNew(n.b)) SOUND.play('new', { wait: late / 1000 }); };
   wait ? wait.then(go) : go();
 }
 
@@ -172,10 +173,10 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   /* what's leaving tucks behind the neighbour nearest the press, in the same order as the new tiles come out over it, so the board is never bare in between */
   const gone = [...was.values()].filter(o => !next.has(o.b.id)), ol = [...was.values()].map(o => o.b), of = spread(ol, ol.filter(b => next.has(b.id)).length ? ol.filter(b => next.has(b.id)) : [ol[0]]);
   for (const o of gone) { const [X, Y, A, Z] = o.old; if (calm || Y + Z < -40 || Y > innerHeight + 40 || !o.shown) { o.e.remove(); continue; } o.e.style.pointerEvents = 'none'; o.e.style.transform = `translate(${X}px,${Y + s1}px)`; o.e.style.zIndex = 0; const g = of.get(o.b), K = unfold(o.b, g?.side, g?.by).reverse(); o.e.animate(K, { duration: (K.length - 1) * BEAT, delay: (3 + Math.min(2, g?.n ?? 2)) * BEAT, fill: 'both' }).onfinish = () => o.e.remove(); }
-  /* nothing waits for a scroll. Whatever is below the window is simply there, and so is everything when a page is opened directly. Only tiles already in view slide out */
+  /* nothing waits for a scroll. Whatever is below the window is simply there, and so is everything when a page is opened directly. Only tiles already in view slide out. The logo that opens the site is there from the first moment */
   /* a page whose tiles hold no main heading gets one that's only read aloud */
   if (list.some(b => b.h1 || b.say || b.full)) TITLE.remove(); else { TITLE.textContent = NAMES[at] || 'GoodPoint'; if (!TITLE.isConnected) board.prepend(TITLE); }
-  const cold = first; live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { if ((cold && !home) || o.e.offsetTop + parseFloat(o.e.style.transform.split(',')[1]) - s1 > innerHeight) { o.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); } else slideOut(o, T - performance.now() + (o.wait || 0)); }
+  const cold = first; live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { if ((cold && (!home || !laid)) || o.e.offsetTop + parseFloat(o.e.style.transform.split(',')[1]) - s1 > innerHeight) { o.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); } else slideOut(o, T - performance.now() + (o.wait || 0)); }
   /* the changing word is set up once for each time the headline is on the board */
   const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => letters(mw.closest('h1'), WORDS, n)); }
   const s = at.startsWith('ideas/') && E[at.slice(6)]; if (s && s.js && board.dataset.ran !== at) { board.dataset.ran = at; const j = document.createElement('script'); j.textContent = `(()=>{${s.js}\n})()`; board.append(j); j.remove(); } else if (!s) delete board.dataset.ran;
