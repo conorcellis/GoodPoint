@@ -55,7 +55,9 @@ const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
 const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
 /* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
-const nav = (tall, on) => tall ? [at(0, 0, 1, 1, LOGO), ...NAV.slice(0, 3).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)))] : [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), ...NAV.map(([k], i) => at(i + 2, 0, 1, 1, tab(k, on === k)))];
+/* away from home the moving mark lies on top of the logo and shows only through the letter (`fill`, and .filled in style.css) */
+const menu = (tall, on) => NAV.slice(0, tall ? 3 : 9).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)));
+const nav = (tall, on) => [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, { ...MARK, fill: 1 }), ...menu(tall, on)];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
 
 /* the Ideas cards: an essay with its cover, or one that is still to come */
@@ -102,7 +104,7 @@ export function home(tall, D, n, said = true) {
     /* the sound square comes with the line. On a wide board it stays under the mark. On a phone it moves in among the pictures when the menu needs its place.
        The menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */
     [at(0, 0, 1, 1, LOGO), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), said && !n && !D.edit && at(2, 0, 1, 1, SOUND)],
-    [...nav(1).slice(1), at(1, 3, 1, 1, tab('contact')), at(2, 3, 1, 2, clip('sy', 'synth', 2)), !D.edit && at(3, 3, 1, 1, SOUND)],
+    [...menu(1), at(1, 3, 1, 1, tab('contact')), at(2, 3, 1, 2, clip('sy', 'synth', 2)), !D.edit && at(3, 3, 1, 1, SOUND)],
     [at(3, 4, 1, 1, DOG), film(0) && at(0, 4, 2, 1, film(0)), film(2) && at(0, 5, 4, 2, film(2))],
     [at(0, 7, 2, 4, HANDS), at(2, 7, 2, 4, CITY), ...kept, talk(D, 0, y, 1)],
   ] : [

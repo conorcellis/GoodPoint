@@ -1,15 +1,12 @@
 /* The moving mark: the generator from the essay on agentic brand systems, drawn small. Six soft squares at a time are born in the middle, grow, drift, and
    fade, seen through a thick piece of glass. It's drawn live, so it's sharp at any size and can change color. A new color starts with the next
    square and travels out with it, so it never cuts. There's one canvas, and it goes wherever the mark's tile goes. */
-/* each set is five colors from one Poetic Palettes capture */
+/* each set is five colors from one Poetic Palettes capture. The opening uses the first three, and after that every press moves to the next one */
 export const COLORS = [
   ['#418da7', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: at rest
   ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: creative
   ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste: technology
-  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps: the closing tile's own, which never changes. Every one is light enough for black words
-];
-/* spare sets, for a season or a project. Nothing uses them until one is moved into COLORS */
-export const MORE = [
+  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps
   ['#f598b8', '#e4e9ea', '#7e5861', '#e0f59a', '#b88291'],   // ivy, led by pink
   ['#acc868', '#e0f59a', '#6d8b37', '#b1c8e3', '#f598b8'],   // ivy, led by green
   ['#ff8d84', '#c3ceda', '#3c4c64', '#fbb1b1', '#919dae'],   // sidewalk
@@ -58,8 +55,7 @@ void main(){
   vec2 seed=floor(t*24.)*vec2(113.,71.),q=gl_FragCoord.xy/1.25+seed;float n=(vnoise(q)+.6*vnoise(q*1.9+17.)+.45*hash2(gl_FragCoord.xy+seed*.37))/2.05-.5,l=dot(col,vec3(.299,.587,.114));col+=n*.06*(.5+2.*l*(1.-l));
   o=vec4(clamp(col,0.,1.),1.);}`;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), NEVER = 1e6;
-/* the first three take turns. The last belongs to the closing tile */
-const TURNS = COLORS.length - 1;
+const TURNS = COLORS.length;
 export function mark(still, own = 0) {
   const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = own, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [own, own, own], cut = [NEVER, NEVER];
   const plain = () => { cv.style.background = COLORS[now][2]; };

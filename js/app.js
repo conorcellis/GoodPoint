@@ -13,7 +13,7 @@ const D = JSON.parse($('#data').textContent), S = D.site, MARK = $('#markup').in
 root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
-const SIGN = mark(less);
+const SIGN = mark(less); root.style.setProperty('--g-shape', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99.1 100">${MARK}</svg>`)}")`);
 let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; 
 /* the pages someone has been to, oldest first. Each one adds its tile to home, on this device only */
 let been = []; try { been = JSON.parse(localStorage.getItem('gp-been')) || []; if (!Array.isArray(been)) been = []; } catch { } D.been = D.edit ? [] : been;
@@ -50,9 +50,9 @@ for (const e of ['pointerover', 'focusin']) board.addEventListener(e, v => { con
 function el(b) { const e = document.createElement(kind(b)); if (e.tagName === 'BUTTON') e.type = 'button'; e.append(face(b)); dress(e, b); return e; }
 function dress(e, b) {
   const i = e.firstChild, a = e.tagName === 'A', on = (k, v) => v === undefined || v === null || v === false ? e.removeAttribute(k) : e.setAttribute(k, v), goes = b.to !== undefined || b.href;
-  e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : ''); e.dataset.id = b.id;
+  e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : '') + (b.fill ? ' filled' : ''); e.dataset.id = b.id;
   if (a) { on('href', b.href || (b.to !== undefined ? b.to || './' : null)); on('target', b.href ? '_blank' : null); on('rel', b.href ? 'noopener' : null); on('aria-current', b.here ? 'page' : null); }
-  on('aria-label', b.label); if (b.sound) on('aria-pressed', String(SOUND.isOn())); if (b.opt) on('aria-pressed', String(!!b.on));
+  on('aria-label', b.label); if (b.mark) { on('aria-hidden', b.fill && 'true'); on('tabindex', b.fill && '-1'); } if (b.sound) on('aria-pressed', String(SOUND.isOn())); if (b.opt) on('aria-pressed', String(!!b.on));
   i.style.backgroundColor = b.off ? '#f7f6f4' : b.on ? '#000' : b.bg || '#ededed'; i.style.color = b.on ? '#fff' : b.off ? '#626262' : b.ink || '';
   const h = i.querySelector('.p > h1, .p > h2'); if (h && b.name !== undefined && (h.tagName === 'H1') !== !!b.h1) { const n = document.createElement(b.h1 ? 'h1' : 'h2'); for (const t of h.attributes) n.setAttribute(t.name, t.value); n.append(...h.childNodes); h.replaceWith(n); }
 }
@@ -221,10 +221,10 @@ function nudge() {
   idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(clicks ? '[data-id=say] [data-hint]' : '.nudge'); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
 }
 /* the squares pick up a little speed while the pointer is on them */
-for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark]'); if (k) SIGN.hover(on); } });
+for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark],[data-id=logo].filled'); if (k) SIGN.hover(on); } });
 function press() {
-  SOUND.play(laid || at !== '' ? (at === '' ? 'word' : 'press') : ['start', 'word', 'board'][Math.min(2, clicks)]);
-  if (laid || at !== '') { clicks++; SIGN.to(SIGN.color + 1); if (at === '') { swap(); if (laid < B.STEPS) open(); } return; }
+  SOUND.play(laid ? 'word' : ['start', 'word', 'board'][Math.min(2, clicks)]);
+  if (laid) { clicks++; SIGN.to(SIGN.color + 1); swap(); if (laid < B.STEPS) open(); return; }
   clicks++; SIGN.to(clicks % 3); if (clicks === 1) lay(PAGES['']()); else if (clicks === 2) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
 }
 

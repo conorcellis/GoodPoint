@@ -7,7 +7,6 @@
 /* each sound and how loud it is */
 const KIT = {
   start: .5,    // the very first press of the moving mark. It's the first note of `board`, on its own
-  press: .45,   // the moving mark on other pages
   word: .4,     // the word in the opening line changes
   board: .6,    // the board opens. Two soft notes, D then A. Once a visit
   menu: .4,     // a word in the menu
