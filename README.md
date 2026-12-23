@@ -106,7 +106,9 @@ Phone pages are kept simple. The menu is one row of squares on every page, on pl
 
 ## Sound
 
-`js/sound.js` adds small clicks and pops. It's silent until someone presses "Sound off" in the corner, and their browser remembers the choice.
+`js/sound.js` adds small clicks and pops. It's silent until someone turns it on, and their browser remembers the choice.
+
+On home the switch is a square with a speaker on it. It arrives with the line, on the first press of the moving mark. On a wide screen it stays under the mark. On a phone the menu takes its place when the board opens. Everywhere else, the switch is the words "Sound off" in the corner.
 
 - A tile ticks each time it doubles as it opens, and pops when it's whole, or clicks like a shutter if it's a picture. Tiles that open together climb, each a little higher than the last.
 - The changing word and the closing tile tick once a letter. Answers on the contact form climb with each one.

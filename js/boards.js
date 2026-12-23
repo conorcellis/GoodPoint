@@ -53,6 +53,7 @@ const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: 
 const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' };
 /* the moving mark (mark.js). It stays with the logo on every page: beside it on wide screens, under it on tall ones */
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
+const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
 /* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
 const nav = (tall, on) => tall ? [at(0, 0, 1, 1, LOGO), ...NAV.slice(0, 3).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)))] : [at(0, 0, 1, 1, LOGO), at(1, 0, 1, 1, MARK), ...NAV.map(([k], i) => at(i + 2, 0, 1, 1, tab(k, on === k)))];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
@@ -92,19 +93,20 @@ export function settle(list, across) {
 /* ---- home: the logo and the moving mark, then the line (said), then three steps lay down the rest */
 export const STEPS = 3;
 /* home starts with two projects, and every page someone opens adds its tile there. A project already on home adds a second picture. These are the free places on a wide board, in the order they fill */
-const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 4, 1, 2], [6, 1, 2, 2]];
+const FREE = [[10, 1, 2, 2], [9, 3, 2, 1], [6, 6, 2, 2], [4, 1, 2, 2], [0, 4, 1, 1], [3, 5, 1, 2], [6, 1, 2, 2]];
 export function home(tall, D, n, said = true) {
   const K = D.order, S = { id: 'say', say: 1, cms: { say: 'hero.headline' } }, film = (i, o) => K[i] && filmLink(K[i], D, o);
   const more = (D.been || []).map(p => { const e = p.startsWith('ideas/') && D.cards.find(c => c.essay === p.slice(6)), i = K.findIndex(k => to(D.cases[k]) === p); if (e) return cards(D).find(c => c.cover.id === 'f-' + e.essay)?.cover; if (i < 0) return; if (i !== 0 && i !== 2) return film(i); const m = wide(D.cases[K[i]]) || mini(D.cases[K[i]]); return m && link({ id: 'v-' + K[i], ...m, cap: undefined }, p, D.cases[K[i]].name); }).filter(Boolean);
   const kept = tall ? more.map((t, i) => { const one = more.length % 2 && i === more.length - 1; return at(i % 2 * 2, 11 + (i >> 1) * 2, one ? 4 : 2, 2, { ...t, late: i + 1 }); }) : more.slice(0, FREE.length).map((t, i) => at(...FREE[i], { ...t, late: i + 1 })), y = 11 + Math.ceil(more.length / 2) * 2;
   const steps = tall ? [
-    /* the menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */
-    [at(0, 0, 1, 1, LOGO), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S)],
+    /* the sound square comes with the line. On a wide board it stays under the mark. On a phone the menu takes its place, and the switch in the corner takes over.
+       The menu is the same row as on every other page. The mark starts beside the logo, and joins the pictures when the board opens */
+    [at(0, 0, 1, 1, LOGO), n ? at(0, 3, 1, 1, MARK) : at(1, 0, 1, 1, MARK), said && at(0, 1, 4, 2, S), said && !n && !D.edit && at(2, 0, 1, 1, SOUND)],
     [...nav(1).slice(1), at(1, 3, 1, 1, tab('contact')), at(2, 3, 2, 2, clip('sy', 'synth', 2))],
     [film(0) && at(0, 4, 2, 1, film(0)), film(2) && at(0, 5, 4, 2, film(2))],
     [at(0, 7, 2, 4, HANDS), at(2, 7, 2, 2, CITY), at(2, 9, 2, 2, DOG), ...kept, talk(D, 0, y, 1)],
   ] : [
-    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S)],
+    [at(3, 2, 1, 1, LOGO), at(3, 3, 1, 1, MARK), said && at(4, 3, 4, 2, S), said && !D.edit && at(3, 4, 1, 1, SOUND)],
     [at(8, 3, 1, 1, tab('work')), film(2) && at(8, 4, 4, 2, film(2)), film(0) && at(8, 1, 2, 2, film(0))],
     [at(2, 3, 1, 1, tab('ideas')), at(0, 2, 2, 2, clip('sy', 'synth', 2)), at(5, 5, 1, 1, tab('about')), at(5, 6, 1, 2, CITY), at(4, 6, 1, 1, DOG), at(1, 4, 2, 4, HANDS)],
     [at(7, 5, 1, 1, tab('contact')), talk(D, 8, 6), ...kept],

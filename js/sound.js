@@ -36,10 +36,13 @@ export function land(doubles, wait, beat, pan, picture, big) {
 export function letters(n, wait = 0) { let t = wait; for (let i = 0; i < n; i++) { play('key', { rate: .94 + i * .03, vol: .8, wait: t }); t += .062 - i * .0022; } play('tap', { vol: .7, wait: t + .02, n: 1 }); }
 let hovered = 0; export function hover(pan) { const now = performance.now(); if (now - hovered < 45) return; hovered = now; play('tap', { rate: 1 + rnd() * .06, vol: .2, pan }); }
 
-/* the switch, in the corner of the window */
+/* the switch: a square on home, and words in the corner of the window everywhere else */
+let corner; export const isOn = () => on;
+function show() { document.documentElement.classList.toggle('sounding', on); if (corner) corner.textContent = on ? 'Sound on' : 'Sound off'; for (const b of [corner, document.querySelector('[data-id=sound]')]) b?.setAttribute('aria-pressed', on); }
+export function toggle() { on = !on; show(); try { localStorage.setItem('gp-sound', on ? 'on' : 'off'); } catch { } if (on) start()?.then(() => play('check')); else ctx?.suspend(); }
 export function control(b) {
-  if (!b) return; const show = () => { b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', on); }; show(); b.hidden = false; if (on) fetchAll();
+  if (!b) return; corner = b; show(); b.hidden = false; if (on) fetchAll();
   b.addEventListener('pointerenter', fetchAll, { once: true });
-  b.addEventListener('click', () => { on = !on; show(); try { localStorage.setItem('gp-sound', on ? 'on' : 'off'); } catch { } if (on) start()?.then(() => play('check')); else ctx?.suspend(); });
+  b.addEventListener('click', toggle);
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, start, { capture: true, passive: true });
 }
