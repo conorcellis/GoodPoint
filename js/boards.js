@@ -126,41 +126,52 @@ export function work(tall, D, rows) {
 const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, meets = (a, b) => (Math.min(a.x + a.w, b.x + b.w) > Math.max(a.x, b.x) && (a.y + a.h === b.y || b.y + b.h === a.y)) || (Math.min(a.y + a.h, b.y + b.h) > Math.max(a.y, b.y) && (a.x + a.w === b.x || b.x + b.w === a.x));
 /* one picture as tiles. A strip is five slim ones that each show a fifth of it */
 const tiles = (k, g, c, x, y, tall) => { const o = { id: `${k}-g${g.i}`, ...media(g.m, c) }, z = shape(g.m); if (z === 'strip') return Array.from({ length: tall ? 2 : 5 }, (_, n) => at(x + n * 2, y, 2, 4, { ...o, id: `${o.id}-${n}`, strip: n + 1, cap: n ? undefined : o.cap })); const [w, h] = tall && z === 'film' ? [4, 2] : SHAPES[z]; return [at(x, y, w, h, o)]; };
+/* a case study set like a book: `"book": true` in its file. Its name is spread over a run of tiles, one word each, its lede and its `lift` sentences are italic and step in by one square,
+   and its details and captions are notes in the margin. Everything is spaced in whole lines (--l). The editor shows the ordinary layout, so each paragraph can be typed in */
+const STEPPED = { wide: [[6, 0], [8, 1], [7, 2], [8, 3], [7, 4]], tall: [[0, 2], [1, 3], [2, 4], [1, 5], [0, 6]] };
+const spread = (k, c, tall) => c.name.split(' ').map((w, n, all) => at(...STEPPED[tall ? 'tall' : 'wide'][n], tall ? 2 : 4, 1, { id: n ? `${k}-w${n}` : 'n-' + k, word: w, size: tall ? 2 : 4, full: n ? '' : c.name, bg: c.tile?.bg, ink: c.tile?.ink }));
+const run = (list, c) => list.map(p => { const mk = (t, it) => t.trim() ? `<p${it ? ' class="it"' : ''}>${esc(t.trim()).replace(/(^|\s)(\w{1,2}-\w+)/g, '$1<span class="nb">$2</span>')}</p>` : ''; if (/-lede$/.test(p.id)) return mk(p.text, 1); const t = (c.lift || []).find(l => p.text.includes(l)), i = t ? p.text.indexOf(t) : 0; return t ? mk(p.text.slice(0, i)) + mk(t, 1) + mk(p.text.slice(i + t.length)) : mk(p.text); }).join('');
+const remark = L => L.map(([a, b]) => `<p>${b ? `<span>${esc(a)}</span><br>${esc(b)}` : esc(a)}</p>`).join('');
 export function project(k, tall, D, rows) {
   const c = D.cases[k], G = goes(c), i = D.order.indexOf(k), nx = D.order[(i + 1) % D.order.length], more = nx && nx !== k;
   const story = (c.story || []).map((t, j) => ({ id: `${k}-p${j}`, text: t, big: j % 3 === 0 && !tall, low: !tall && j % 3 === 1, cms: `case:${k}:story:${j}` })), won = c.awards || [];
-  const set = (o, ...list) => ({ id: o.id, text: o.text, low: o.low, tale: reading(list.length ? list : [o], c, D) });
+  const book = !!c.book && !D.edit && c.name.split(' ').length <= 5, about = [...(c.details || []).filter(r => r.value).map(r => [r.label, r.value]), ...((c.services || []).length ? [['Services', c.services.join(', ')]] : [])], caps = L => L.map(g => [g.m.c]).filter(n => n[0]);
+  const hush = T => book ? T.map(t => t.cap ? { ...t, quiet: 1 } : t) : T;     // its captions are in the margin, so they don't also show under the pointer
+  const set = (o, ...list) => book ? { id: o.id, book: 1, tale: run(list.length ? list : [o], c) } : ({ id: o.id, text: o.text, low: o.low, tale: reading(list.length ? list : [o], c, D) });
   const facts = { id: `${k}-facts`, facts: [...(c.details || []).map((r, j) => ({ ...r, cms: `case:${k}:details:${j}` })).filter(r => D.edit || r.label || r.value), ...((c.services || []).length || D.edit ? [{ label: 'Services', list: c.services || [], cms: `case:${k}:services` }] : [])], bg: c.tile?.bg, ink: c.tile?.ink };
-  const high = p => hold(rows, p, 4), head = { ...title(k, D), h1: 1 }, F = facts.facts.length ? facts : null;
+  const high = p => hold(rows, p, 4), head = { ...title(k, D), h1: 1 }, F = facts.facts.length && !book ? facts : null;
   const prize = { id: `${k}-aw`, text: won.map(a => a.title + (a.org ? `, ${a.org}` : '')).join('. ') + '.' };
   if (tall) {
-    const out = [...nav(1, 'work'), at(0, 2, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } }), at(0, 4, 4, 2, mainFilm(k, D))]; let y = 6; const put = (x, w, h, o) => { if (o) { h = h || hold(rows, o, w); out.push(at(x, y, w, h, o)); y += h; } };
+    const out = book ? [...nav(1, 'work'), ...spread(k, c, 1)] : [...nav(1, 'work'), at(0, 2, 4, 2, { ...head, sub: '', cms: { name: head.cms.name } })]; let y = Math.max(...out.map(t => t.y + t.h)); out.push(at(0, y, 4, 2, mainFilm(k, D))); y += 2; let notes = about; const put = (x, w, h, o) => { if (o) { h = h || hold(rows, o, w); out.push(at(x, y, w, h, o)); y += h; } };
     /* the lede and the first paragraph share a tile, and so do any paragraphs with no picture between them */
-    let run = [{ id: `${k}-lede`, text: c.lede, big: 1, cms: `case:${k}:lede` }], top = 1; const flush = () => { if (run.length) put(0, 4, 0, { ...set(run[0], ...run), mid: !top }); run = []; top = 0; };
+    let para = [{ id: `${k}-lede`, text: c.lede, big: 1, cms: `case:${k}:lede` }], top = 1; const flush = () => { if (para.length) { const o = { ...set(para[0], ...para), mid: !top && !book }; if (book && notes.length) o.tale += `<div class="notes">${remark(notes)}</div>`; put(0, 4, 0, o); } para = []; notes = []; top = 0; };
     /* the first picture, the words, then the rest, so words always sit between pictures. Half-width ones pair up when they're the same height, and a lone one changes sides each time */
-    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { run.push(p); words = null; } if (Q.length) flush();
-      while (Q.length) { const g = Q.shift(), T = []; if (!/[Ns]/.test(g.k)) T.push(...tiles(k, g, c, 0, y, 1)); else { const n = Q.findIndex(q => q.k === g.k); if (n >= 0) T.push(...tiles(k, g, c, 0, y, 1), ...tiles(k, Q.splice(n, 1)[0], c, 2, y, 1)); else { T.push(...tiles(k, g, c, side ? 0 : 2, y, 1)); side ^= 1; } } out.push(...T); y += T[0].h; if (words) { run.push(words); if (Q.length) flush(); words = null; } } });
-    if (won.length) run.push(prize); flush(); put(2, 2, 0, F);
-    if (more) { put(0, 4, 2, filmLink(nx, D)); put(0, 4, 0, nameLink(nx, D)); } out.push(all(0, y), talk(D, 0, y + 1, 1)); return settle(out, 4);
+    let side = 0; story.forEach((p, j) => { const Q = [...(G[j] || [])]; let words = p; if (!j || !Q.length) { para.push(p); words = null; } if (Q.length) flush();
+      while (Q.length) { const g = Q.shift(), T = []; if (!/[Ns]/.test(g.k)) T.push(...tiles(k, g, c, 0, y, 1)); else { const n = Q.findIndex(q => q.k === g.k); if (n >= 0) T.push(...tiles(k, g, c, 0, y, 1), ...tiles(k, Q.splice(n, 1)[0], c, 2, y, 1)); else { T.push(...tiles(k, g, c, side ? 0 : 2, y, 1)); side ^= 1; } } out.push(...T); y += T[0].h; if (words) { para.push(words); if (book) notes = caps(G[j]); if (Q.length || book) flush(); words = null; } } });
+    if (won.length) para.push(prize); flush(); put(2, 2, 0, F);
+    if (more) { put(0, 4, 2, filmLink(nx, D)); put(0, 4, 0, nameLink(nx, D)); } out.push(all(0, y), talk(D, 0, y + 1, 1)); return hush(settle(out, 4));
   }
-  if (won.length) story.push(prize); story.forEach((p, j) => { story[j] = set(p); });
+  if (won.length) story.push(prize); story.forEach((p, j) => { story[j] = book && !j ? set({ id: `${k}-lede` }, { id: `${k}-lede`, text: c.lede }, p) : set(p); });
   const turn = (T, on) => on ? T.map(t => ({ ...t, x: 12 - t.x - t.w })) : T, out = nav(0, 'work'); let side = i % 2 === 1, last = [], end = out;
   /* pictures of one size in one row keep their order when the set is mirrored, so a cover still comes before its pages and a strip stays whole */
   const mirror = (T, on) => { const R = turn(T, on), P = R.filter(t => /-g\d/.test(t.id)); if (on) for (const a of P) { const same = P.filter(b => b.y === a.y && b.w === a.w && b.h === a.h); if (same[0] === a) { const X = same.map(t => t.x).sort((p, q) => p - q); same.forEach((t, n) => { t.x = X[n]; }); } } return R; };
   const drop = T => { let y = Math.max(...out.map(t => t.y + t.h)); const go = d => T.map(t => ({ ...t, y: t.y + d })); while (y > 0 && !go(y - 1).some(a => out.some(b => hits(a, b)))) y--; const R = go(y); out.push(...R); return R; };
   /* a tile on its own goes in the first gap beside the last set, in line with its words if it can */
   const tuck = (w, h, o) => { const t = last.find(b => b.text !== undefined), top = Math.min(...last.map(b => b.y)), spots = []; for (let y = top; y <= Math.max(...last.map(b => b.y + b.h)); y++) for (let x = 0; x + w <= 12; x++) { const b = { x, y, w, h }; if (!out.some(a => hits(a, b)) && last.some(a => meets(a, b))) spots.push(b); } spots.sort((a, b) => a.y - b.y || Math.abs(a.x - (t?.x ?? 6)) - Math.abs(b.x - (t?.x ?? 6))); const s = spots[0], b = at(s.x, s.y, w, h, o); out.push(b); return [b]; };
-  last = drop(turn([at(3, 0, 2, 2, head), at(5, 0, 7, 4, mainFilm(k, D)), ...(story[0] ? [at(1, 2, 4, high(story[0]), story[0])] : [])], side));
+  /* a note goes beside the words it's about, level with their first line: on the left if that's free, or the right, or else above them */
+  const aside = (t, L) => { if (!book || !t || !L.length) return; const o = { id: t.id + '-n', note: remark(L) }, h = hold(rows, o, 2), s = [[t.x - 2, t.y], [t.x + t.w, t.y], [t.x, t.y - h], [t.x, t.y + t.h]].map(([x, y]) => at(x, y, 2, h, o)).find(b => b.x >= 0 && b.x + 2 <= 12 && b.y > 0 && !out.some(a => hits(a, b))); if (s) out.push(s); };
+  if (book) { out.push(...spread(k, c), at(0, 1, 7, 4, mainFilm(k, D))); const t = at(7, 5, 4, high(story[0]), story[0]); out.push(t); last = [t]; aside(t, about); }
+  else last = drop(turn([at(3, 0, 2, 2, head), at(5, 0, 7, 4, mainFilm(k, D)), ...(story[0] ? [at(1, 2, 4, high(story[0]), story[0])] : [])], side));
   /* the paragraphs after the last picture close the page in one row, with the details */
   const tail = story.reduce((n, p, j) => G[j]?.length ? j + 1 : n, 1);
   story.forEach((p, j) => {
     if (j >= tail) return; let Q = [...(G[j] || [])], words = j ? p : null; if (!Q.length) { if (words) last = tuck(4, high(words), words); return; }
     while (Q.length) { let n = Q.length; while (n > 1 && !SETS[Q.slice(0, n).map(g => g.k).join('')]) n--; const S = SETS[Q.slice(0, n).map(g => g.k).join('')], row = Q.splice(0, n); const P = row.flatMap((g, q) => tiles(k, g, c, ...S.at[q])), t = words && at(...S.t, 4, high(words), words); /* a long paragraph starts level with its pictures if there's room, so it ends with them too. If it still doesn't fit, it pushes down the pictures under it */
       if (t && t.h > 2 && t.y === 2 && !P.some(a => hits(a, { ...t, y: 0 }))) t.y = 0;
-      const low = t ? P.filter(a => hits(a, t)) : []; if (low.length) { const top = Math.min(...low.map(a => a.y)), by = t.y + t.h - top; P.forEach(a => { if (a.y >= top) a.y += by; }); } last = drop(mirror([...P, ...(t ? [t] : [])], side)); words = null; if (!S.back) side = !side; }
+      const low = t ? P.filter(a => hits(a, t)) : []; if (low.length) { const top = Math.min(...low.map(a => a.y)), by = t.y + t.h - top; P.forEach(a => { if (a.y >= top) a.y += by; }); } last = drop(mirror([...P, ...(t ? [t] : [])], side)); if (t) aside(last.find(a => a.id === t.id), caps(last.filter(a => a.cap).sort((a, b) => a.x - b.x).map(a => ({ m: { c: a.cap } })))); words = null; if (!S.back) side = !side; }
   });
   const rest = story.slice(Math.max(1, tail)); if (rest.length) { const foot = [0, 0], T = rest.map((p, n) => { const h = high(p), t = at((n % 2) * 4, foot[n % 2], 4, h, p); foot[n % 2] += h; return t; }); if (F) T.push(at(rest.length > 1 ? 8 : 4, 0, 2, hold(rows, F, 2), F)); last = drop(turn(T, side)); side = !side; } else if (F) tuck(2, hold(rows, F, 2), F);
-  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return settle(out, 12);
+  drop(turn(more ? [at(5, 0, 7, 4, filmLink(nx, D)), at(3, 2, 2, 2, nameLink(nx, D)), all(2, 2), talk(D, 3, 4)] : [all(5, 0), talk(D, 6, 0)], !side)); return hush(settle(out, 12));
 }
 
 /* ---- ideas: the newest is large, the rest step down the page */

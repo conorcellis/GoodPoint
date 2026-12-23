@@ -94,6 +94,17 @@ Write a word group in braces in the opening line, like `GoodPoint is a {creative
 
 Home starts with two projects. Every case study or essay someone opens adds its tile there, and stays the next time they visit. It's kept on their own device (`gp-been` in the browser's storage) and nothing is sent anywhere. The free places on a wide board are `FREE` in `js/boards.js`.
 
+## A case study set like a book
+
+`"book": true` in a case study's file sets its page like a book. Only NAIHC has it for now.
+
+- The name is spread over a run of stepped tiles, one word each, at the largest size on a wide screen (`STEPPED` in `js/boards.js`). It works for names of up to five words.
+- The line about the project and the `lift` sentences are italic at the text size, and step in by one square.
+- The industry, services, and captions are small Arial notes in the margin, level with the first line of the text beside them. On a phone they follow the text.
+- Every line sits on one beat (`--l`), and every gap is a whole number of lines.
+
+The editor shows these pages in the ordinary layout, so each paragraph can still be typed in.
+
 ## Loading
 
 Nothing waits for a scroll. When a page opens, every tile below the window is already in place, and all of its pictures start loading at once. A page opened directly shows everything straight away. Moving between pages still slides out the tiles that are in view. Once a page has loaded, the site quietly fetches the essays and the top of each case study, and reaching for a tile fetches the rest of its page. It skips this for anyone whose browser is set to save data.
