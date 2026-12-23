@@ -98,7 +98,7 @@ Home starts with two projects. Every case study or essay someone opens adds its 
 
 ## A name that steps down the page
 
-`"steps": true` in a case study's file gives each word of its name a tile of its own, stepping down beside the film, or above it on a phone. It works for names of up to five words, and only NAIHC has it for now. The places are `STEPS_AT` in `js/boards.js`. The editor shows the name in one tile, so it can be typed in.
+Every case study opens this way. Each word of the project's name gets a tile of its own, stepping down beside the film, or above it on a phone. The first paragraph starts straight under the last word. A name of more than five words stays in one tile. The places are `STEPS_AT` in `js/boards.js`. The editor shows the name in one tile, so it can be typed in.
 
 ## On a phone
 
