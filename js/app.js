@@ -226,9 +226,9 @@ function nudge() {
 /* the squares pick up a little speed while the pointer is on them */
 for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark],[data-id=logo].filled'); if (k) SIGN.hover(on); } });
 function press() {
-  const step = laid ? undefined : Math.min(3, clicks); SOUND.play(['start', 'line', 'word', 'board'][step ?? 2], { step });      // each press opens into a bigger room
+  SOUND.play(laid ? 'word' : ['start', 'line', 'word', 'board'][Math.min(3, clicks)]);
   if (laid) { clicks++; SIGN.to(SIGN.color + 1); swap(); if (laid < B.STEPS) open(); return; }
-  clicks++; SIGN.to((clicks - 1) % 3); if (clicks < 3) lay(PAGES['']()); else if (clicks === 3) swap(); else { swap(); SOUND.play('word', { along: true, step }); open(); } nudge();
+  clicks++; SIGN.to((clicks - 1) % 3); if (clicks < 3) lay(PAGES['']()); else if (clicks === 3) swap(); else { swap(); SOUND.play('word', { along: true }); open(); } nudge();
 }
 
 board.addEventListener('click', async e => {

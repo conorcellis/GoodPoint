@@ -131,9 +131,7 @@ Conor picked every sound, and each has one job:
 - `pick` and `next`: an answer on the contact form, and Continue. `next` also plays when the email address is copied.
 - `on`: the sound is turned on. A faint touch. Turning it off is silent.
 
-No sound does two jobs, one action makes one sound, and only one plays at a time. Scrolling is the exception: it's a soft speck that steps back while anything else plays. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
-
-There's a reverb, made live in the browser (`room` in `js/sound.js`), so the sound files stay dry. It has four rooms, and each rings twice as long as the one before and spreads wider, the way the tiles double: 0.2, 0.4, 0.8, and 1.6 seconds (`RINGS`). The four presses that open the site go through them in order, so the first is close and dry and the board opens into the biggest. `OPENING` is how much of the room each press lets in. The highs die away first and each room swells in gently, so it sounds soft (`TOP` and `FLOOR` set the low-pass). Everything else plays quietly in the 0.8-second room: `WET` is how much of it you hear, and `SEND` is how much each sound gets. Bright sounds need more to be heard in a soft room, and the small, detailed sounds hardly get any.
+No sound does two jobs, one action makes one sound, and only one plays at a time. Scrolling is the exception: it's a soft speck that steps back while anything else plays. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, in steps: "Make anything" and the board opening on top, then the clicks, then the small details, then the hovers. There's no reverb, by choice. `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
 
 ## Loading
 
