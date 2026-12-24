@@ -18,7 +18,7 @@ const ground = (v, c) => v ? { bg: v === true ? c.tile?.bg : v, whole: 1 } : {};
 const media = (m, c) => m && { ...(m.v ? { film: src(m.v), nosm: !m.sm, foot: m.footage } : { photo: src(m.i) }), pos: m.pos, cap: m.c, ...ground(m.mat, c) };
 /* our own footage, made by tools/film.py. foot adds the grain, and most is the widest the clip ever gets, since it keeps one file as it travels */
 const clip = (id, n, most) => ({ id, film: 'media/film/' + n, foot: 1, most });
-const CITY = clip('a-city', 'city', 2), DOG = clip('a-dog', 'dog', 2), HANDS = clip('a-hands', 'hands-tall', 2);
+const CITY = clip('a-city', 'city', 2), DOG = clip('a-dog', 'dog', 2), HANDS = link(clip('a-hands', 'hands-tall', 2), 'about', 'About GoodPoint');      // the hand-tracking clip on home opens About
 /* the shapes a picture can take. Film is for anything shot or recorded wide, tall for anything shot standing up, slim for a phone's screen,
    and square for the rest. A strip is one long picture across five slim tiles. The content file can name one, or the picture's own shape decides */
 export const SHAPES = { film: [7, 4], square: [4, 4], tall: [4, 7], slim: [2, 4], small: [2, 2], strip: [10, 4] };

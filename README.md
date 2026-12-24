@@ -94,7 +94,7 @@ Write a word group in braces in the opening line, like `GoodPoint is a {creative
 
 ## Home remembers
 
-Home is kept short: the logo, the moving mark, the line, the sound square, the menu, two projects, one clip of our own, and "Make anything". It's the same for everyone.
+Home is kept short: the logo, the moving mark, the line, the sound square, the menu, two projects, one clip of our own (it opens About), and "Make anything". It's the same for everyone.
 
 ## A name that steps down the page
 
