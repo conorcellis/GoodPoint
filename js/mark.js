@@ -10,7 +10,7 @@ export const COLORS = [
   ['#6961db', '#dadaff', '#52549d', '#aa8a6c', '#eadcc5'],   // office: purple, with walnut
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes
-const BLUR = .46, RIM = .36, BEND = 2.2;     // the glass: how wide its curved edge is, and how strongly it bends what's behind it. Past about 1.5 the rim mirrors the middle of the square
+const BLUR = .46, RIM = .36, BEND = 2.2, MELT = .35;     // the glass: how wide its curved edge is, how strongly it bends what's behind it, and how soft that gets toward the rim. Past about 1.5 the rim mirrors the middle of the square
 const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS = `#version 300 es
 precision highp float;precision highp int;
@@ -34,16 +34,16 @@ float vnoise(vec2 q){
 }
 int set(float id){return id>cut.y?10:id>cut.x?5:0;}
 vec3 pal(float x,int s){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);int k=int(i-5.*floor(i/5.)),n=k==4?0:k+1;return mix(c[s+k],c[s+n],f);}
-vec3 squares(vec2 p){
+vec3 squares(vec2 p,float soft){
   float f=fract(base),fb=floor(base);vec3 col=pal(t*.03+.37,set(fb));
   for(int k=0;k<6;k++){float kf=float(k),ph=max((f+5.-kf)/6.,1e-4),id=fb+kf,r2=h11(id+17.3),size=1.25*pow(ph,.8);
-    vec2 ctr=vec2(sin(id*2.1+t*.31),cos(id*1.7+t*.27))*.0875*ph;float w=${BLUR}*(.15+ph*1.1),d=sdBox(p-ctr,vec2(size),size*.18);
+    vec2 ctr=vec2(sin(id*2.1+t*.31),cos(id*1.7+t*.27))*.0875*ph;float w=${BLUR}*(.15+ph*1.1)+soft,d=sdBox(p-ctr,vec2(size),size*.18);
     col=mix(col,pal(id+t*.06+r2*.3,set(id)),(1.-smoothstep(-w,w,d))*smoothstep(0.,.06,ph)*(1.-smoothstep(.86,1.,ph)));}
   return col;}
 void main(){
   vec2 p=gl_FragCoord.xy/R*2.-1.;p.y=-p.y;const float T=${RIM.toFixed(2)};float k=.3*T+.03;vec4 dd=vec4(1.+p.x,1.-p.x,1.+p.y,1.-p.y);float m=min(min(dd.x,dd.y),min(dd.z,dd.w));vec4 ww=exp(-(dd-m)/k);float sw=ww.x+ww.y+ww.z+ww.w,dist=max(m-k*log(sw),0.);
   vec2 g=vec2(ww.y-ww.x,ww.w-ww.z)/sw;float x=exp(-pow(dist/(.6*T),2.));vec2 sp=p-g*(x*x*.75+pow(x,6.)*.5)*.81*${BEND.toFixed(2)}*T;float ca=.06*(.12+pow(x,1.5)*1.5);
-  vec3 acc=vec3(0.),ws=vec3(0.);for(int j=0;j<12;j++){float w=float(j)/11.,a=float(j)*2.39996;vec3 s=squares(sp-g*ca*(w-.5)*2.+vec2(cos(a),sin(a))*.05*sqrt((float(j)+.5)/12.)),q=vec3(smoothstep(.3,1.,w)+.15,1.-abs(w-.5)*1.4,smoothstep(.7,0.,w)+.15);acc+=s*q;ws+=q;}
+  vec3 acc=vec3(0.),ws=vec3(0.);for(int j=0;j<12;j++){float w=float(j)/11.,a=float(j)*2.39996;vec3 s=squares(sp-g*ca*(w-.5)*2.+vec2(cos(a),sin(a))*(.05+x*${MELT.toFixed(2)}*.35)*sqrt((float(j)+.5)/12.),x*${MELT.toFixed(2)}),q=vec3(smoothstep(.3,1.,w)+.15,1.-abs(w-.5)*1.4,smoothstep(.7,0.,w)+.15);acc+=s*q;ws+=q;}
   vec3 col=acc/ws;col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.12);col+=col*pow(x,3.)*.2;
   vec2 ld=vec2(-1.,0.);col+=((1.-smoothstep(0.,1.3,length(p-ld*.7)))*.16+(1.-smoothstep(0.,.55,abs(dot(p,ld)-.45)))*.06)*.8;
   vec2 seed=floor(t*24.)*vec2(113.,71.),q=gl_FragCoord.xy/1.25+seed;float n=(vnoise(q)+.6*vnoise(q*1.9+17.)+.45*hash2(gl_FragCoord.xy+seed*.37))/2.05-.5,l=dot(col,vec3(.299,.587,.114));col+=n*.06*(.5+2.*l*(1.-l));

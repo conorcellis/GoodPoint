@@ -31,11 +31,10 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .in>.whole.wide,.in>img.fill.whole.wide{left:calc((100% - 2px)/14);width:calc((100% - 2px)*6/7);top:calc((100% - 2px)*.078);height:calc((100% - 2px)*.844)}
 /* the tiles of a strip each run a pixel under the next one, so the picture never shows a joint */
 .t.joined{overflow:clip;overflow-clip-margin:1px}.in>img.fill.strip{width:calc(100% - 1px)}
-/* behind the logo the mark is deeper, so the letter stays solid on white when the cream comes by */
-.mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block;transition:filter .44s}
+.mk{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block}
 /* the logo's tile really has the letter cut out of it. Behind the hole is black (.t[data-id=logo-back]), and the moving mark can slide in between the two */
 .t[data-id=logo-back]{z-index:4!important;pointer-events:none}.t[data-id=mark]{z-index:5!important}.t[data-id=logo]{z-index:6!important}
-.t[data-id=logo]>.in{background:none!important}.t[data-id=logo-back]>.in,.filled .mk{clip-path:inset(1px 3px 3px 1px)}.filled .mk{clip-path:inset(1px);filter:brightness(.75) saturate(1.42)}.t[data-id=mark].filled{pointer-events:none}.t[data-id=mark].filled>.in{background:none!important}
+.t[data-id=logo]>.in{background:none!important}.t[data-id=logo-back]>.in,.filled .mk{clip-path:inset(1px 3px 3px 1px)}.filled .mk{clip-path:inset(1px)}.t[data-id=mark].filled{pointer-events:none}.t[data-id=mark].filled>.in{background:none!important}
 .plate{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);display:block;fill:var(--plate)}
 /* words are set at the size the tile is going to be, so they never rewrap on the way */
 .p{position:absolute;left:0;top:0;width:var(--w,100%);height:var(--h,100%);padding:calc(var(--u)*.11) calc(var(--u)*.115);display:flex;flex-direction:column;justify-content:space-between;gap:.6em;text-wrap:pretty}
