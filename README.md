@@ -47,7 +47,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
   - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all reading text, apart from the lede and the lifted sentences.
 - Whatever is active changes from Arial to Georgia: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
-- Color comes from the work. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`, except the ones with running text, which are white.
+- Bright color comes from the work and from the moving mark. Our own tiles are wood browns, light to dark (see the neutrals below), except the ones with running text, which are white.
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
