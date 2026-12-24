@@ -48,13 +48,13 @@ const kind = b => (b.say && !D.edit) || b.mark || b.sound || b.opt || b.next || 
 const shown = new IntersectionObserver(L => { for (const v of L) if (v.isIntersecting) { shown.unobserve(v.target); setTimeout(() => v.target.wake(), 9 * BEAT); } }, { threshold: .7 });
 for (const e of ['pointerover', 'focusin']) board.addEventListener(e, v => { const t = v.target.closest?.('[data-id=end]'); if (t && !t.contains(v.relatedTarget) && (e === 'focusin' ? t.matches(':focus-visible') : v.pointerType === 'mouse')) t.firstChild.wake?.(); });
 function el(b) { const e = document.createElement(kind(b)); if (e.tagName === 'BUTTON') e.type = 'button'; e.append(face(b)); dress(e, b); return e; }
-const GLOWS = ['screen', 'ceiling', 'periwinkle'];      // stills of the moving mark, one for each of its color sets, in the same order
+const GLOWS = ['screen', 'ceiling', 'office'];      // stills of the moving mark, one for each of its color sets, in the same order. Browsers keep them for a week, so when one changes, raise the number after the ? below
 function dress(e, b) {
   const i = e.firstChild, a = e.tagName === 'A', on = (k, v) => v === undefined || v === null || v === false ? e.removeAttribute(k) : e.setAttribute(k, v), goes = b.to !== undefined || b.href;
   e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : '') + (b.fill ? ' filled' : ''); e.dataset.id = b.id;
   if (a) { on('href', b.href || (b.to !== undefined ? b.to || './' : null)); on('target', b.href ? '_blank' : null); on('rel', b.href ? 'noopener' : null); on('aria-current', b.here ? 'page' : null); }
   on('aria-label', b.label); if (b.mark) { on('aria-hidden', b.fill && 'true'); on('tabindex', b.fill && '-1'); } if (b.sound) on('aria-pressed', String(SOUND.isOn())); if (b.opt) on('aria-pressed', String(!!b.on));
-  const lit = b.glow !== undefined && !!(b.on || b.lit); i.classList.toggle('lit', lit); i.style.backgroundImage = lit ? `url(media/gradient/${GLOWS[b.glow]}.webp)` : '';
+  const lit = b.glow !== undefined && !!(b.on || b.lit); i.classList.toggle('lit', lit); i.style.backgroundImage = lit ? `url(media/gradient/${GLOWS[b.glow]}.webp?2)` : '';
   i.style.backgroundColor = b.off ? 'var(--wash)' : b.on && !lit ? '#000' : b.bg || '#ededed'; if (b.logo) i.style.setProperty('--plate', b.bg || 'var(--wash)'); i.style.color = b.on && !lit ? '#fff' : b.off ? '#626262' : b.ink || '';
   const h = i.querySelector('.p > h1, .p > h2'); if (h && b.name !== undefined && (h.tagName === 'H1') !== !!b.h1) { const n = document.createElement(b.h1 ? 'h1' : 'h2'); for (const t of h.attributes) n.setAttribute(t.name, t.value); n.append(...h.childNodes); h.replaceWith(n); }
 }

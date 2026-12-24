@@ -1,12 +1,12 @@
 /* The moving mark: the generator from the essay on agentic brand systems, drawn small. Six soft squares at a time are born in the middle, grow, drift, and
    fade, seen through a thick piece of glass. It's drawn live, so it's sharp at any size and can change color. A new color starts with the next
    square and travels out with it, so it never cuts. There's one canvas, and it goes wherever the mark's tile goes. */
-/* each set is five colors, the first two from Poetic Palettes captures. Blue is the main one, and what everyone sees first. A press moves to the next. The rest are in the
+/* each set is five colors. The first two started as Poetic Palettes captures. Blue is the main one, and what everyone sees first. A press moves to the next. The rest are in the
    logo tool, and in this file's history */
 export const COLORS = [
   ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: the main one, blue
-  ['#418da7', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: cream and stone with a teal edge
-  ['#6c6ecb', '#fdf0de', '#6a5d4c', '#e0cfb7', '#a28e74'],   // periwinkle and warm brown. Worked out, not a capture: about as far round the color wheel from the blue as it could go and keep the browns, on the other side from ceiling's teal
+  ['#06a2c8', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: cream and stone with a teal edge. The teal is turned up from the capture's #418da7, about as vivid as a screen can show it, to keep up with the blue
+  ['#6664d7', '#c9cef5', '#37396e', '#cdb597', '#a8987e'],   // office: a purple wall, blond wood, and a navy column, from a film still. It's on the other side of the blue from the teal. The purple is turned up to about three quarters of the blue's strength
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes
 const BLUR = .46;
