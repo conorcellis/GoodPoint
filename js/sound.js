@@ -25,7 +25,7 @@ let on = false, ctx, out, got, now = null; const buffers = {};
 try { on = localStorage.getItem('gp-sound') === 'on'; } catch { }
 
 /* the sounds are made ready ahead of time, so the first press already has one. Browsers keep the files for a week, so when one changes, raise the number after the ? */
-const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?8`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
+const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?9`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
 /* browsers only allow sound after a press, so this runs on the first one */
 function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return load(); }
