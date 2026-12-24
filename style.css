@@ -4,7 +4,7 @@
 @font-face{font-family:"GPR";font-weight:400;font-style:normal;font-display:swap;src:local("Georgia"),url(fonts/gelasio-regular.woff2) format("woff2")}
 @font-face{font-family:"GPR";font-weight:400;font-style:italic;font-display:swap;src:local("Georgia Italic"),local("Georgia-Italic"),url(fonts/gelasio-italic.woff2) format("woff2")}
 /* the two faces with a voice. --reading sets text that is read at length, and --display sets names, statements, questions, and large sentences. Change either one here */
-:root{--reading:"GPR",Georgia,serif;--display:"GPR",Georgia,serif;color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f7f6f4;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
+:root{--reading:"GPR",Georgia,serif;--display:"GPR",Georgia,serif;color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f7f6f4;--wash2:#e9e9e9;--g2:#dbdbdb;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
 *{box-sizing:border-box;min-width:0;font:inherit}
 html{background:var(--bg);overflow-y:scroll}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.32 "GP",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
@@ -24,7 +24,6 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .t[data-id=say] .p{will-change:transform}
 .t.go{cursor:pointer}
 .t.go:focus-visible::after{content:"";position:absolute;inset:5px;border:2px solid currentColor;z-index:3}
-.t.lt{color:#fff}
 .in>video,.in>img.fill{position:absolute;left:0;top:0;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;display:block}
 /* shown whole, on a color from the project: a printed page, a sketch, a post. It has half a square on either side */
 .in>.whole,.in>img.fill.whole{left:calc((100% - 2px)*.125);top:calc((100% - 2px)*.125);width:calc((100% - 2px)*.75);height:calc((100% - 2px)*.75);object-fit:contain}
@@ -65,13 +64,11 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 @media (prefers-reduced-motion:reduce){.lit{animation:none}}
 .v{font-family:var(--display);line-height:1.32}
 .t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:var(--display);}
-.u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .facts{justify-content:flex-start;gap:.75em}.facts.cols{flex-direction:row}.facts.cols>div{flex:1}
-.top{justify-content:flex-start}
 .q{opacity:.72}.on-color .q{opacity:.92}
 .shade{position:absolute;inset:0 2px 2px 0;background:#000;opacity:0;will-change:opacity;transition:opacity .25s ease;pointer-events:none}
 .cap{position:absolute;left:0;bottom:2px;max-width:calc(100% - 2px);background:var(--bg);color:var(--ink);padding:.3em .6em .4em;transform:translateY(101%);transition:transform .4s var(--e)}
-@media (hover:hover){.t.go:hover .shade{opacity:.09}.t:hover .cap{transform:none}.t.go:hover .u,.t.go:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
+@media (hover:hover){.t.go:hover .shade{opacity:.09}.t:hover .cap{transform:none}.t.go:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 .t[data-id=mark] .shade,.t[data-id=end] .shade{display:none}
 /* the closing tile (closing.js) */
 .big{--t:4;line-height:1}
@@ -82,8 +79,8 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* the opening tile and its changing word (headline.js) */
 .t[data-id=say]{user-select:none;-webkit-user-select:none}
 /* twice the text size, on two lines, so the changing word always starts a line of its own */
-.gp-edit .t[data-id=say] h1{white-space:normal!important}
 .t[data-id=say] h1{position:relative;white-space:nowrap;font-family:var(--display);font-size:2em;line-height:1.04}
+.gp-edit .t[data-id=say] h1{white-space:normal!important}
 /* its letters are always these spans, moving or not, so they never change hands. The clipped line is where they step in and out */
 /* the line is in Georgia and the changing word in Arial, a touch smaller so their lowercase letters match */
 .mw{position:relative;display:inline-block;white-space:nowrap;font-family:"GP",Arial,sans-serif;font-size:.93em;line-height:1.42}
@@ -93,7 +90,6 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 .mw-c{left:-.2em;width:calc(100% + 6em);top:.15em;height:1.09em;overflow:hidden;pointer-events:none}
 .mw-c>span,.mw-f>span{position:absolute;top:0;white-space:pre}
 .mw-c>span{margin-left:.2em;margin-top:-.15em}
-
 
 /* text set for reading: the essays, and the paragraphs of a case study (.tale). It's on white, with room between lines and paragraphs,
    and some sentences are large (.lift, made in boards.js). It never goes under 16px, even where the rest of the page is smaller */

@@ -26,9 +26,3 @@
   to = "/404"
   status = 404
   force = true
-
-# the test address this version was first shown at
-[[redirects]]
-  from = "/doubling/*"
-  to = "/:splat"
-  status = 302

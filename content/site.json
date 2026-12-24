@@ -16,52 +16,31 @@
     "logos": [
       {
         "src": "logos/social-driver.png",
-        "name": "Social Driver",
-        "height": "20.4px",
-        "w": 150,
-        "h": 20
+        "name": "Social Driver"
       },
       {
         "src": "logos/open-fields-alliance.png",
-        "name": "Open Fields Alliance",
-        "height": "42.6px",
-        "w": 80,
-        "h": 43
+        "name": "Open Fields Alliance"
       },
       {
         "src": "logos/fauquier-times.png",
-        "name": "Fauquier Times",
-        "height": "24.0px",
-        "w": 142,
-        "h": 24
+        "name": "Fauquier Times"
       },
       {
         "src": "logos/naihc.png",
-        "name": "National American Indian Housing Council",
-        "height": "38px",
-        "w": 132,
-        "h": 38
+        "name": "National American Indian Housing Council"
       },
       {
         "src": "logos/the-philanthropists.png",
-        "name": "The Philanthropists",
-        "height": "26.0px",
-        "w": 131,
-        "h": 26
+        "name": "The Philanthropists"
       },
       {
         "src": "logos/drape-house.png",
-        "name": "Drape House",
-        "height": "35px",
-        "w": 69,
-        "h": 35
+        "name": "Drape House"
       },
       {
         "src": "logos/rafi-haikal.svg",
-        "name": "Rafi Haikal",
-        "height": "34.3px",
-        "w": 185,
-        "h": 34
+        "name": "Rafi Haikal"
       }
     ]
   },

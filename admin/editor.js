@@ -12,7 +12,6 @@ const PRE='/admin/preview/',CACHE='gp-preview';
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const h=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PT=(()=>{const e=document.createElement('div');try{e.contentEditable='plaintext-only'}catch(_){}return e.contentEditable==='plaintext-only'})();
 const ICON={
   up:'<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg>',
@@ -349,8 +348,8 @@ function refreshListNames(){if(S.view.kind==='list'){$$('.row[data-act=open]',pa
 const top=(t,sub)=>`${backBtn}<h1 class="ftitle">${t}</h1><p class="fsub">${sub}</p>`;
 function renderHome(){
   panel.innerHTML=`${top('Homepage','Click any words on the page to change them, or use these fields.')}
-  <div class="sec">${fld('Opening line','hero.headline',{area:1,hint:'Words in braces, like {creative|technology}, change into each other when the tile is clicked.'})}${fld('Closing tile','hero.button',{hint:'The amber tile at the end of every page. It opens Get in touch.'})}${fld('Closing tile button','hero.action')}</div>
-  <p class="note">The films on the homepage follow the order of the case studies: the first, third, fourth and fifth.</p>
+  <div class="sec">${fld('Opening line','hero.headline',{area:1,hint:'Words in braces, like {creative|technology}, change into each other when the moving square is clicked.'})}${fld('Closing tile','hero.button',{hint:'The black tile at the end of every page. It opens Get in touch.'})}${fld('Under it','hero.action')}</div>
+  <p class="note">The films on the homepage follow the order of the case studies: the first and the third.</p>
   <div class="sec"><h3>Search and sharing</h3>${fld('Page title','meta.title')}${fld('Description','meta.description',{area:1,hint:'Shown by Google and when the link is shared.'})}</div>`;
 }
 function renderPage(k){
@@ -494,14 +493,14 @@ async function delCase(k){
 }
 async function delIdea(s){
   if(!(await ask({title:`Delete ${S.ideas[s].meta.title||'this essay'}?`,text:'Its page comes off the site when you save. If it has a tile with a cover on the Ideas page, the tile goes back to coming soon.',ok:'Delete',danger:true})))return;
-  delete S.ideas[s];S.site.ideas.cards=S.site.ideas.cards.filter(c=>{if(c.essay!==s)return true;delete c.essay;delete c.new;return !!(c.cover&&(c.cover.image||c.cover.video))});
+  delete S.ideas[s];S.site.ideas.cards=S.site.ideas.cards.filter(c=>{if(c.essay!==s)return true;delete c.essay;return !!(c.cover&&(c.cover.image||c.cover.video))});
   changed(true,{kind:'home'});openView({kind:'list'});
 }
 function library(k){
   const T=S.tree,items=[];
   for(const p of Object.keys(T).sort()){let m;
     if((m=p.match(/^media\/st\/(.+)\.webp$/))&&!/-sm$/.test(m[1])){const n=m[1];items.push(T[`media/st/${n}.mp4`]?{v:n,...(T[`media/st/${n}-sm.mp4`]?{sm:1}:{})}:{i:n})}
-    if((m=p.match(/^media\/cs\/(.+)\.webp$/)))items.push({i:'cs:'+m[1]});
+    if((m=p.match(/^media\/cs\/(.+)\.webp$/))&&!/-sm$/.test(m[1]))items.push({i:'cs:'+m[1]});
   }
   const dlg=$('#dlg');dlg.className='lib';
   dlg.innerHTML=`<h2>Add to the gallery</h2><p>Everything already in the site’s media folders. Films are marked with a play arrow.</p><div class="libg">${items.map((m,i)=>`<button type="button" data-i="${i}">${mediaThumb(m)}<span>${h((m.i||m.v).replace(/^cs:/,''))}</span></button>`).join('')}</div><div class="acts"><button class="btn line" type="button" value="cancel">Close</button></div>`;

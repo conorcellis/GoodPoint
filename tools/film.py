@@ -20,7 +20,6 @@ CLIPS = {
     'film/city':  ('IMG_7469_S1.mov', 0, None, 1 / 2, 960, 560),
     'film/synth': ('IMG_7539.MOV', 0, None, 2 / 3, 1080, 640),
     'film/sky':   ('IMG_7477_S1.mov', 0, None, 1, 1080, 640),
-    'film/hands': ('IMG_7544_S1.mov', 0, None, 2 / 3, 1080, 640, .12),
     'film/hands-tall': ('IMG_7544_S1.mov', 0, None, 1 / 2, 960, 560),
     'film/tower': ('IMG_7498.MOV', 0, None, 1, 720, 480),
     # the only copy of this one is 360 pixels wide, so it was enlarged first (Real-ESRGAN). Use the phone original when it turns up

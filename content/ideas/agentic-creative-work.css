@@ -31,8 +31,6 @@
 .cur .tag{position:absolute;left:16px;top:20px;background:#2f49d1;color:#fff;font-size:13px;line-height:1.25;padding:3px 8px;white-space:nowrap}
 .rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #2f49d1;opacity:0;pointer-events:none}
 
-.fly .idea .clede,.fly .idea .ibyl,.fly .idea .vz.hero,.fly .idea .art,.fly .idea .cnext,.fly .idea .sitefoot{opacity:0}
-.landed .mark,.landed .place,.landed .dock,.landed .top{animation:none!important}
 /* phones: the hero turns portrait, and the diagrams swap to versions drawn for a narrow screen */
 .vz .mb{display:none}
 @media (max-width:600px){
@@ -44,7 +42,6 @@
   .sbtn{bottom:5%}
   .vz .dk{display:none}.vz .mb{display:block}
   .vz svg{font-size:15px}
-  .art h2{margin-top:56px}
 }
 /* three levels, left to right */
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:40px 24px 32px;text-align:center}

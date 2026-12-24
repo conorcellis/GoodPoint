@@ -10,7 +10,6 @@ import { LOOK } from './closing.js';
 const hold = (rows, b, w) => { const n = rows(b, w); return (w === 2 ? [1, 2, 4] : [2, 4]).find(h => h >= n) || Math.ceil(n / 2) * 2; };
 const at = (x, y, w, h, o) => ({ x, y, w, h, ...o }), link = (o, to, label) => ({ ...o, to, label });
 
-
 /* ---- pictures and films */
 const src = s => { const [k, n] = s.includes(':') ? s.split(':') : ['st', s]; return `media/${{ st: 'st', cs: 'cs', bk: 'book' }[k]}/${n}`; };
 /* a white page would melt into the site, and a cover or a sketch would lose its edges. `mat` shows those whole, on a color: the project's own if it only says true */
@@ -21,13 +20,11 @@ const clip = (id, n, most) => ({ id, film: 'media/film/' + n, foot: 1, most });
 const CITY = clip('a-city', 'city', 2), DOG = clip('a-dog', 'dog', 2), HANDS = link(clip('a-hands', 'hands-tall', 2), 'about', 'About GoodPoint');      // the hand-tracking clip on home opens About
 /* the shapes a picture can take. Film is for anything shot or recorded wide, tall for anything shot standing up, slim for a phone's screen,
    and square for the rest. A strip is one long picture across five slim tiles. The content file can name one, or the picture's own shape decides */
-export const SHAPES = { film: [7, 4], square: [4, 4], tall: [4, 7], slim: [2, 4], small: [2, 2], strip: [10, 4] };
+const SHAPES = { film: [7, 4], square: [4, 4], tall: [4, 7], slim: [2, 4], small: [2, 2], strip: [10, 4] };
 const LETTER = { film: 'F', square: 'S', tall: 'T', slim: 'N', small: 's', strip: 'P' };
-export const shape = m => { if (SHAPES[m.size]) return m.size; const [a, b] = String(m.ar || '16/10').split('/').map(Number), r = a / b || 1.6; return r >= 1.45 ? 'film' : r > .7 ? 'square' : r > .5 ? 'tall' : 'slim'; };
+const shape = m => { if (SHAPES[m.size]) return m.size; const [a, b] = String(m.ar || '16/10').split('/').map(Number), r = a / b || 1.6; return r >= 1.45 ? 'film' : r > .7 ? 'square' : r > .5 ? 'tall' : 'slim'; };
 /* the pictures that go with each paragraph. `with` is the paragraph's number, counting from one. A picture without one stays in the gallery, off the page */
 const goes = c => (c.story || ['']).map((t, j) => (c.gallery || []).map((m, i) => ({ m, i, k: LETTER[shape(m)] })).filter(g => +g.m.with === j + 1));
-/* the picture that stands for a project in one square, and its first wide one */
-const mini = c => media(c.mini || (c.gallery || []).find(m => shape(m) !== 'film') || (c.gallery || [])[0], c), wide = c => media((c.gallery || []).find(m => shape(m) === 'film' && +m.with), c);
 
 /* how a paragraph and its pictures sit together. Each picture is [x, y] in the order the gallery lists them, and `t` is the words.
    The words are always beside or under the pictures they're about. Drawn with the pictures on the left; every other one is mirrored, unless it ends on the far side already (`back`) */
@@ -40,24 +37,23 @@ const SETS = {
 
 /* ---- the pieces every page shares */
 const to = c => 'work/' + c.slug;
-const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/' + (D.cases[k].film || 'work-' + k), pos: D.cases[k].filmPos, dim: D.cases[k].hidden, ...ground(D.cases[k].filmMat, D.cases[k]) });
+const mainFilm = (k, D) => ({ id: 'f-' + k, film: 'media/' + (D.cases[k].film || 'work-' + k), alt: D.cases[k].filmLabel, pos: D.cases[k].filmPos, dim: D.cases[k].hidden, ...ground(D.cases[k].filmMat, D.cases[k]) });
 const title = (k, D) => { const c = D.cases[k]; return { id: 'n-' + k, name: c.name || (D.edit ? '' : 'Untitled'), sub: c.lede, bg: c.tile?.bg, ink: c.tile?.ink, dim: c.hidden, cms: { name: `case:${k}:name`, sub: `case:${k}:lede` } }; };
 const filmLink = (k, D, o) => link({ ...mainFilm(k, D), ...o }, to(D.cases[k]), D.cases[k].name), nameLink = (k, D) => link(title(k, D), to(D.cases[k]));
 const all = (x, y, w = 1) => at(x, y, w, 1, { id: 'all', text: 'All work', to: 'work' });
-/* the closing tile: the one thing every page asks for. It's four by two, or four square on a phone so its words stay at the largest size, with a two by one button in its corner */
+/* the closing tile: the one thing every page asks for. It's four by two, or four square on a phone so its words stay at the largest size */
 const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, cms: { name: 'hero.button', cta: 'hero.action' } });
 /* under the lowest tile, a step to one side */
-const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y, tall); };
+const under = (D, out) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x - 2), y); };
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
 const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: k, bg: on ? '#000' : undefined, ink: on ? '#fff' : undefined, here: on });
 /* the logo is a tile with the letter cut out of it. BACK is the black behind the hole, and goes wherever the logo goes */
 const LOGO = { id: 'logo', logo: 1, to: '', label: 'GoodPoint, home' }, BACK = { id: 'logo-back', back: 1, bg: '#000' };
-/* the moving mark (mark.js). It stays with the logo on every page: beside it on wide screens, under it on tall ones */
+/* the moving mark (mark.js). On home it has a tile of its own. Everywhere else it lies between the logo and its black, so it shows through the letter (`fill`) */
 const MARK = { id: 'mark', mark: 1, label: 'Change the color' };
 const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
-/* on a phone the menu is one row. The mark stays on home, and the closing tile at the foot of every page is the way to get in touch */
-/* away from home the moving mark lies between the logo and its black, so it shows through the letter (`fill`) */
-const menu = (tall, on) => NAV.slice(0, tall ? 3 : 9).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)));
+/* on a phone the menu is one row, without Get in touch: the closing tile at the foot of every page goes there */
+const menu = (tall, on) => NAV.slice(0, tall ? 3 : 4).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)));
 const nav = (tall, on) => [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, BACK), at(0, 0, 1, 1, { ...MARK, fill: 1 }), ...menu(tall, on)];
 const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
 
@@ -77,11 +73,11 @@ const reading = (list, c, D) => list.map(p => {
   const mk = (t, k, v) => t.trim() ? `<p${k ? ` class="${k}"` : ''}${v ? ` style="color:${v}"` : ''}>${esc(t.trim()).replace(/(^|\s)(\w{1,2}-\w+)/g, '$1<span class="nb">$2</span>')}</p>` : '';
   if (D.edit) return `<p${p.big ? ' class="large"' : ''} data-cms="${esc(p.cms)}">${esc(p.text)}</p>`; if (p.big) return mk(p.text, 'large');
   const t = (c.lift || []).find(l => p.text.includes(l)); if (!t) return mk(p.text); const i = p.text.indexOf(t);
-  return mk(p.text.slice(0, i), 'lead') + mk(t, 'lift', dark(c.tile?.bg) && c.tile.bg) + mk(p.text.slice(i + t.length));
+  return mk(p.text.slice(0, i)) + mk(t, 'lift', dark(c.tile?.bg) && c.tile.bg) + mk(p.text.slice(i + t.length));
 }).join('');
 
 /* ---- if a page is short of a picture or a paragraph, some tiles are left on their own. Move each stray group the shortest way until it touches the rest */
-export function settle(list, across) {
+function settle(list, across) {
   const touch = (a, b) => { const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return (ox > 0 && oy === 0) || (oy > 0 && ox === 0); }, over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const groups = [], left = new Set(list); while (left.size) { const g = [left.values().next().value]; left.delete(g[0]); for (const a of g) for (const b of left) if (touch(a, b)) { left.delete(b); g.push(b); } groups.push(g); }
   groups.sort((a, b) => Math.min(...a.map(t => t.y)) - Math.min(...b.map(t => t.y))); const home = groups.shift() || [];
@@ -184,7 +180,7 @@ export function ideas(tall, D, rows) {
   const C = cards(D), out = nav(tall, 'ideas'); if (!C.length) return [...out, talk(D, tall ? 0 : 2, 1, tall)];
   if (tall) { let y = 1; C.forEach((c, i) => { const p = i ? 2 : 4, h = rows(c.words, 4); out.push(at(0, y, 4, p, c.cover), at(0, y + p, 4, h, c.words)); y += p + h; }); out.push(talk(D, 0, y, 1)); return settle(out, 4); }
   out.push(at(4, 1, 4, 4, C[0].cover), at(8, 2, 4, 2, C[0].words)); const P = [[0, 5, 4, 5], [6, 6, 10, 6], [4, 8, 2, 8]];
-  C.slice(1).forEach((c, i) => { const [x, y, a, b] = P[i % 3], o = Math.floor(i / 3) * 5; out.push(at(x, y + o, 4, 2, c.cover), at(a, b + o, 2, 2, c.words)); }); out.push(under(D, out, tall)); return settle(out, 12);
+  C.slice(1).forEach((c, i) => { const [x, y, a, b] = P[i % 3], o = Math.floor(i / 3) * 5; out.push(at(x, y + o, 4, 2, c.cover), at(a, b + o, 2, 2, c.words)); }); out.push(under(D, out)); return settle(out, 12);
 }
 
 /* ---- the essay: each section is a tile, stepping left and right down the page */
@@ -211,7 +207,7 @@ export function essay(slug, tall, D, rows, E) {
 
 /* ---- about. The label and the logos are one even block, in the order the editor lists them, with nothing in between. A hidden logo closes up and a new
    one takes the next place. */
-const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o }); });
+const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, o); });
 export function about(tall, D, rows) {
   const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 2, run: 1, bare: 1, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, h = tall ? rows(what, 4) : 2, by = trusted(D, tall ? 0 : 3, tall ? h + 7 : 7, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
   if (tall) return settle([...nav(1, 'about'), at(0, 1, 4, h, what), at(2, h + 1, 2, 4, CITY), at(0, h + 1, 2, 2, place), at(0, h + 3, 2, 2, clip('sy', 'synth')), at(0, h + 5, 2, 2, DOG), at(2, h + 5, 2, 2, clip('sky', 'sky')), ...by, at(0, y, 4, 1, mail(D)), talk(D, 0, y + 1, 1)], 4);

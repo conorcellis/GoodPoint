@@ -14,7 +14,7 @@ root.style.setProperty('--beat', BEAT + 'ms');
 D.cards = S.ideas.cards.map((c, i) => ({ ...c, i })).filter(c => D.edit || !c.hidden);
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches, calm = less || D.edit;         // the editor shows every page at rest
 const SIGN = mark(less);
-let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = []; 
+let U = 116, tall = false, at = null, live = new Map(), laid = 0, answers = [], pick = [];
 try { laid = sessionStorage.getItem('gp-laid') ? B.STEPS : 0; } catch { } if (q.has('new')) laid = 0; if (D.edit) laid = B.STEPS;
 
 /* ---- the grid, in whole pixels so tiles meet exactly. The text size is a seventh of a tile in whole pixels, a little more on small screens. The other two sizes are twice and four times that (SIZES) */
@@ -61,9 +61,9 @@ function dress(e, b) {
 /* small tiles and phones get the small file. The main films keep the same one everywhere, so they never have to be swapped */
 const phone = () => innerWidth <= 600, main = b => b.film && /^f-/.test(b.id), dots = b => (b.most || b.w) * U * Math.min(devicePixelRatio || 1, 2);
 const smallFilm = b => b.foot ? phone() || dots(b) <= 660 : !b.nosm && (phone() || !(main(b) || b.w * U > 430)), still = b => { const sm = b.foot ? smallFilm(b) : phone() || (!main(b) && b.w < 4 && dots(b) <= 900); return b.film ? b.film + (sm ? '-sm.webp' : '.webp') : b.photo ? b.photo + (sm ? '-sm' : '') + '.webp' : ''; };
-/* film grain for our own footage: one small sheet of specks, made here once and moved around over the clip. ?grain=0 to 3 tries other amounts */
-const GRAIN = [0, .42, .8, 1.3][q.has('grain') ? Math.min(3, Math.max(0, Math.round(+q.get('grain')) || 0)) : 1];
-if (GRAIN) {
+/* film grain for our own footage: one small sheet of specks, made here once and moved around over the clip */
+const GRAIN = .42;      // how heavy it is
+{
   const n = 512, c = document.createElement('canvas'), x = c.getContext('2d'), d = x.createImageData(n, n), a = new Float32Array(n * n), g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random()); c.width = c.height = n;
   for (let i = 0; i < a.length; i++) a[i] = g();
   /* neighbours share a little, so it reads as grain and not as static */
@@ -74,13 +74,13 @@ if (GRAIN) {
 const whole = b => b.w > b.h ? 'whole wide' : 'whole';
 function face(b) {
   const i = document.createElement('div'); i.className = 'in'; const big = (n, run) => ` class="r${run ? ' run' : ''}" data-fit="${n}" style="--b:${n}"`, ed = (k, more = '') => D.edit && b.cms?.[k] ? ` data-cms="${esc(b.cms[k] + more)}"` : '';
-  if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap) v.setAttribute('aria-label', b.cap); if (b.pos) v.style.objectPosition = b.pos; if (b.whole) v.className = whole(b); i.append(v); }
+  if (b.film) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', src: b.film + (smallFilm(b) ? '-sm' : '') + '.mp4', tabIndex: -1 }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (b.cap || b.alt) v.setAttribute('aria-label', b.cap || b.alt); if (b.pos) v.style.objectPosition = b.pos; if (b.whole) v.className = whole(b); i.append(v); }
   if (b.logo) i.insertAdjacentHTML('beforeend', HOLE); if (b.mark) i.append(SIGN.cv); if (b.sound) i.insertAdjacentHTML('beforeend', SPEAKER);
   if (b.film || b.photo) { const m = new Image(); m.className = 'fill' + (b.strip ? ' strip' : '') + (b.whole ? ' ' + whole(b) : '') + (b.film ? ' still' : ''); m.alt = b.film ? '' : b.cap || ''; if (b.pos) m.style.objectPosition = b.pos; if (b.strip) m.style.objectPosition = `calc(var(--w) * ${1 - b.strip}) 50%`; m.onerror = () => m.remove(); m.src = still(b); i.append(m);
     /* the still lifts away once the film has really drawn a frame */
     const v = i.firstChild; if (b.film) v.addEventListener('playing', () => { const off = () => m.classList.add('off'); v.requestVideoFrameCallback ? v.requestVideoFrameCallback(off) : setTimeout(off, 120); }, { once: true }); }
-  if (b.foot && GRAIN) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
-  const p = document.createElement('div'); p.className = 'p' + (b.top ? ' top' : ''); let h = '';
+  if (b.foot) i.insertAdjacentHTML('beforeend', '<span class="grain"><i></i></span>');
+  const p = document.createElement('div'); p.className = 'p'; let h = '';
   if (b.say) h = `<h1${ed('say')}>${line()}</h1>${D.edit ? '' : `<p class="g" data-hint></p>`}`;
   else if (b.cta !== undefined) h = D.edit ? `<p class="r big"${ed('name')}>${esc(b.name)}</p><p${ed('cta')}>${esc(b.cta)}</p>` : closing(b.name, b.cta, esc);
   else if (b.name !== undefined) { const H = b.h1 ? 'h1' : 'h2'; h = `<${H}${big(2)}${ed('name')}>${esc(b.name)}</${H}>` + (b.by || (D.edit && b.cms?.by) ? `<div><p${ed('sub')}>${esc(b.sub)}</p><p${ed('by')}>${esc(b.by)}</p></div>` : b.sub || (D.edit && b.cms?.sub) ? `<p${ed('sub')}>${esc(b.sub)}</p>` : ''); }
@@ -113,7 +113,7 @@ function spread(list, from) { const far = new Map(from.map(b => [b, { n: 0, side
 /* how a tile opens. It starts as one square, the one that touches its neighbour, and doubles until it's whole: one square, two, four, eight. The
    longer side goes first. Each doubling is a beat, and each beat ends on the grid. Closing is the same thing backwards */
 function unfold(b, side, by) {
-  const [sx, sy] = side || [0, -1], mid = (p, l, q, m) => by ? clamp(Math.max(p, q) - p, 0, Math.max(0, l - 1)) : 0, cx = sx < 0 ? 0 : sx > 0 ? Math.max(0, b.w - 1) : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? Math.max(0, b.h - 1) : mid(b.y, b.h, by?.y);
+  const [sx, sy] = side || [0, -1], mid = (p, l, q) => by ? clamp(Math.max(p, q) - p, 0, Math.max(0, l - 1)) : 0, cx = sx < 0 ? 0 : sx > 0 ? Math.max(0, b.w - 1) : mid(b.x, b.w, by?.x), cy = sy < 0 ? 0 : sy > 0 ? Math.max(0, b.h - 1) : mid(b.y, b.h, by?.y);
   const cut = (c, s, l) => [Math.floor(c / s) * s, Math.min(l, Math.floor(c / s) * s + s)], shape = (p, q) => { const [a, c] = cut(cx, p, b.w), [d, e] = cut(cy, q, b.h); return [d / b.h, 1 - c / b.w, 1 - e / b.h, a / b.w]; };
   const css = v => ({ clipPath: `inset(${v.map(n => +(n * 100).toFixed(3) + '%').join(' ')})` }); let p = 1, q = 1; const one = shape(1, 1), none = [...one], K = [];
   if (sx < 0) none[1] = 1 - none[3]; else if (sx > 0) none[3] = 1 - none[1]; else if (sy > 0) none[0] = 1 - none[2]; else none[2] = 1 - none[0]; K.push(css(none), css(one));
@@ -139,18 +139,18 @@ function slideOut(o, delay = 0) {
 const WASH = getComputedStyle(root).getPropertyValue('--wash').trim(), plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
 function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = b.bare || (tall && b.y < 3 && (b.logo || b.say || /^t-/.test(b.id))) ? 'var(--bg)' : WASH; return list; }
 
-const zoom = () => 1, TITLE = document.createElement('h1'); TITLE.className = 'vh';
+const TITLE = document.createElement('h1'); TITLE.className = 'vh';
 
 /* ---- laying a page */
-let first = true, word = null, wordZ = 1, deep = 0, came = null;                                                      // came: the page the tiles on the board belong to
+let first = true, word = null, deep = 0, came = null;      // came: the page the tiles on the board belong to
 function lay(list, { from, scroll = 0, seen } = {}) {
   tint(list);
   /* once home starts to open it goes straight to where the whole board will sit, so it only moves once */
-  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12, z = zoom(), V = near(U * z), fs = parseFloat(root.style.getPropertyValue('--fs')) * z;
+  const home = at === '', whole = home && laid ? B.home(tall, D, B.STEPS) : list, x0 = Math.min(...whole.map(b => b.x)), x1 = Math.max(...whole.map(b => b.x + b.w)), y0 = Math.min(...whole.map(b => b.y)), y1 = Math.max(...whole.map(b => b.y + b.h)), m = innerWidth <= 600 ? 12 : 24, C = tall ? 4 : 12;
   /* home floats in the middle of the window; every other page starts at the top left of the grid */
-  const ox = home && !tall ? C * U / 2 - (x0 + x1) / 2 * V : home && laid === 0 ? (C - (x0 + x1)) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - Math.ceil(y1 - y0) * V) / 2) - y0 * V : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * V + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * V), near(oy + b.y * V), near(b.w * V), near(b.h * V)];
+  const ox = home && !(tall && laid) ? (C - x0 - x1) / 2 * U : 0, oy = home ? Math.max(m, (innerHeight - Math.ceil(y1 - y0) * U) / 2) - y0 * U : m, H = home ? Math.max(innerHeight, deep = (y1 - y0) * U + m * 2) : y1 * U + m * 2 + U; const box = b => [near(ox + b.x * U), near(oy + b.y * U), near(b.w * U), near(b.h * U)];
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds); for (const k of list) if (k.back || (k.mark && k.fill)) far.set(k, far.get(list.find(b => b.logo)));     // what's behind the logo opens exactly as it does
- 
+
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
   board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY; SOUND.moved(s1);
   for (const b of list) {
@@ -165,8 +165,8 @@ function lay(list, { from, scroll = 0, seen } = {}) {
         old.classList.add('old'); if (calm || first || !turn) old.remove(); else (pictured(f) || Promise.resolve()).then(() => { old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 4 * BEAT, easing: EASE, fill: 'forwards' }).onfinish = () => old.remove(); });
       } dress(o.e, b); o.shown = w.shown || at !== came; if (o.shown) Object.assign(o.e.style, { opacity: '', pointerEvents: '' });
     }
-    Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.z = z; o.e.style.fontSize = z > 1 ? fs + 'px' : ''; z > 1 ? o.e.style.setProperty('--u', V + 'px') : o.e.style.removeProperty('--u'); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
-    if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(w.z !== z ? [[{ transform: `translate(${X}px,${Y + s1}px) scale(${A / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 8 * BEAT, easing: EASE }] : (b.fill && b.mark && !w.b.fill ? slideIn : travel)([X, Y + s1, A, Z], [x, y, W, h]))).onfinish = () => { o.e.style.zIndex = ''; }; } } }
+    Object.assign(o.e.style, { transform: `translate(${x}px,${y}px)`, width: W + 'px', height: h + 'px', zIndex: '' }); o.e.style.setProperty('--w', W + 'px'); o.e.style.setProperty('--h', h + 'px'); fit(o.e);
+    if (w && o.shown) { o.e.getAnimations().forEach(a => a.cancel()); if (!calm && !first) { const [X, Y, A, Z] = w.old; if (Math.abs(X - x) + Math.abs(Y + s1 - y) + Math.abs(A - W) + Math.abs(Z - h) > 1) { o.e.style.zIndex = b.id === from ? 4 : 3; o.e.animate(...(b.fill && b.mark && !w.b.fill ? slideIn : travel)([X, Y + s1, A, Z], [x, y, W, h])).onfinish = () => { o.e.style.zIndex = ''; }; } } }
     else if (calm || o.shown) o.shown = true; else { Object.assign(o.e.style, { opacity: 0, pointerEvents: 'none' }); o.wait = w ? 0 : (home && !laid && clicks ? (b.sound ? 9 : 4) : Math.min(3, far.get(b)?.n ?? 3)) * BEAT; }
   }
   /* on a first visit, what to do is written beside the logo, or under it on a phone. The opening line then slides out over it */
@@ -179,7 +179,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   if (list.some(b => b.h1 || b.say || b.full)) TITLE.remove(); else { TITLE.textContent = NAMES[at] || 'GoodPoint'; if (!TITLE.isConnected) board.prepend(TITLE); }
   const cold = first; live = next; first = false; came = at; const hold = 60, T = performance.now() + hold; for (const o of next.values()) if (!o.shown) { if ((cold && (!home || !laid)) || o.e.offsetTop + parseFloat(o.e.style.transform.split(',')[1]) - s1 > innerHeight) { o.shown = true; Object.assign(o.e.style, { opacity: '', pointerEvents: '' }); } else slideOut(o, T - performance.now() + (o.wait || 0)); }
   /* the changing word is set up once for each time the headline is on the board */
-  const mw = board.querySelector('.mw'); if (mw && (!mw.dataset.on || wordZ !== z)) { const n = mw.dataset.on && word ? WORDS.indexOf(word.word) : 0; mw.dataset.on = 1; wordZ = z; word?.stop(); word = less ? null : measured(mw, () => letters(mw.closest('h1'), WORDS, n)); }
+  const mw = board.querySelector('.mw'); if (mw && !mw.dataset.on) { mw.dataset.on = 1; word?.stop(); word = less ? null : measured(mw, () => letters(mw.closest('h1'), WORDS)); }
   const s = at.startsWith('ideas/') && E[at.slice(6)]; if (s && s.js && board.dataset.ran !== at) { board.dataset.ran = at; const j = document.createElement('script'); j.textContent = `(()=>{${s.js}\n})()`; board.append(j); j.remove(); } else if (!s) delete board.dataset.ran;
   if (D.edit) over(); setTimeout(play, 60);
 }
@@ -220,13 +220,12 @@ function open() { clearTimeout(timer); if (at !== '' || laid >= B.STEPS) return;
 /* nothing says what to do at first. If five seconds go by without a press, a line fades in: at the start it stands where the opening line is about to be, then it's in the line's own tile */
 const NUDGE = document.createElement('p'); NUDGE.className = 'g nudge'; NUDGE.dataset.hint = '';
 let idle = 0;
-/* each kind of page has its own arrangement of the name, and pointing at it shows another */
 function nudge() {
   clearTimeout(idle); for (const h of board.querySelectorAll('[data-hint]')) h.style.opacity = 0; if (laid || at !== '' || D.edit) return;
   idle = setTimeout(() => { const h = !laid && at === '' && board.querySelector(clicks > 1 ? '[data-id=say] [data-hint]' : '.nudge'); if (h) { h.textContent = hint(); h.style.opacity = 1; } }, 5000);
 }
 /* the squares pick up a little speed while the pointer is on them */
-for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { { const k = v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark],[data-id=logo].filled'); if (k) SIGN.hover(on); } });
+for (const [e, on] of [['pointerover', true], ['pointerout', false]]) board.addEventListener(e, v => { if (v.pointerType === 'mouse' && v.target.closest?.('[data-id=mark],[data-id=logo].filled')) SIGN.hover(on); });
 function press() {
   SOUND.play(laid ? 'word' : ['start', 'line', 'word', 'board'][Math.min(3, clicks)]);
   if (laid) { clicks++; SIGN.to(SIGN.color + 1); swap(); if (laid < B.STEPS) open(); return; }

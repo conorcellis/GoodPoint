@@ -10,13 +10,7 @@
   "image": "media/ideas/agentic-teal.webp",
   "tile": {
     "bg": "#1d6594",
-    "ink": "#ffffff",
-    "accents": [
-      "#76cbc5",
-      "#a6d9d4",
-      "#1d6594",
-      "#84e0da"
-    ]
+    "ink": "#ffffff"
   },
   "lift": [
     "Getting there comes down to deciding who gets to do what.",

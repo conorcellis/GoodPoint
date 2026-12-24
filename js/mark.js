@@ -3,8 +3,8 @@
    square and travels out with it, so it never cuts. There's one canvas, and it goes wherever the mark's tile goes. */
 /* each set is five colors on one recipe: the lead, a light, a deep, a brown, and a cream. So three cool and two warm, at the same steps of light and dark, with blue in the middle
    and teal and purple either side of it on the color wheel. Each brown leans toward the opposite of its lead, and the order runs cool to warm through the darker colors, so nothing blends to
-   grey. Blue is the main one, and what everyone sees first. A press moves to the next. Earlier sets are in the logo tool, and in this file's history */
-export const COLORS = [
+   grey. Blue is the main one, and what everyone sees first. A press moves to the next. */
+const COLORS = [
   ['#0070fc', '#c6e1ff', '#3a5b9e', '#ab896a', '#ecdcc4'],   // screen: blue, with oak
   ['#00a0c5', '#b4e9f4', '#00668b', '#aa8972', '#ecdbc8'],   // ceiling: teal, with a redder clay
   ['#6961db', '#dadaff', '#52549d', '#aa8a6c', '#eadcc5'],   // office: purple, with walnut
@@ -49,9 +49,8 @@ void main(){
   vec2 seed=floor(t*24.)*vec2(113.,71.),q=gl_FragCoord.xy/1.25+seed;float n=(vnoise(q)+.6*vnoise(q*1.9+17.)+.45*hash2(gl_FragCoord.xy+seed*.37))/2.05-.5,l=dot(col,vec3(.299,.587,.114));col+=n*.06*(.5+2.*l*(1.-l));
   o=vec4(clamp(col,0.,1.),1.);}`;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), NEVER = 1e6;
-const TURNS = COLORS.length;
-export function mark(still, own = 0) {
-  const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = own, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [own, own, own], cut = [NEVER, NEVER];
+export function mark(still) {
+  const cv = document.createElement('canvas'); cv.className = 'mk'; cv.setAttribute('aria-hidden', 'true'); let now = 0, t = 3, base = 3.6, last = 0, rush = 0, pace = 1, near = false, gl = null, L = {}, sets = [0, 0, 0], cut = [NEVER, NEVER];
   const plain = () => { cv.style.background = COLORS[now][2]; };
   const start = () => {
     gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return plain();
@@ -65,8 +64,8 @@ export function mark(still, own = 0) {
     pace += ((near ? HOVER : 1) - pace) * (1 - Math.exp(-dt * 5)); t += dt * pace; let v = SPEED * pace; if (rush > 0) { rush = Math.max(0, rush - dt * 1000 / RUSH); v += BORN * 1000 / RUSH * Math.sin(Math.PI * rush) * Math.PI / 2; } base += v * dt; draw();
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; plain(); }); cv.addEventListener('webglcontextrestored', start); start(); if (!still) requestAnimationFrame(step);
-  return { cv, draw, get color() { return now; }, get pace() { return pace; }, hover(on) { near = on; }, to(i) {
-    i %= TURNS; if (i === now) return; now = i; if (!gl) return plain(); if (still) { sets = [i, i, i]; cut = [NEVER, NEVER]; paint(); return draw(); }
+  return { cv, get color() { return now; }, get pace() { return pace; }, hover(on) { near = on; }, to(i) {
+    i %= COLORS.length; if (i === now) return; now = i; if (!gl) return plain(); if (still) { sets = [i, i, i]; cut = [NEVER, NEVER]; paint(); return draw(); }
     /* squares not born yet take the new color. What's already on its way out keeps its own */
     const born = Math.floor(base) + 5, n = cut[1] < NEVER ? 2 : cut[0] < NEVER ? 1 : 0; sets = n === 2 ? [sets[1], sets[2], i] : n ? [sets[0], sets[1], i] : [sets[0], i, i]; cut = n === 2 ? [cut[1], born] : n ? [cut[0], born] : [born, NEVER]; paint(); rush = 1;
   } };
