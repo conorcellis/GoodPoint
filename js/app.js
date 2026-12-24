@@ -54,7 +54,7 @@ function dress(e, b) {
   e.className = 't' + (goes || e.tagName === 'BUTTON' ? ' go' : '') + (b.dim ? ' dim' : '') + (b.strip ? ' joined' : '') + (b.fill ? ' filled' : ''); e.dataset.id = b.id;
   if (a) { on('href', b.href || (b.to !== undefined ? b.to || './' : null)); on('target', b.href ? '_blank' : null); on('rel', b.href ? 'noopener' : null); on('aria-current', b.here ? 'page' : null); }
   on('aria-label', b.label); if (b.mark) { on('aria-hidden', b.fill && 'true'); on('tabindex', b.fill && '-1'); } if (b.sound) on('aria-pressed', String(SOUND.isOn())); if (b.opt) on('aria-pressed', String(!!b.on));
-  const lit = b.glow !== undefined && !!(b.on || b.lit); i.classList.toggle('lit', lit); i.style.backgroundImage = lit ? `url(media/gradient/${GLOWS[b.glow]}.webp?2)` : '';
+  const lit = b.glow !== undefined && !!(b.on || b.lit); i.classList.toggle('lit', lit); i.style.backgroundImage = lit ? `url(media/gradient/${GLOWS[b.glow]}.webp?3)` : '';
   i.style.backgroundColor = b.off ? 'var(--wash)' : b.on && !lit ? '#000' : b.bg || '#ededed'; if (b.logo) i.style.setProperty('--plate', b.bg || 'var(--wash)'); i.style.color = b.on && !lit ? '#fff' : b.off ? '#626262' : b.ink || '';
   const h = i.querySelector('.p > h1, .p > h2'); if (h && b.name !== undefined && (h.tagName === 'H1') !== !!b.h1) { const n = document.createElement(b.h1 ? 'h1' : 'h2'); for (const t of h.attributes) n.setAttribute(t.name, t.value); n.append(...h.childNodes); h.replaceWith(n); }
 }

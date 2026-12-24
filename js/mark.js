@@ -1,15 +1,16 @@
 /* The moving mark: the generator from the essay on agentic brand systems, drawn small. Six soft squares at a time are born in the middle, grow, drift, and
    fade, seen through a thick piece of glass. It's drawn live, so it's sharp at any size and can change color. A new color starts with the next
    square and travels out with it, so it never cuts. There's one canvas, and it goes wherever the mark's tile goes. */
-/* each set is five colors. The first two started as Poetic Palettes captures. Blue is the main one, and what everyone sees first. A press moves to the next. The rest are in the
-   logo tool, and in this file's history */
+/* each set is five colors on one recipe: the lead, a light, a deep, a brown, and a cream. So three cool and two warm, at the same steps of light and dark, with blue in the middle
+   and teal and purple either side of it on the color wheel. Each brown leans toward the opposite of its lead, and the order runs cool to warm through the darker colors, so nothing blends to
+   grey. Blue is the main one, and what everyone sees first. A press moves to the next. Earlier sets are in the logo tool, and in this file's history */
 export const COLORS = [
-  ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: the main one, blue
-  ['#06a2c8', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: cream and stone with a teal edge. The teal is turned up from the capture's #418da7, about as vivid as a screen can show it, to keep up with the blue
-  ['#6664d7', '#c9cef5', '#37396e', '#cdb597', '#a8987e'],   // office: a purple wall, blond wood, and a navy column, from a film still. It's on the other side of the blue from the teal. The purple is turned up to about three quarters of the blue's strength
+  ['#0070fc', '#c6e1ff', '#3a5b9e', '#ab896a', '#ecdcc4'],   // screen: blue, with oak
+  ['#00a0c5', '#b4e9f4', '#00668b', '#aa8972', '#ecdbc8'],   // ceiling: teal, with a redder clay
+  ['#6961db', '#dadaff', '#52549d', '#aa8a6c', '#eadcc5'],   // office: purple, with walnut
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes
-const BLUR = .46;
+const BLUR = .46, RIM = .36, BEND = 2.2;     // the glass: how wide its curved edge is, and how strongly it bends what's behind it. Past about 1.5 the rim mirrors the middle of the square
 const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS = `#version 300 es
 precision highp float;precision highp int;
@@ -40,10 +41,10 @@ vec3 squares(vec2 p){
     col=mix(col,pal(id+t*.06+r2*.3,set(id)),(1.-smoothstep(-w,w,d))*smoothstep(0.,.06,ph)*(1.-smoothstep(.86,1.,ph)));}
   return col;}
 void main(){
-  vec2 p=gl_FragCoord.xy/R*2.-1.;p.y=-p.y;const float T=.3;float k=.3*T+.03;vec4 dd=vec4(1.+p.x,1.-p.x,1.+p.y,1.-p.y);float m=min(min(dd.x,dd.y),min(dd.z,dd.w));vec4 ww=exp(-(dd-m)/k);float sw=ww.x+ww.y+ww.z+ww.w,dist=max(m-k*log(sw),0.);
-  vec2 g=vec2(ww.y-ww.x,ww.w-ww.z)/sw;float x=exp(-pow(dist/(.6*T),2.));vec2 sp=p-g*(x*x*.75+pow(x,6.)*.5)*.9*T*.9;float ca=.035*(.12+pow(x,1.5)*1.5);
+  vec2 p=gl_FragCoord.xy/R*2.-1.;p.y=-p.y;const float T=${RIM.toFixed(2)};float k=.3*T+.03;vec4 dd=vec4(1.+p.x,1.-p.x,1.+p.y,1.-p.y);float m=min(min(dd.x,dd.y),min(dd.z,dd.w));vec4 ww=exp(-(dd-m)/k);float sw=ww.x+ww.y+ww.z+ww.w,dist=max(m-k*log(sw),0.);
+  vec2 g=vec2(ww.y-ww.x,ww.w-ww.z)/sw;float x=exp(-pow(dist/(.6*T),2.));vec2 sp=p-g*(x*x*.75+pow(x,6.)*.5)*.81*${BEND.toFixed(2)}*T;float ca=.06*(.12+pow(x,1.5)*1.5);
   vec3 acc=vec3(0.),ws=vec3(0.);for(int j=0;j<12;j++){float w=float(j)/11.,a=float(j)*2.39996;vec3 s=squares(sp-g*ca*(w-.5)*2.+vec2(cos(a),sin(a))*.05*sqrt((float(j)+.5)/12.)),q=vec3(smoothstep(.3,1.,w)+.15,1.-abs(w-.5)*1.4,smoothstep(.7,0.,w)+.15);acc+=s*q;ws+=q;}
-  vec3 col=acc/ws;col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.12);col+=col*pow(x,3.)*.18;
+  vec3 col=acc/ws;col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.12);col+=col*pow(x,3.)*.2;
   vec2 ld=vec2(-1.,0.);col+=((1.-smoothstep(0.,1.3,length(p-ld*.7)))*.16+(1.-smoothstep(0.,.55,abs(dot(p,ld)-.45)))*.06)*.8;
   vec2 seed=floor(t*24.)*vec2(113.,71.),q=gl_FragCoord.xy/1.25+seed;float n=(vnoise(q)+.6*vnoise(q*1.9+17.)+.45*hash2(gl_FragCoord.xy+seed*.37))/2.05-.5,l=dot(col,vec3(.299,.587,.114));col+=n*.06*(.5+2.*l*(1.-l));
   o=vec4(clamp(col,0.,1.),1.);}`;
