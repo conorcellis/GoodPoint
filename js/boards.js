@@ -218,7 +218,7 @@ export function about(tall, D, rows) {
   return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 4, clip('sy', 'synth')), at(9, 4, 2, 2, clip('sky', 'sky')), at(3, 5, 2, 2, DOG), at(2, 6, 1, 1, clip('c2', 'tower')), ...by, at(3, y, 4, 2, mail(D)), talk(D, 7, y)], 12);
 }
 
-/* the answers' colors, all from the moving mark's sets (COLORS in mark.js). Only ones light enough for black words, so a picked answer, which is black, stands out */
+/* the answers' colors, from the moving mark's sets (COLORS in mark.js) and the amber one it used to have. Only ones light enough for black words, so a picked answer, which is black, stands out */
 const ANSWERS = ['#a5d1ff', '#fbb047', '#c992de', '#a7cea7', '#ffd5a6', '#5499ff', '#d8f1d1', '#e0cebe'];
 /* ---- get in touch: answers stay on the board and the next question grows out of them */
 export function contact(tall, D, A, pick) {

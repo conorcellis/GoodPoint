@@ -1,12 +1,11 @@
 /* The moving mark: the generator from the essay on agentic brand systems, drawn small. Six soft squares at a time are born in the middle, grow, drift, and
    fade, seen through a thick piece of glass. It's drawn live, so it's sharp at any size and can change color. A new color starts with the next
    square and travels out with it, so it never cuts. There's one canvas, and it goes wherever the mark's tile goes. */
-/* each set is five colors from one Poetic Palettes capture. The first is the main one, and what everyone sees first. Every press moves to the next. Seven more sets are in the
+/* each set is five colors from one Poetic Palettes capture. The first is the main one, and what everyone sees first. Every press moves to the next. The rest are in the
    logo tool, and in this file's history */
 export const COLORS = [
   ['#0070ff', '#a5d1ff', '#123671', '#c4b5a1', '#5499ff'],   // screen: the main one, blue
   ['#c992de', '#d8f1d1', '#254c2c', '#a7cea7', '#b865a2'],   // toothpaste: green and violet
-  ['#fbb047', '#ffd5a6', '#ce8834', '#ffbc80', '#e8a045'],   // lamps: amber
   ['#418da7', '#feefe4', '#6b5c52', '#e0cebe', '#a18e7b'],   // ceiling: cream and stone with a teal edge
 ];
 const SPEED = .35, HOVER = 2.4, RUSH = 1100, BORN = 5;     // squares born a second, how much faster under the pointer, how long a change takes, and how many squares it takes

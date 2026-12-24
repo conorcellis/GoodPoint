@@ -72,7 +72,7 @@ Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`)
 
 It's black, and its letters roll (`js/closing.js`). They play once when the tile comes into view, then under a mouse or on keyboard focus. Touch never plays it, so it stays still while someone scrolls.
 
-The answers in Get in touch use colors from the moving mark's sets (`ANSWERS` in `js/boards.js`). A picked answer turns black.
+The answers in Get in touch use colors from the moving mark's sets, and two from an amber set the mark no longer has (`ANSWERS` in `js/boards.js`). A picked answer turns black.
 
 ## The logo
 
@@ -84,7 +84,7 @@ Earlier versions are on GitHub: the nine sliding letter boxes on the branch `log
 
 ## The moving mark
 
-`js/mark.js` draws the squares that keep growing out of the middle. It has its own tile on home, and fills the logo everywhere else. Its four color sets are `COLORS`, each made of five colors from one Poetic Palettes capture: screen (blue), toothpaste (green and violet), lamps (amber), and ceiling (cream and stone with a teal edge). Blue is the main one, and the first anyone sees. In the opening it's blue until the line arrives, which brings toothpaste. The next press goes to lamps, and the last comes back to blue. After that, each press on home moves to the next of the four, and the color carries over to the other pages. On a first visit there's only the logo, filled with blue. The first press slides the mark out from behind it, the second opens the line, the third changes its word, and the fourth brings back the first word and the blue and opens the board. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
+`js/mark.js` draws the squares that keep growing out of the middle. It has its own tile on home, and fills the logo everywhere else. Its three color sets are `COLORS`, each made of five colors from one Poetic Palettes capture: screen (blue), toothpaste (green and violet), and ceiling (cream and stone with a teal edge). Blue is the main one, and the first anyone sees. In the opening it's blue until the line arrives, which brings toothpaste. The next press goes to ceiling, and the last comes back to blue. After that, each press on home moves to the next of the three, and the color carries over to the other pages. On a first visit there's only the logo, filled with blue. The first press slides the mark out from behind it, the second opens the line, the third changes its word, and the fourth brings back the first word and the blue and opens the board. It's the essay's generator drawn small, and it moves a little faster under the pointer. If nobody presses it for five seconds, a line beside it says to (under the logo on a phone).
 
 ## The opening and the changing word
 
