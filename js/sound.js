@@ -1,7 +1,7 @@
 // Interface sounds. It's silent until someone turns it on, and their browser remembers.
 //
 // Every sound is one Conor picked, licensed from Splice, and has one job. They're trimmed and set to the same loudness, and any with a clear note are tuned to the key of D. They're in media/sound.
-// One action makes one sound, and only one plays at a time. A new one takes over and the old one fades out. The hovers are tiny, and they never interrupt anything. Scrolling is a tiny click underneath, and it steps back while another sound plays.
+// One action makes one sound, and only one plays at a time. A new one takes over and the old one fades out. The hovers are tiny, and they never interrupt anything. Scrolling is a soft speck underneath, and it steps back while another sound plays.
 // Nothing is downloaded until the sound is on.
 
 /* each sound and how loud it is */
@@ -15,7 +15,7 @@ const KIT = {
   page: .4,     // a picture or a name opens its page
   go: .7,       // "Make anything"
   hover: .2, 'menu-hover': .2, 'go-hover': .25,      // the pointer reaches a tile, a word in the menu, and "Make anything"
-  scroll: .1,   // the page moving: one tiny click, over and over
+  scroll: .045, // the page moving: one soft speck of sound, over and over
   pick: .45,    // an answer on the contact form
   next: .5,     // Continue, and the email address being copied
   on: .2,       // the sound is turned on
@@ -25,7 +25,7 @@ let on = false, ctx, out, got, now = null; const buffers = {};
 try { on = localStorage.getItem('gp-sound') === 'on'; } catch { }
 
 /* the sounds are made ready ahead of time, so the first press already has one. Browsers keep the files for a week, so when one changes, raise the number after the ? */
-const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?9`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
+const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?10`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
 /* browsers only allow sound after a press, so this runs on the first one */
 function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return load(); }
@@ -46,14 +46,14 @@ export function hover(name, id, pan, e) {
   hovered = t; play(name, { pan }); if (now) now.soft = true;
 }
 
-/* scrolling. One tiny click that repeats, closer together the faster the page moves: about 3 a second when reading, 8 at an ordinary scroll, 20 at a hard flick, and never more than 28. `beat` runs from one click to the next.
+/* scrolling. One soft speck, cut from `hover`, that repeats, closer together the faster the page moves: one or two a second when reading, 4 at an ordinary scroll, 11 at a hard flick, and never more than 16. `beat` runs from one to the next.
    Only a person's scrolling makes a sound: `moved` is called when the site itself jumps to a new place on a page */
-const MOST = 28, HALF = 1900; let Y0 = 0, T0 = 0, speed = 0, beat = 0;      // HALF is the speed, in pixels a second, that gives half of MOST
+const MOST = 16, HALF = 2400; let Y0 = 0, T0 = 0, speed = 0, beat = 0;      // HALF is the speed, in pixels a second, that gives half of MOST
 export const moved = y => { Y0 = y; };
 function scrolled() {
   const y = clamp(scrollY, 0, document.documentElement.scrollHeight - innerHeight), t = performance.now(), d = Math.abs(y - Y0), rest = t - T0 > 160, dt = rest ? .05 : Math.max(.004, (t - T0) / 1000); Y0 = y; T0 = t; if (!d) return;
-  if (rest) { speed = d / dt; beat = .6; } speed += (d / dt - speed) * .25; const was = beat; beat += MOST * speed / (speed + HALF) * dt; if (beat < 1) return;
-  const late = clamp((1 - was) / (beat - was), 0, 1) * Math.min(dt, .03); beat %= 1; if (ctx?.state !== 'running') return;      // where in the frame it falls, so the clicks stay even
+  if (rest) { speed = d / dt; beat = .7; } speed += (d / dt - speed) * .25; const was = beat; beat += MOST * speed / (speed + HALF) * dt; if (beat < 1) return;
+  const late = clamp((1 - was) / (beat - was), 0, 1) * Math.min(dt, .03); beat %= 1; if (ctx?.state !== 'running') return;      // where in the frame it falls, so they stay even
   play('scroll', { vol: now && !now.soft && now.end > ctx.currentTime ? .3 : 1, wait: .004 + late, along: true });
 }
 

@@ -125,13 +125,13 @@ Conor picked every sound, and each has one job:
 - `menu`: a word in the menu.
 - `home`: the logo.
 - `page`: a picture or a name opens its page. It's the same recording as `go-hover`, an octave lower and half the speed.
-- `scroll`: the page moving. One tiny click that repeats, faster or slower with the speed of the scroll. Change how quiet it is with `scroll` in `KIT`, and how fast it can get with `MOST`.
+- `scroll`: the page moving. One soft speck, a few thousandths of a second of `hover`, that repeats, faster or slower with the speed of the scroll. Change how quiet it is with `scroll` in `KIT`, and how fast it can get with `MOST`.
 - `go`: "Make anything".
 - `hover`, `menu-hover`, and `go-hover`: the pointer reaches a tile, the menu or logo, and "Make anything". These are tiny and very high, and only a mouse plays them.
 - `pick` and `next`: an answer on the contact form, and Continue. `next` also plays when the email address is copied.
 - `on`: the sound is turned on. A faint touch. Turning it off is silent.
 
-No sound does two jobs, one action makes one sound, and only one plays at a time. Scrolling is the exception: it's a tiny click that steps back while anything else plays. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
+No sound does two jobs, one action makes one sound, and only one plays at a time. Scrolling is the exception: it's a soft speck that steps back while anything else plays. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
 
 ## Loading
 
