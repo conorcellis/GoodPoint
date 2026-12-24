@@ -150,7 +150,7 @@ function lay(list, { from, scroll = 0, seen } = {}) {
   const was = live, next = new Map(), start = list.filter(b => was.has(b.id) && (from ? b.id === from : true)), kept = list.filter(b => was.has(b.id)), seeds = start.length ? start : kept.length ? kept : [list[0]], far = spread(list, seeds); for (const k of list) if (k.back || (k.mark && k.fill)) far.set(k, far.get(list.find(b => b.logo)));     // what's behind the logo opens exactly as it does
  
   for (const o of was.values()) { const r = o.e.getBoundingClientRect(), Q = board.getBoundingClientRect(); o.old = [r.left - Q.left, r.top, r.width, r.height]; }
-  board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY;
+  board.style.height = H + 'px'; scrollTo({ top: scroll, behavior: 'instant' }); const s1 = scrollY; SOUND.moved(s1);
   for (const b of list) {
     if (next.has(b.id)) console.error('two tiles called ' + b.id);
     const o = { b, side: far.get(b)?.side, by: far.get(b)?.by }, w = was.get(b.id), [x, y, W, h] = box(b); next.set(b.id, o);
