@@ -26,12 +26,12 @@ try { on = localStorage.getItem('gp-sound') === 'on'; } catch { }
 
 /* the sounds are made ready ahead of time, so the first press already has one. Browsers keep the files for a week, so when one changes, raise the number after the ? */
 const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?11`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
-/* a reverb, made live: every sound goes through one shared room, so a sound that's cut short still rings out. It's a test, and off unless the address asks: ?reverb=1 is a small bright room, ?reverb=2 a longer, wider one. `ROOM` is how many seconds it rings and how much of it you hear */
-const ROOM = [null, [.5, 2.2], [1.6, 2.2]][Math.min(2, Math.max(0, Math.round(+new URLSearchParams(location.search).get('reverb')) || 0))];
+/* the reverb: one long, wide room, made live and shared, mixed very quietly. A sound that's cut short still rings out. WET is how much of the room you hear. SEND is how much of each sound goes into it: all of the simple notes, half of the longer textures, and hardly any of the small, detailed ones */
+const WET = .7, RING = 1.6, SEND = { start: 1, line: 1, board: 1, go: 1, next: .6, home: .4, page: .4, scroll: .08 }, LITTLE = .15; let wet;
 function room() {
-  if (!ROOM) return; const [secs, wet] = ROOM, n = Math.round(secs * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate), c = ctx.createConvolver(), w = ctx.createGain(), gap = ctx.createDelay(.1);
+  const n = Math.round(RING * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate), c = ctx.createConvolver(), gap = ctx.createDelay(.1); wet = ctx.createGain();
   for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0, v = 0; i < n; i++) { const t = i / n; v += (.9 - .6 * t) * (Math.random() * 2 - 1 - v); d[i] = v * Math.exp(-6.9 * t) * Math.min(1, i / (.004 * ctx.sampleRate)); } }      // noise that dies away, and gets darker as it does
-  c.buffer = b; w.gain.value = wet; gap.delayTime.value = .012; out.connect(gap); gap.connect(c); c.connect(w); w.connect(ctx.destination);
+  c.buffer = b; wet.gain.value = VOLUME * WET; gap.delayTime.value = .012; wet.connect(gap); gap.connect(c); c.connect(ctx.destination);
 }
 /* browsers only allow sound after a press, so this runs on the first one */
 function start() {
@@ -42,7 +42,7 @@ function start() {
 export function play(name, { vol = 1, wait = 0, pan = 0, along = false } = {}) {
   const b = buffers[name]; if (!on || !ctx || document.hidden || !b) return; const at = ctx.currentTime + Math.max(0, wait);
   if (!along && now && now.end > at) { now.g.gain.setTargetAtTime(0, at, .015); now.s.stop(at + .1); }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol * KIT[name]; s.connect(g); if (!along) now = { s, g, end: at + b.duration };
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol * KIT[name]; s.connect(g); const w = ctx.createGain(); w.gain.value = SEND[name] ?? LITTLE; g.connect(w); w.connect(wet); if (!along) now = { s, g, end: at + b.duration };
   if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -.5, .5); g.connect(p); p.connect(out); } else g.connect(out); s.start(at);
 }
 
