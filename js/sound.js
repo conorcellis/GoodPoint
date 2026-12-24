@@ -6,18 +6,18 @@
 
 /* each sound and how loud it is */
 const KIT = {
-  start: .5,    // the first press: the mark comes out from behind the logo. It's the first note of `board`, on its own
-  line: .5,     // the second press: the opening line comes out. It's the second note of `board`
-  word: .4,     // the word in the opening line changes
-  board: .6,    // the board opens. Two soft notes, D then A. Once a visit
-  menu: .4,     // a word in the menu
-  home: .4,     // the logo
-  page: .4,     // a picture or a name opens its page
-  go: .7,       // "Make anything"
-  hover: .2, 'menu-hover': .2, 'go-hover': .25,      // the pointer reaches a tile, a word in the menu, and "Make anything"
+  start: .32,   // the first press: the mark comes out from behind the logo. It's the first note of `board`, on its own
+  line: .32,    // the second press: the opening line comes out. It's the second note of `board`
+  word: .28,    // the word in the opening line changes
+  board: .35,   // the board opens. Two soft notes, D then A. Once a visit
+  menu: .3,     // a word in the menu
+  home: .27,    // the logo
+  page: .26,    // a picture or a name opens its page
+  go: .42,      // "Make anything"
+  hover: .2, 'menu-hover': .2, 'go-hover': .2,       // the pointer reaches a tile, a word in the menu, and "Make anything"
   scroll: .045, // the page moving: one soft speck of sound, over and over
-  pick: .45,    // an answer on the contact form
-  next: .5,     // Continue, and the email address being copied
+  pick: .34,    // an answer on the contact form
+  next: .34,    // Continue, and the email address being copied
   on: .2,       // the sound is turned on
 };
 const VOLUME = .8, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), files = Object.keys(KIT);
@@ -25,11 +25,18 @@ let on = false, ctx, out, got, now = null; const buffers = {};
 try { on = localStorage.getItem('gp-sound') === 'on'; } catch { }
 
 /* the sounds are made ready ahead of time, so the first press already has one. Browsers keep the files for a week, so when one changes, raise the number after the ? */
-const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?10`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
+const load = () => got ||= (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return; const d = new O(1, 1, 44100); await Promise.all(files.map(async f => { try { const r = await fetch(`media/sound/${f}.wav?11`); if (r.ok) buffers[f] = await d.decodeAudioData(await r.arrayBuffer()); } catch { } })); })();
+/* a reverb, made live: every sound goes through one shared room, so a sound that's cut short still rings out. It's a test, and off unless the address asks: ?reverb=1 is a small bright room, ?reverb=2 a longer, wider one. `ROOM` is how many seconds it rings and how much of it you hear */
+const ROOM = [null, [.5, 2.2], [1.6, 2.2]][Math.min(2, Math.max(0, Math.round(+new URLSearchParams(location.search).get('reverb')) || 0))];
+function room() {
+  if (!ROOM) return; const [secs, wet] = ROOM, n = Math.round(secs * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate), c = ctx.createConvolver(), w = ctx.createGain(), gap = ctx.createDelay(.1);
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0, v = 0; i < n; i++) { const t = i / n; v += (.9 - .6 * t) * (Math.random() * 2 - 1 - v); d[i] = v * Math.exp(-6.9 * t) * Math.min(1, i / (.004 * ctx.sampleRate)); } }      // noise that dies away, and gets darker as it does
+  c.buffer = b; w.gain.value = wet; gap.delayTime.value = .012; out.connect(gap); gap.connect(c); c.connect(w); w.connect(ctx.destination);
+}
 /* browsers only allow sound after a press, so this runs on the first one */
 function start() {
   if (!on) return; if (ctx) { if (ctx.state !== 'running') ctx.resume(); return load(); }
-  const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); ctx.resume(); out = ctx.createGain(); out.gain.value = VOLUME; out.connect(ctx.destination); return load();
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); ctx.resume(); out = ctx.createGain(); out.gain.value = VOLUME; out.connect(ctx.destination); room(); return load();
 }
 /* `along` lets a sound play with the one before it. Only the fourth press of the mark does this, when the word changes back as the board opens */
 export function play(name, { vol = 1, wait = 0, pan = 0, along = false } = {}) {
@@ -46,9 +53,9 @@ export function hover(name, id, pan, e) {
   hovered = t; play(name, { pan }); if (now) now.soft = true;
 }
 
-/* scrolling. One soft speck, cut from `hover`, that repeats, closer together the faster the page moves: one or two a second when reading, 4 at an ordinary scroll, 11 at a hard flick, and never more than 16. `beat` runs from one to the next.
+/* scrolling. One soft speck, cut from `hover`, that repeats, closer together the faster the page moves: about 2 a second when reading, 5 at an ordinary scroll, 14 at a hard flick, and never more than 20. `beat` runs from one to the next.
    Only a person's scrolling makes a sound: `moved` is called when the site itself jumps to a new place on a page */
-const MOST = 16, HALF = 2400; let Y0 = 0, T0 = 0, speed = 0, beat = 0;      // HALF is the speed, in pixels a second, that gives half of MOST
+const MOST = 20, HALF = 2150; let Y0 = 0, T0 = 0, speed = 0, beat = 0;      // HALF is the speed, in pixels a second, that gives half of MOST
 export const moved = y => { Y0 = y; };
 function scrolled() {
   const y = clamp(scrollY, 0, document.documentElement.scrollHeight - innerHeight), t = performance.now(), d = Math.abs(y - Y0), rest = t - T0 > 160, dt = rest ? .05 : Math.max(.004, (t - T0) / 1000); Y0 = y; T0 = t; if (!d) return;

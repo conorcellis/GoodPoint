@@ -133,6 +133,8 @@ Conor picked every sound, and each has one job:
 
 No sound does two jobs, one action makes one sound, and only one plays at a time. Scrolling is the exception: it's a soft speck that steps back while anything else plays. Sounds with a clear note are tuned to the key of D, so keep new ones to that. `KIT` in `js/sound.js` sets how loud each one is, and `VOLUME` sets them all. They're all licensed from Splice (Epic Stock Media). Nothing downloads until someone turns the sound on.
 
+There's a reverb to try, off by default. Add `?reverb=1` to an address for a small, bright room, or `?reverb=2` for a longer one. It's made live in the browser and shared by every sound (`room` in `js/sound.js`), so the sound files stay dry. To keep one, make it the default where `ROOM` is set.
+
 ## Loading
 
 Nothing waits for a scroll. When a page opens, every tile below the window is already in place, and all of its pictures start loading at once. A page opened directly shows everything straight away. Moving between pages still slides out the tiles that are in view. Once a page has loaded, the site quietly fetches the essays and the top of each case study, and reaching for a tile fetches the rest of its page. It skips this for anyone whose browser is set to save data.
