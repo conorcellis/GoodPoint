@@ -79,7 +79,7 @@ The G on its own, filling its tile to the same margins as the menu's words. On h
 
 The full word it replaced, GoodPoint in Saans Medium with hand-set spacing, is kept at `logos/goodpoint-wordmark.svg`. The editor still shows it.
 
-Earlier versions are on GitHub: the nine sliding letter boxes on the branch `logo-letter-boxes`, and the first Reckless logo on `draft-before-doubling`.
+Earlier versions are in this branch's history: the nine sliding letter boxes at commit `2fc5812`, and the first Reckless logo at `7ea31f4`.
 
 ## The moving mark
 
