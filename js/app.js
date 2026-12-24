@@ -135,7 +135,7 @@ function slideOut(o, delay = 0) {
   wait ? wait.then(go) : go();
 }
 
-/* every plain tile is the same light brown (--wash). One that has a color of its own, or black, keeps it */
+/* every plain tile is the same light, slightly warm grey (--wash). One that has a color of its own, or black, keeps it */
 const WASH = getComputedStyle(root).getPropertyValue('--wash').trim(), plain = b => !b.film && !b.photo && (!b.bg || /^#(..)\1\1$/.test(b.bg) && b.bg !== '#000000');
 function tint(list) { for (const b of list) if (b.bg !== '#000' && plain(b)) b.bg = b.bare || (tall && b.y < 3 && (b.logo || b.say || /^t-/.test(b.id))) ? 'var(--bg)' : WASH; return list; }
 

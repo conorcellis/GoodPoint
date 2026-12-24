@@ -47,7 +47,7 @@ New photos, films, logos, and essay figures are added through chat with Claude, 
   - On a phone every name tile is four wide, so names are all the same size, and case study paragraphs are all reading text, apart from the lede and the lifted sentences.
 - Whatever is active changes from Arial to Georgia: the page you're on, and the answers you've picked.
 - On a wide screen the first two tiles start large, type and all, and shrink into the grid as the board opens (`zoom` in `js/app.js`).
-- Bright color comes from the work and from the moving mark. Our own tiles are wood browns, light to dark (see the neutrals below), except the ones with running text, which are white.
+- Color comes from the work and from the moving mark. Every plain tile is the same light, slightly warm gray, `--wash` in `style.css`, except the ones with running text, which are white.
 - Motion is flat. Tiles open from the one beside them.
 - Client logos stay together in one even grid with the Trusted by label first, four across on a wide screen and two on a phone.
 
@@ -72,9 +72,7 @@ Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`)
 
 It's black, and its letters roll (`js/closing.js`). They play once when the tile comes into view, then under a mouse or on keyboard focus. Touch never plays it, so it stays still while someone scrolls.
 
-The answers in Get in touch are brown until they're picked. Then one of the mark's gradients glows in from the corner (`.lit` in `style.css`), a different one for each question, and it stays with the answer as the next question opens. The pictures are stills of the mark in `media/gradient`, picked so black words read well on them. Black is for the next step: Continue, Book a call, and Make anything.
-
-Our own tiles use the wood browns from the mark's color sets. The lightest is `--wash` in `style.css`, for the menu, the logo, headlines, and questions. `STONE`, `TAN`, `TAUPE`, and `BROWN` in `js/boards.js` are for tiles that hold something, like the logos on About and the ideas still to come. A client's project keeps its own colors.
+The answers in Get in touch are two light grays, a step darker than the question (`GREYS` in `js/boards.js`), until they're picked. Then one of the mark's gradients glows in from the corner (`.lit` in `style.css`), a different one for each question, and it stays with the answer as the next question opens. The pictures are stills of the mark in `media/gradient`, picked so black words read well on them. Black is for the next step: Continue, Book a call, and Make anything.
 
 ## The logo
 
