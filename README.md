@@ -72,7 +72,9 @@ Every page but Get in touch ends with "Make anything" (`talk` in `js/boards.js`)
 
 It's black, and its letters roll (`js/closing.js`). They play once when the tile comes into view, then under a mouse or on keyboard focus. Touch never plays it, so it stays still while someone scrolls.
 
-The answers in Get in touch use colors from the moving mark's sets, and from two sets it no longer has (`ANSWERS` in `js/boards.js`). A picked answer turns black.
+The answers in Get in touch are brown until they're picked. Then one of the mark's gradients glows in from the corner (`.lit` in `style.css`), a different one for each question, and it stays with the answer as the next question opens. The pictures are stills of the mark in `media/gradient`, picked so black words read well on them. Black is for the next step: Continue, Book a call, and Make anything.
+
+Our own tiles use the wood browns from the mark's color sets. The lightest is `--wash` in `style.css`, for the menu, the logo, headlines, and questions. `STONE`, `TAN`, `TAUPE`, and `BROWN` in `js/boards.js` are for tiles that hold something, like the logos on About and the ideas still to come. A client's project keeps its own colors.
 
 ## The logo
 

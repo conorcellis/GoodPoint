@@ -4,7 +4,7 @@
 @font-face{font-family:"GPR";font-weight:400;font-style:normal;font-display:swap;src:local("Georgia"),url(fonts/gelasio-regular.woff2) format("woff2")}
 @font-face{font-family:"GPR";font-weight:400;font-style:italic;font-display:swap;src:local("Georgia Italic"),local("Georgia-Italic"),url(fonts/gelasio-italic.woff2) format("woff2")}
 /* the two faces with a voice. --reading sets text that is read at length, and --display sets names, statements, questions, and large sentences. Change either one here */
-:root{--reading:"GPR",Georgia,serif;--display:"GPR",Georgia,serif;color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f7f6f4;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
+:root{--reading:"GPR",Georgia,serif;--display:"GPR",Georgia,serif;color-scheme:light;--bg:#fefefe;--ink:#000;--g:#626262;--wash:#f2ece3;--wash2:#e9e9e9;--card:#fff;--e:cubic-bezier(.6,0,.2,1);--beat:110ms;--u:116px;--fs:16px}
 *{box-sizing:border-box;min-width:0;font:inherit}
 html{background:var(--bg);overflow-y:scroll}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.32 "GP",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
@@ -59,6 +59,10 @@ button{border:0;background:none;color:inherit;padding:0;text-align:left;cursor:p
 /* the short line under a name */
 .p:not(.read)>:is(h1,h2)+p,.p:not(.read)>:is(h1,h2)+div{font-family:var(--reading);font-style:italic;line-height:1.4}
 .low{justify-content:flex-end}
+/* a picked answer: the gradient starts where it's all brown, then settles with its color in the far corner, and keeps breathing */
+.lit{background-repeat:no-repeat;background-size:190% auto;background-position:16.7% 35.7%;animation:glow .66s var(--e),breathe 7s .66s ease-in-out infinite alternate}
+@keyframes glow{from{background-size:340% auto;background-position:0 0}}@keyframes breathe{to{background-size:225% auto;background-position:22% 38%}}
+@media (prefers-reduced-motion:reduce){.lit{animation:none}}
 .v{font-family:var(--display);line-height:1.32}
 .t[aria-current=page] .p>p,.t[aria-pressed=true] .p>p{font-family:var(--display);}
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}

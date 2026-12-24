@@ -48,6 +48,8 @@ const all = (x, y, w = 1) => at(x, y, w, 1, { id: 'all', text: 'All work', to: '
 const talk = (D, x, y, tall) => at(x, y, 4, tall ? 4 : 2, { id: 'end', name: D.site.hero.button || 'Make anything', cta: D.site.hero.action || 'Start a project', to: 'contact', ...LOOK, cms: { name: 'hero.button', cta: 'hero.action' } });
 /* under the lowest tile, a step to one side */
 const under = (D, out, tall) => { const l = out.filter(Boolean).reduce((a, b) => b.y + b.h > a.y + a.h ? b : a), y = l.y + l.h; return talk(D, tall ? 0 : l.x + l.w + 2 <= 12 && l.w > 2 ? l.x + l.w - 2 : l.x + l.w + 3 <= 12 ? l.x + l.w - 1 : Math.max(0, l.x + 1 - 4 + 1), y, tall); };
+/* the neutrals: the wood browns from the moving mark's color sets, light to dark. Tiles of our own that hold something use these. The menu, the logo, headlines, and questions share the lightest one (--wash in style.css), and a client's project keeps its own colors */
+const STONE = '#e0cfb7', TAN = '#c4b5a1', TAUPE = '#a28e74', BROWN = '#6a5d4c';
 const NAV = [['work', 'Work'], ['ideas', 'Ideas'], ['about', 'About'], ['contact', 'Get in touch']];
 const tab = (k, on) => ({ id: 't-' + k, text: NAV.find(n => n[0] === k)[1], to: k, bg: on ? '#000' : undefined, ink: on ? '#fff' : undefined, here: on });
 /* the logo is a tile with the letter cut out of it. BACK is the black behind the hole, and goes wherever the logo goes */
@@ -59,12 +61,12 @@ const SOUND = { id: 'sound', sound: 1, label: 'Sound' };
 /* away from home the moving mark lies between the logo and its black, so it shows through the letter (`fill`) */
 const menu = (tall, on) => NAV.slice(0, tall ? 3 : 9).map(([k], i) => at(i + 1, 0, 1, 1, tab(k, on === k)));
 const nav = (tall, on) => [at(0, 0, 1, 1, { ...LOGO, fill: 1 }), at(0, 0, 1, 1, BACK), at(0, 0, 1, 1, { ...MARK, fill: 1 }), ...menu(tall, on)];
-const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1 });
+const mail = D => ({ id: 'mail', text: D.site.contact.email, copy: 1, fit: 2, low: 1, bg: STONE });
 
 /* the Ideas cards: an essay with its cover, or one that is still to come */
 const cards = D => D.cards.map(c => {
   const e = c.essay && D.ideas[c.essay], cv = c.cover || {}, id = e ? c.essay : 'card' + c.i, pic = cv.video ? { film: cv.video } : cv.image ? { photo: cv.image } : {}, dim = c.hidden || e?.hidden;
-  const words = { id: 'n-' + id, name: e ? e.title : c.title, sub: e ? c.text : 'Coming soon', bg: e?.tile?.bg, ink: e?.tile?.ink, dim, cms: e ? { name: `idea:${c.essay}:title`, sub: `ideas.cards.${c.i}.text` } : { name: `ideas.cards.${c.i}.title` } }, cover = { id: 'f-' + id, dim, ...pic };
+  const words = { id: 'n-' + id, name: e ? e.title : c.title, sub: e ? c.text : 'Coming soon', bg: e ? e.tile?.bg : [STONE, TAN, TAUPE][(c.i + 2) % 3], ink: e?.tile?.ink, dim, cms: e ? { name: `idea:${c.essay}:title`, sub: `ideas.cards.${c.i}.text` } : { name: `ideas.cards.${c.i}.title` } }, cover = { id: 'f-' + id, dim, ...pic };
   return e ? { cover: link(cover, 'ideas/' + c.essay, e.title), words: link(words, 'ideas/' + c.essay) } : { cover, words };
 });
 
@@ -211,22 +213,20 @@ export function essay(slug, tall, D, rows, E) {
 
 /* ---- about. The label and the logos are one even block, in the order the editor lists them, with nothing in between. A hidden logo closes up and a new
    one takes the next place. */
-const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o }); });
+const trusted = (D, x, y, across) => [{ id: 'by', text: D.site.trusted.label, fit: 2, cms: { text: 'trusted.label' } }, ...D.site.trusted.logos.filter(l => D.edit || !l.hidden).map((l, i) => ({ id: 'lg' + i, img: l, dim: l.hidden }))].map((o, i) => { const c = i % across, r = Math.floor(i / across); return at(x + c * 2, y + r, 2, 1, { ...o, bg: STONE }); });
 export function about(tall, D, rows) {
-  const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 2, run: 1, bare: 1, cms: { text: 'about.text' } }, place = { id: 'place', clock: S.footer.place, cms: { clock: 'footer.place' } }, h = tall ? rows(what, 4) : 2, by = trusted(D, tall ? 0 : 3, tall ? h + 7 : 7, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
+  const S = D.site, what = { id: 'what', text: S.about.text, h1: 1, fit: 2, run: 1, bare: 1, cms: { text: 'about.text' } }, place = { id: 'place', bg: BROWN, ink: '#fff', clock: S.footer.place, cms: { clock: 'footer.place' } }, h = tall ? rows(what, 4) : 2, by = trusted(D, tall ? 0 : 3, tall ? h + 7 : 7, tall ? 2 : 4), y = Math.max(...by.map(b => b.y)) + 1;
   if (tall) return settle([...nav(1, 'about'), at(0, 1, 4, h, what), at(2, h + 1, 2, 4, CITY), at(0, h + 1, 2, 2, place), at(0, h + 3, 2, 2, clip('sy', 'synth')), at(0, h + 5, 2, 2, DOG), at(2, h + 5, 2, 2, clip('sky', 'sky')), ...by, at(0, y, 4, 1, mail(D)), talk(D, 0, y + 1, 1)], 4);
   return settle([...nav(0, 'about'), at(3, 1, 4, 2, what), at(7, 1, 2, 4, CITY), at(9, 3, 2, 1, place), at(5, 3, 2, 4, clip('sy', 'synth')), at(9, 4, 2, 2, clip('sky', 'sky')), at(3, 5, 2, 2, DOG), at(2, 6, 1, 1, clip('c2', 'tower')), ...by, at(3, y, 4, 2, mail(D)), talk(D, 7, y)], 12);
 }
 
-/* the answers' colors, from the moving mark's sets (COLORS in mark.js) and two it used to have. Only ones light enough for black words, so a picked answer, which is black, stands out */
-const ANSWERS = ['#a5d1ff', '#fbb047', '#c992de', '#a7cea7', '#ffd5a6', '#5499ff', '#d8f1d1', '#e0cebe'];
-/* ---- get in touch: answers stay on the board and the next question grows out of them */
+/* ---- get in touch: answers stay on the board and the next question grows out of them. Answers are brown until they're picked. Then one of the mark's gradients glows in from the corner (`glow`), a different one for each question */
 export function contact(tall, D, A, pick) {
   const { steps, end } = D.site.contact, out = nav(tall, 'contact'), n = A.length; let y = 1;
-  A.forEach((a, i) => { const l = { id: 'q' + i, text: steps[i].label, undo: i }, v = { id: 'a' + i, text: a.join(', ') || 'Skipped', bg: '#000', ink: '#fff', undo: i, label: `${steps[i].label}: ${a.join(', ') || 'skipped'}. Change it` }; const h = v.text.length > 34 ? 2 : 1, x = tall ? 0 : 3 + i % 2; out.push(at(x, y, 2, 1, l), at(x + 2, y, 2, h, v)); y += h; });
+  A.forEach((a, i) => { const l = { id: 'q' + i, text: steps[i].label, undo: i }, v = { id: 'a' + i, text: a.join(', ') || 'Skipped', bg: STONE, ink: '#000', glow: i % 3, lit: 1, undo: i, label: `${steps[i].label}: ${a.join(', ') || 'skipped'}. Change it` }; const h = v.text.length > 34 ? 2 : 1, x = tall ? 0 : 3 + i % 2; out.push(at(x, y, 2, 1, l), at(x + 2, y, 2, h, v)); y += h; });
   const s = steps[n];
-  if (!s) { const q = { id: 'q' + n, name: end.question, sub: end.hint, cms: { name: 'contact.end.question', sub: 'contact.end.hint' } }, book = { id: 'book', name: 'Book a call', sub: 'Opens our calendar', href: D.site.contact.booking, bg: '#f4ed3a', ink: '#000' }; if (tall) out.push(at(0, y, 4, 2, q), at(0, y + 2, 4, 2, book), at(0, y + 4, 4, 1, mail(D))); else out.push(at(3, y, 4, 2, q), at(7, y + 1, 4, 2, book), at(5, y + 2, 2, 4, CITY), at(7, y + 3, 4, 2, mail(D))); return settle(out, tall ? 4 : 12); }
-  const q = { id: 'q' + n, name: s.question, sub: s.hint, cms: { name: `contact.steps.${n}.question`, sub: `contact.steps.${n}.hint` } }, O = (s.options || []).map((o, i) => ({ id: `o${n}-${i}`, text: o, opt: o, on: pick.includes(o), bg: ANSWERS[(i + n * 3) % ANSWERS.length], ink: '#000' })), next = s.multiple || s.optional ? { id: 'next', text: s.multiple ? 'Continue' : 'Skip', next: 1, bg: '#000', ink: '#fff', off: s.multiple && !pick.length } : null;
+  if (!s) { const q = { id: 'q' + n, name: end.question, sub: end.hint, cms: { name: 'contact.end.question', sub: 'contact.end.hint' } }, book = { id: 'book', name: 'Book a call', sub: 'Opens our calendar', href: D.site.contact.booking, bg: '#000', ink: '#fff' }; if (tall) out.push(at(0, y, 4, 2, q), at(0, y + 2, 4, 2, book), at(0, y + 4, 4, 1, mail(D))); else out.push(at(3, y, 4, 2, q), at(7, y + 1, 4, 2, book), at(5, y + 2, 2, 4, CITY), at(7, y + 3, 4, 2, mail(D))); return settle(out, tall ? 4 : 12); }
+  const q = { id: 'q' + n, name: s.question, sub: s.hint, cms: { name: `contact.steps.${n}.question`, sub: `contact.steps.${n}.hint` } }, O = (s.options || []).map((o, i) => ({ id: `o${n}-${i}`, text: o, opt: o, on: pick.includes(o), bg: [STONE, TAN][tall ? (i + (i >> 1)) % 2 : i % 2], ink: '#000', glow: n % 3 })), next = s.multiple || s.optional ? { id: 'next', text: s.multiple ? 'Continue' : 'Skip', next: 1, bg: '#000', ink: '#fff', off: s.multiple && !pick.length } : null;
   const W = [[4, 6, 8], [3, 5, 7], [5, 7, 9]], spot = i => { const r = Math.floor(i / 3); return tall ? [i % 2 * 2, 2 + (i >> 1)] : [W[r % 3][i % 3], r + 2]; };
   out.push(at(tall ? 0 : 4 + n % 2, y, 4, 2, q)); O.forEach((o, i) => { const [a, b] = spot(i); out.push(at(a, y + b, tall && !a && i === O.length - 1 ? 4 : 2, 1, o)); }); const l = O.length ? spot(O.length - 1) : [4, 1];
   if (next) out.push(tall ? at(0, y + l[1] + 1, 4, 1, next) : l[0] + 4 <= 12 ? at(l[0] + 2, y + l[1], 2, 1, next) : at(l[0], y + l[1] + 1, 2, 1, next)); return settle(out, tall ? 4 : 12);
